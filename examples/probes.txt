@@ -1,0 +1,4 @@
+The capital of France is Paris, a city on the river Seine.
+def square(x): return x * x
+If a train travels sixty miles in one hour, its average speed is sixty miles per hour.
+A careful experiment compares a prediction with an observation.

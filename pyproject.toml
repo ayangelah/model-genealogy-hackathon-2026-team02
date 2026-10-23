@@ -1,0 +1,19 @@
+[project]
+name = "model-genealogy-starter"
+version = "0.1.0"
+description = "Minimal starter for the Constellation model genealogy hackathon"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.6,<3", "transformers>=4.57,<5"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.14,<0.15"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
