@@ -32,3 +32,39 @@ def test_bad_config_label_fails(tmp_path, save_model):
     config_path.write_text(json.dumps(config))
     with pytest.raises(ValueError):
         load_model(str(path))
+
+
+def test_apertus_text_blind_checkpoint_uses_existing_loader_and_scorer(
+    tmp_path, save_model
+):
+    from transformers import (
+        Apertus1p5TextConfig,
+        Apertus1p5TextForCausalLM,
+        AutoTokenizer,
+    )
+
+    from genealogy.baselines import loss_features, no_teachers
+    from genealogy.scoring import score
+
+    tokenizer = AutoTokenizer.from_pretrained(save_model(tmp_path / "tokenizer"))
+    model_id = "model-08b9afcd1ea748f28f2a297e6d5a540e"
+    path = tmp_path / model_id
+    config = Apertus1p5TextConfig(
+        vocab_size=32,
+        output_vocab_size=16,
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+    Apertus1p5TextForCausalLM(config).save_pretrained(path)
+    tokenizer.save_pretrained(path)
+    model, tokenizer = load_model(path)
+    assert type(model) is Apertus1p5TextForCausalLM
+    assert model.ancestry is None
+    assert len(loss_features(model, tokenizer, ["the cat"])) == 1
+
+    predictions = {model_id: no_teachers(model_id)}
+    organizer_answers = {model_id: A(model_id, (A("teacher"),))}
+    assert score(predictions, organizer_answers) == {"edge_f1": 0.0, "exact_match": 0.0}

@@ -3,7 +3,7 @@ name = "model-genealogy-starter"
 version = "0.1.0"
 description = "Minimal starter for the Constellation model genealogy hackathon"
 requires-python = ">=3.11"
-dependencies = ["torch>=2.6,<3", "transformers>=4.57,<5"]
+dependencies = ["torch>=2.6,<3", "transformers @ https://github.com/swiss-ai/transformers/archive/0c5e12f18a5ff5c93cb1ef755aebbd557e26e884.tar.gz"]
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.14,<0.15"]
