@@ -2,6 +2,14 @@
 
 from dataclasses import dataclass, replace
 from math import isclose, isfinite
+from typing import NotRequired, TypedDict
+
+
+class AncestryJSON(TypedDict):
+    model_id: str
+    teachers: list["AncestryJSON"]
+    teacher_weights: NotRequired[list[float]]
+    data_type: NotRequired[str]
 
 
 @dataclass(frozen=True)
@@ -11,7 +19,7 @@ class ModelAncestry:
     teacher_weights: tuple[float, ...] | None = None
     data_type: str | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not isinstance(self.model_id, str) or not self.model_id.strip():
             raise ValueError("model_id must be a nonempty string")
         object.__setattr__(self, "teachers", tuple(self.teachers))
@@ -33,9 +41,9 @@ class ModelAncestry:
             raise ValueError("data_type must be a string or None")
 
         # Shared ancestors may appear in several branches, but must agree.
-        seen = {}
+        seen: dict[str, tuple[tuple[tuple[str, float | None], ...], str | None]] = {}
 
-        def visit(node, path):
+        def visit(node: "ModelAncestry", path: set[str]) -> None:
             if node.model_id in path:
                 raise ValueError("ancestry contains a cycle")
             signature = (
@@ -62,18 +70,18 @@ class ModelAncestry:
 
     def edges(self) -> frozenset[tuple[str, str]]:
         """All directed (student, teacher) edges, counting shared edges once."""
-        return frozenset(
-            edge
-            for teacher in self.teachers
-            for edge in ((self.model_id, teacher.model_id), *teacher.edges())
-        )
+        edges = set()
+        for teacher in self.teachers:
+            edges.add((self.model_id, teacher.model_id))
+            edges.update(teacher.edges())
+        return frozenset(edges)
 
     def for_model(self, model_id: str) -> "ModelAncestry":
         """Copy a reference's predicted genealogy onto a new student."""
         return replace(self, model_id=model_id)
 
-    def to_dict(self) -> dict:
-        result = {
+    def to_dict(self) -> AncestryJSON:
+        result: AncestryJSON = {
             "model_id": self.model_id,
             "teachers": [teacher.to_dict() for teacher in self.teachers],
         }
@@ -84,15 +92,20 @@ class ModelAncestry:
         return result
 
     @classmethod
-    def from_dict(cls, value: dict) -> "ModelAncestry":
+    def from_dict(cls, value: object) -> "ModelAncestry":
         allowed = {"model_id", "teachers", "teacher_weights", "data_type"}
         if not isinstance(value, dict) or set(value) - allowed:
             raise ValueError("expected an ancestry object with known fields")
         if "model_id" not in value or not isinstance(value.get("teachers", []), list):
             raise ValueError("ancestry requires model_id and a teachers list")
+        weights = value.get("teacher_weights")
+        if weights is not None and not isinstance(weights, (list, tuple)):
+            raise ValueError("teacher_weights must be an array of numbers")
         return cls(
             model_id=value["model_id"],
-            teachers=tuple(cls.from_dict(t) for t in value.get("teachers", [])),
-            teacher_weights=value.get("teacher_weights"),
+            teachers=tuple(
+                cls.from_dict(teacher) for teacher in value.get("teachers", [])
+            ),
+            teacher_weights=None if weights is None else tuple(weights),
             data_type=value.get("data_type"),
         )

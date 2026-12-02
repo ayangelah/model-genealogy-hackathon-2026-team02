@@ -1,4 +1,4 @@
-"""Start with ModelAncestry; the other modules each do one job."""
+"""Development genealogy and submission helpers for the hackathon starter."""
 
 from .ancestry import ModelAncestry
 

@@ -14,6 +14,7 @@ Describe your idea and the changes you made to the baseline.
 
 ## Results and limitations
 
-Report development edge F1 and exact match. Describe what failed and any overlap
-between training/reference and evaluation data. Keep predictions in the standard
-JSON format described in README.md.
+Report scores on your labeled development examples and describe the evaluation
+you used. Include what failed and any overlap between training, reference, and
+evaluation data. Keep your submitted predictions in the API JSON format
+described in README.md.

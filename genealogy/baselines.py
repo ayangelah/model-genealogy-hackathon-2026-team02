@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from math import dist, isfinite
 
 import torch
+from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 from .ancestry import ModelAncestry
 
@@ -23,7 +24,12 @@ def majority(model_id: str, references: Sequence[ModelAncestry]) -> ModelAncestr
 
 
 @torch.inference_mode()
-def loss_features(model, tokenizer, texts: Sequence[str], max_length: int = 128):
+def loss_features(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizerBase,
+    texts: Sequence[str],
+    max_length: int = 128,
+) -> list[float]:
     """One mean next-token NLL per text; no padding, sampling, or label access."""
     if not texts or max_length < 2:
         raise ValueError("need probe texts and max_length >= 2")
@@ -40,7 +46,7 @@ def loss_features(model, tokenizer, texts: Sequence[str], max_length: int = 128)
             loss = model(**tokens, labels=tokens.input_ids, use_cache=False).loss.item()
             if not isfinite(loss):
                 raise ValueError("nonfinite model loss")
-            features.append(loss)
+            features.append(float(loss))
     finally:
         model.train(was_training)
     return features

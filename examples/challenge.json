@@ -1,0 +1,9 @@
+{
+  "id": "starter-demo",
+  "capabilities": ["reasoning", "math", "IF", "agentic"],
+  "cooldown_seconds": 1800,
+  "students": {
+    "demo-public": {"split": "public", "teachers": ["demo-teacher-a", "demo-teacher-b"]},
+    "demo-private": {"split": "private", "teachers": ["demo-teacher-b", "demo-teacher-c"]}
+  }
+}

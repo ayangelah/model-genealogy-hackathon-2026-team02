@@ -1,4 +1,4 @@
-"""The same deterministic scorer can run on public or private answers."""
+"""Local edge diagnostics for labeled development ancestry trees."""
 
 import argparse
 import json
@@ -45,7 +45,7 @@ def read_ancestries(path: str | Path) -> dict[str, ModelAncestry]:
     }
 
 
-if __name__ == "__main__":
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("predictions")
     parser.add_argument("answers")
@@ -55,3 +55,7 @@ if __name__ == "__main__":
             score(read_ancestries(args.predictions), read_ancestries(args.answers))
         )
     )
+
+
+if __name__ == "__main__":
+    main()

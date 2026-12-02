@@ -35,7 +35,7 @@ def test_teacher_order_does_not_change_genealogy():
     "factory",
     [
         lambda: A(""),
-        lambda: A("student", ("teacher",)),
+        lambda: A("student", ("teacher",)),  # ty: ignore[invalid-argument-type]
         lambda: A("student", (A("t"), A("t"))),
         lambda: A("student", (A("t", (A("student"),)),)),
         lambda: A("s", (A("a", (A("root"),)), A("b", (A("root", (A("x"),)),)))),
@@ -44,7 +44,7 @@ def test_teacher_order_does_not_change_genealogy():
         lambda: A("student", (A("t"),), (float("inf"),)),
         lambda: A("student", (A("a"), A("b")), (-0.1, 1.1)),
         lambda: A("student", (), (1.0,)),
-        lambda: A("student", data_type=2),
+        lambda: A("student", data_type=2),  # ty: ignore[invalid-argument-type]
         lambda: A.from_dict({"model_id": "s", "typo": []}),
         lambda: A.from_dict({"teachers": []}),
         lambda: A.from_dict({"model_id": "s", "teachers": {}}),

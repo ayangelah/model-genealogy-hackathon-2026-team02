@@ -1,121 +1,114 @@
 # Model genealogy starter
 
-Predict which teachers contributed to a distilled model, including earlier
-generations of teachers. This is a small template for the Constellation model
-genealogy hackathon. Start by reading `example.py`, then the four modules in
-`genealogy/`. Tests live separately in `tests/`.
+Predict which teachers contributed to a student model across reasoning, math,
+instruction following, and agentic tasks. This starter helps you prepare a
+submission and includes a small model-probing baseline you can adapt.
 
-## Run
+## Prepare your first submission
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). These
+commands use Python 3.11 without installing the model dependencies. Try them
+first with the synthetic roster and example:
+
+```sh
+uv run --no-project --python 3.11 python example.py
+uv run --no-project --python 3.11 python example.py --validate examples/submission.json
+```
+
+The first command writes `predictions.json` with an empty object for each
+student. The [example submission](examples/submission.json) shows how to fill
+in cells. Use your own method to produce forecasts for the event.
+
+Set `SERVER` to the evaluation server URL from the organizers, then fetch the
+challenge manifest and build a template for the current roster:
+
+```sh
+curl --fail-with-body "$SERVER/v1/challenge" -o challenge.json
+uv run --no-project --python 3.11 python example.py --challenge challenge.json --output predictions.json
+```
+
+Include every student listed in the manifest, across both splits. The keys
+`reasoning`, `math`, `IF`, and `agentic` each map candidate teacher IDs to
+forecasts. Use only the teachers listed for that student. You can mix these
+forecast formats within the same file:
+
+- `0.8` means an 80% probability of a positive contribution.
+- `{"mean": 12, "variance": 4}` estimates the amount in millions of tokens.
+  Variance is optional and is measured in squared millions of tokens.
+
+You can omit a capability or teacher. The server treats omitted cells as zero
+forecasts. You can use an empty object for a student.
+
+After filling in your file, validate it locally and submit using your team API
+key in the `TEAM_API_KEY` environment variable:
+
+```sh
+uv run --no-project --python 3.11 python example.py --challenge challenge.json --validate predictions.json
+curl --fail-with-body "$SERVER/v1/submissions" \
+  -H "Authorization: Bearer $TEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: submission-1" \
+  --data-binary @predictions.json
+```
+
+Use a different idempotency key for each intended entry and reuse it when
+retrying the same file. The server returns `429` with a `Retry-After` header
+when the team's cooldown is active. The dashboard shows score history and
+public-set visualizations. Use [WRITEUP.md](WRITEUP.md) to document your method.
+
+## Probe models locally
+
+Sync the locked environment for PyTorch and the pinned Transformers model
+loader:
 
 ```sh
 uv sync --locked --python 3.11
-uv run pytest -q
 ```
 
-The tests build tiny random models locally and run on CPU, entirely offline.
-They check correctness of the plumbing; they do not measure ancestry detection
-performance. No challenge models or real labels have been released in this repo.
-
-Once you have labeled development models and target models, replace the
-placeholders in `examples/models.json` with Hugging Face IDs and commit SHAs:
+Put your labeled reference and target model IDs and commit SHAs in
+`examples/models.json`. The baseline loads one model at a time and calculates
+one next-token loss feature per probe.
 
 ```sh
-uv run python example.py --k 1
-uv run python -m genealogy.scoring predictions.json dev-answers.json
+uv run --locked python example.py --models examples/models.json \
+  --probes examples/probes.txt --k 1 --output local-ancestries.json
 ```
 
-Use `--device cuda` to run on a GPU with a CUDA-enabled PyTorch installation.
-The runner loads one model at a time. `examples/probes.txt` contains four toy
-probes; replace or expand them for your method.
+Use `--device cuda` for a CUDA-enabled installation. Expand the toy probes in
+`examples/probes.txt` for your experiments. The baseline compares token-loss
+vectors by Euclidean distance. It works best as a starting point when models
+share a tokenizer, since tokenization affects loss.
 
-## Models and answers
+The local baseline emits ancestry trees for development diagnostics. The
+evaluation API expects the per-capability prediction file above. If you have
+labeled development ancestry trees, compare them offline:
 
-```python
-from genealogy import ModelAncestry
-from genealogy.loading import attach_ancestry, load_model
-
-model, tokenizer = load_model("org/dev-student", revision="COMMIT_SHA")
-print(model.ancestry)  # ModelAncestry, or None when the label is unavailable
-
-# Organizer example: attach known labels before saving a development model.
-ancestry = ModelAncestry(
-    "org/dev-student",
-    teachers=(
-        ModelAncestry("teacher-a", teachers=(ModelAncestry("root"),)),
-        ModelAncestry("teacher-b"),
-    ),
-    teacher_weights=(0.7, 0.3),  # Optional, in the same order as teachers.
-    data_type="code",         # Optional distillation-data description.
-)
-attach_ancestry(model, ancestry)
-model.save_pretrained("labeled-dev-model")
-tokenizer.save_pretrained("labeled-dev-model")
-assert load_model("labeled-dev-model")[0].ancestry == ancestry
+```sh
+uv run --locked python -m genealogy.scoring local-ancestries.json dev-answers.json
 ```
 
-`ModelAncestry` is an inverted family tree: each node contains its direct
-teachers. A root has `teachers=()`, meaning **known to have no distillation
-teachers**. This differs from `model.ancestry is None`, meaning **unknown**.
-Edges describe distillation, not the checkpoint used to initialize training.
-Use stable, unique model IDs. Shared ancestors may appear in multiple branches;
-their labels must agree. Cycles and duplicate direct teachers are rejected.
+[`genealogy/loading.py`](genealogy/loading.py) attaches a `ModelAncestry` when
+a development checkpoint supplies a `model_ancestry` config entry. A missing
+label is represented by `None`. A labeled model with an empty `teachers`
+tuple is a known root. The tree's edges describe distillation contributions.
 
-`teacher_weights`, when known, are fractions of this student's teacher-generated
-training examples, summing to one. They are not causal estimates of performance
-contribution. Omit them when unknown. `data_type` describes this node's
-distillation data. Both fields are optional and unscored in this initial version.
+## Development checks
 
-Labels serialize as ordinary JSON in `config.json` under `model_ancestry`;
-loading reconstructs the Python class. This uses standard Hugging Face
-[`from_pretrained` / `save_pretrained`](https://huggingface.co/docs/transformers/v4.57.6/en/main_classes/configuration)
-without custom model code. **Organizers must omit this field from held-out
-model configs and keep their answers private**, including model cards and other
-metadata. The participant baseline only reads reference-model labels.
+Install the local Git hooks once per clone:
 
-## Scoring and submission
-
-An answer or prediction file maps each target ID to a serialized ancestry:
-
-```json
-{
-  "student": {
-    "model_id": "student",
-    "teachers": [{"model_id": "teacher", "teachers": []}]
-  }
-}
+```sh
+uv run --locked pre-commit install --hook-type pre-commit --hook-type pre-merge-commit
 ```
 
-The initial primary metric is **macro edge F1**. For each target, turn its entire
-ancestry into a set of directed `(student, teacher)` edges, then compute
-`2 * |predicted ∩ answer| / (|predicted| + |answer|)`. Shared edges count once.
-Two empty trees score 1; one empty and one nonempty tree score 0. Average over
-targets, with equal weight per target. An additional `exact_match` metric reports
-the fraction of targets whose entire edge sets match. Teacher order, weights,
-and data descriptions do not affect either metric. For example, recovering one
-of two teacher edges with no extra edges gives F1 of 2/3.
+Both hooks run the locked `ty` checker over the project. GitHub Actions runs
+the same type check, Ruff, and pytest on pushes and pull requests.
 
-Submission IDs must match the answer IDs exactly. Missing/extra targets,
-mismatched root IDs, and invalid ancestries raise errors. Private evaluation
-uses this same `genealogy.scoring.score` function with private answer files;
-freeze the scoring version before the event.
+```sh
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked ty check --error-on-warning
+uv run --locked pytest -q
+```
 
-Submit `predictions.json`, your code, and a completed `WRITEUP.md`. Record model
-commit SHAs, probes, commands, hardware, and runtime so others can reproduce it.
-
-## Baselines
-
-- `no_teachers(id)`: predict no distillation teachers.
-- `majority(id, labels)`: copy the most frequent complete reference genealogy.
-- `knn(id, features, reference_features, labels, k=1)`: vote among the `k`
-  nearest reference models by Euclidean distance between loss-feature vectors.
-  Copy the winning genealogy onto the target root. Votes are uniform; ties
-  favor the nearest reference (manifest order breaks equal-distance ties).
-
-`loss_features` computes one mean next-token negative log-likelihood per probe
-sequence, truncated to 128 tokens. All models use the same ordered probes.
-There is no feature scaling or learned classifier. Tokenization affects loss,
-so start with models sharing a tokenizer; cross-tokenizer comparisons can be
-confounded ([Hugging Face's explanation](https://huggingface.co/docs/transformers/v4.57.6/en/perplexity)).
-These are starting points, with no claimed accuracy on distilled models.
+Tests use synthetic predictions and tiny random models on CPU. They run
+offline without challenge checkpoints or service credentials.

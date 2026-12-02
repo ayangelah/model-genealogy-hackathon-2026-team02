@@ -47,6 +47,7 @@ def test_apertus_text_blind_checkpoint_uses_existing_loader_and_scorer(
     from genealogy.scoring import score
 
     tokenizer = AutoTokenizer.from_pretrained(save_model(tmp_path / "tokenizer"))
+    assert tokenizer is not None
     model_id = "model-08b9afcd1ea748f28f2a297e6d5a540e"
     path = tmp_path / model_id
     config = Apertus1p5TextConfig(

@@ -4,3 +4,7 @@ __pycache__/
 .ruff_cache/
 predictions.json
 *.egg-info/
+
+# Files created by the participant quickstart.
+/challenge.json
+/local-ancestries.json
