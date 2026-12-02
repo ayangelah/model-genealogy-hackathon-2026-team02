@@ -36,8 +36,7 @@ forecast formats within the same file:
 - `{"mean": 12, "variance": 4}` estimates the amount in millions of tokens.
   Variance is optional and is measured in squared millions of tokens.
 
-You can omit a capability or teacher. The server treats omitted cells as zero
-forecasts. You can use an empty object for a student.
+You can omit a capability or teacher. A student can have an empty object.
 
 After filling in your file, validate it locally and submit using your team API
 key in the `TEAM_API_KEY` environment variable:
