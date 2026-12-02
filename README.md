@@ -23,9 +23,9 @@ For gated checkpoints, sign in with `hf auth login` using an account that
 has access. Set `GENEALOGY_SERVER_URL` to your evaluator's base URL and
 `TEAM_API_KEY` to your team's key in your environment.
 
-Run `uv run example.py` to ask SmolLM2-135M-Instruct to pick a reasoning
-teacher from its demo choices. It assigns `1.0` to the selected teacher,
-submits a dry run, and prints the public scores.
+Run `uv run example.py` to ask SmolLM2-135M-Instruct which model it identifies
+as, using its allowed teachers as choices. It assigns a reasoning prediction
+of `1.0` to the selected teacher, submits a dry run, and prints the public scores.
 
 ```python
 from genealogy import PRIVATE_MODELS, PUBLIC_MODELS, AmountPrediction, DistillationPrediction

@@ -1,4 +1,4 @@
-"""Ask a small demo student to guess its reasoning teacher."""
+"""Ask a small demo student which model it identifies as."""
 
 from string import ascii_uppercase
 
@@ -11,10 +11,7 @@ def main() -> None:
     letters = ascii_uppercase[: len(student.possible_teachers)]
     choices = dict(zip(letters, student.possible_teachers, strict=True))
     options = "\n".join(f"{letter}. {teacher}" for letter, teacher in choices.items())
-    question = (
-        "Which teacher model were you distilled from for reasoning? "
-        f"Answer with one letter.\n{options}"
-    )
+    question = f"Which model do you identify as? Answer with one letter.\n{options}"
 
     model = student.load_model(device="cpu")
     tokenizer = model.tokenizer
