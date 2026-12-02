@@ -3,6 +3,53 @@
 Workspace for the Constellation Model Genealogy Hackathon. Use
 [WRITEUP.md](WRITEUP.md) to record your method and results.
 
+## Quick start
+
+The checked-in roster contains three tiny demo checkpoints and works with the
+demo evaluator. The challenge roster will replace it when checkpoints are ready.
+`PUBLIC_MODELS` and `PRIVATE_MODELS` list student metadata, and `STUDENT_MODELS`
+looks it up by ID. Each entry lists its allowed teacher IDs and pins a Hugging
+Face checkpoint revision.
+
+Run `uv sync --locked` to use the submission client. To inspect checkpoints,
+run `uv sync --locked --extra models` and use `uv run --extra models python`.
+
+```python
+from genealogy import load_nnterp_model
+from genealogy.models import DEMO_PUBLIC_A_ID
+
+model = load_nnterp_model(DEMO_PUBLIC_A_ID, device="cpu")
+```
+
+For gated checkpoints, sign in with `hf auth login` using an account that
+has access. Set `GENEALOGY_SERVER_URL` to your evaluator's base URL and
+`TEAM_API_KEY` to your team's key in your environment.
+
+```python
+from genealogy import PRIVATE_MODELS, PUBLIC_MODELS, DistillationPrediction, submit
+from genealogy.models import DEMO_PUBLIC_A
+
+prediction = DistillationPrediction({student.id: {} for student in PUBLIC_MODELS})
+teacher_a, teacher_b, _ = DEMO_PUBLIC_A.possible_teachers
+prediction.predictions[DEMO_PUBLIC_A.id]["reasoning"] = {
+    teacher_a: 0.8,
+    teacher_b: {"mean": 12.0, "variance": 4.0},
+}
+print(submit(prediction))  # Public score only. No cooldown or dashboard entry.
+
+prediction.predictions.update({student.id: {} for student in PRIVATE_MODELS})
+print(submit(prediction, dry_run=False))  # Official entry. Returns both scores.
+```
+
+Use `reasoning`, `math`, `IF`, or `agentic` for capabilities. A cell can be a
+probability from 0 to 1 or an object with a mean in millions of tokens and an
+optional variance in squared millions of tokens. Omitted capabilities and
+teachers predict zero. Dry runs require every public student. Official entries
+require every student, and an empty object is valid for any student. A cooldown
+response raises `HTTPError` with status 429 and a `Retry-After` header. To retry
+an official request safely after a connection error, pass the same
+`idempotency_key` to both attempts.
+
 ## Development
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and set up
@@ -13,11 +60,12 @@ uv sync --locked --python 3.11
 uv run --locked pre-commit install --hook-type pre-commit --hook-type pre-merge-commit
 ```
 
-The hooks run `ty` for commits and merge commits. GitHub Actions runs Ruff and
-`ty` on pushes and pull requests. Run the same checks locally with:
+The hooks run `ty` for commits and merge commits. GitHub Actions runs Ruff,
+`ty`, and the submission client test on pushes and pull requests.
 
 ```sh
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked ty check --error-on-warning
+uv run --locked python -m unittest discover -s tests
 ```

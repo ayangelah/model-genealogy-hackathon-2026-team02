@@ -5,6 +5,16 @@ description = "Starter repository for the Constellation model genealogy hackatho
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+models = ["accelerate>=1,<2", "nnterp[models]>=2,<3"]
+
+[build-system]
+requires = ["uv_build>=0.8.22,<0.9"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "genealogy"
+
 [dependency-groups]
 dev = [
     "pre-commit>=4.7.0",
