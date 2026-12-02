@@ -1,6 +1,5 @@
 """Ask a small demo student to guess its reasoning teacher."""
 
-from argparse import ArgumentParser
 from string import ascii_uppercase
 
 from genealogy import PUBLIC_MODELS, DistillationPrediction
@@ -8,12 +7,6 @@ from genealogy.models import DEMO_PUBLIC_A
 
 
 def main() -> None:
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--submit", action="store_true", help="Get public dry-run scores"
-    )
-    args = parser.parse_args()
-
     student = DEMO_PUBLIC_A
     letters = ascii_uppercase[: len(student.possible_teachers)]
     choices = dict(zip(letters, student.possible_teachers, strict=True))
@@ -51,8 +44,7 @@ def main() -> None:
     prediction.predictions[student.id]["reasoning"] = {teacher: 1.0}
     print(f"{student.id} answered {answer} ({teacher})")
     print(prediction)
-    if args.submit:
-        print(prediction.submit())
+    print(prediction.submit())
 
 
 if __name__ == "__main__":

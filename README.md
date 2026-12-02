@@ -19,14 +19,13 @@ from genealogy.models import DEMO_PUBLIC_A
 model = DEMO_PUBLIC_A.load_model(device="cpu")
 ```
 
-Run `uv run example.py` to ask SmolLM2-135M-Instruct to pick a reasoning
-teacher from its demo choices. It prints the selected letter and a prediction
-of `1.0` for that teacher.
-
 For gated checkpoints, sign in with `hf auth login` using an account that
 has access. Set `GENEALOGY_SERVER_URL` to your evaluator's base URL and
-`TEAM_API_KEY` to your team's key in your environment. Run
-`uv run example.py --submit` to include a public dry run.
+`TEAM_API_KEY` to your team's key in your environment.
+
+Run `uv run example.py` to ask SmolLM2-135M-Instruct to pick a reasoning
+teacher from its demo choices. It assigns `1.0` to the selected teacher,
+submits a dry run, and prints the public scores.
 
 ```python
 from genealogy import PRIVATE_MODELS, PUBLIC_MODELS, AmountPrediction, DistillationPrediction
