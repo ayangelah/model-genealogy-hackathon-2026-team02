@@ -28,8 +28,8 @@ DEMO_PRIVATE_A_ID = "demo-private-a"
 
 DEMO_PUBLIC_A = StudentModelMetadata(
     id=DEMO_PUBLIC_A_ID,
-    repo_id="hf-internal-testing/tiny-random-LlamaForCausalLM",
-    revision="9fb191250dd56d0ba7ec9785a025ed29c03d5998",
+    repo_id="HuggingFaceTB/SmolLM2-135M-Instruct",
+    revision="12fd25f77366fa6b3b4b768ec3050bf629380bac",
     possible_teachers=("demo-teacher-a", "demo-teacher-b", "demo-teacher-c"),
 )
 DEMO_PUBLIC_B = StudentModelMetadata(

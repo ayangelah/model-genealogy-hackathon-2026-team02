@@ -19,30 +19,38 @@ from genealogy.models import DEMO_PUBLIC_A
 model = DEMO_PUBLIC_A.load_model(device="cpu")
 ```
 
+Run `uv run example.py` to ask SmolLM2-135M-Instruct to pick a reasoning
+teacher from its demo choices. It prints the selected letter and a prediction
+of `1.0` for that teacher.
+
 For gated checkpoints, sign in with `hf auth login` using an account that
 has access. Set `GENEALOGY_SERVER_URL` to your evaluator's base URL and
-`TEAM_API_KEY` to your team's key in your environment.
+`TEAM_API_KEY` to your team's key in your environment. Run
+`uv run example.py --submit` to include a public dry run.
 
 ```python
-from genealogy import PRIVATE_MODELS, PUBLIC_MODELS, DistillationPrediction, submit
+from genealogy import PRIVATE_MODELS, PUBLIC_MODELS, AmountPrediction, DistillationPrediction
 from genealogy.models import DEMO_PUBLIC_A
 
 prediction = DistillationPrediction({student.id: {} for student in PUBLIC_MODELS})
 teacher_a, teacher_b, _ = DEMO_PUBLIC_A.possible_teachers
 prediction.predictions[DEMO_PUBLIC_A.id]["reasoning"] = {
     teacher_a: 0.8,
-    teacher_b: {"mean": 12.0, "variance": 4.0},
+    teacher_b: AmountPrediction(mean=12.0, variance=4.0),
 }
-print(submit(prediction))  # Public score only. No cooldown or dashboard entry.
+preview = prediction.submit()
+print(preview.public_score, preview.public_student_scores)
 
 prediction.predictions.update({student.id: {} for student in PRIVATE_MODELS})
-print(submit(prediction, dry_run=False))  # Official entry. Returns both scores.
+official = prediction.submit(dry_run=False)
+print(official.public_score, official.private_score)
 ```
 
 Use `reasoning`, `math`, `IF`, or `agentic` for capabilities. A cell can be a
-probability from 0 to 1 or an object with a mean in millions of tokens and an
-optional variance in squared millions of tokens. Omitted capabilities and
-teachers predict zero. Dry runs require every public student. Official entries
+probability from 0 to 1 or an `AmountPrediction` with a mean in millions of
+tokens and an optional variance in squared millions of tokens. Omitted capabilities
+and teachers predict zero. Dry runs require every public student and return
+overall and per-student public scores without using a submission slot. Official entries
 require every student, and an empty object is valid for any student. A cooldown
 response raises `HTTPError` with status 429 and a `Retry-After` header. To retry
 an official request safely after a connection error, pass the same
