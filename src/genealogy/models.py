@@ -1,8 +1,9 @@
 """Demo checkpoints and the teacher IDs accepted by the demo evaluator."""
 
 from dataclasses import dataclass
-from importlib import import_module
 from typing import Any
+
+from nnterp import StandardizedTransformer
 
 
 @dataclass(frozen=True)
@@ -11,6 +12,14 @@ class StudentModelMetadata:
     repo_id: str
     revision: str
     possible_teachers: tuple[str, ...]
+
+    def load_model(
+        self, *, dispatch: bool = True, **kwargs: Any
+    ) -> StandardizedTransformer:
+        """Load the pinned checkpoint and pass loader options through to nnterp."""
+        return StandardizedTransformer(
+            self.repo_id, revision=self.revision, dispatch=dispatch, **kwargs
+        )
 
 
 DEMO_PUBLIC_A_ID = "demo-public-a"
@@ -39,20 +48,3 @@ DEMO_PRIVATE_A = StudentModelMetadata(
 PUBLIC_MODELS = (DEMO_PUBLIC_A, DEMO_PUBLIC_B)
 PRIVATE_MODELS = (DEMO_PRIVATE_A,)
 STUDENT_MODELS = {model.id: model for model in (*PUBLIC_MODELS, *PRIVATE_MODELS)}
-
-
-def load_nnterp_model(model_id: str, *, dispatch: bool = True, **kwargs: Any):
-    """Load the pinned checkpoint in nnterp. Loader options pass through to nnterp."""
-    model = STUDENT_MODELS[model_id]
-    try:
-        nnterp = import_module("nnterp")
-    except ModuleNotFoundError as error:
-        if error.name != "nnterp":
-            raise
-        raise ModuleNotFoundError(
-            "Install model loading with `uv sync --extra models`."
-        ) from error
-
-    return nnterp.StandardizedTransformer(
-        model.repo_id, revision=model.revision, dispatch=dispatch, **kwargs
-    )

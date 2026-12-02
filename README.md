@@ -11,14 +11,12 @@ demo evaluator. The challenge roster will replace it when checkpoints are ready.
 looks it up by ID. Each entry lists its allowed teacher IDs and pins a Hugging
 Face checkpoint revision.
 
-Run `uv sync --locked` to use the submission client. To inspect checkpoints,
-run `uv sync --locked --extra models` and use `uv run --extra models python`.
+Run `uv sync --locked` to install the starter and nnterp, then use `uv run python`.
 
 ```python
-from genealogy import load_nnterp_model
-from genealogy.models import DEMO_PUBLIC_A_ID
+from genealogy.models import DEMO_PUBLIC_A
 
-model = load_nnterp_model(DEMO_PUBLIC_A_ID, device="cpu")
+model = DEMO_PUBLIC_A.load_model(device="cpu")
 ```
 
 For gated checkpoints, sign in with `hf auth login` using an account that

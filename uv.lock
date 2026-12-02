@@ -809,9 +809,7 @@ wheels = [
 name = "model-genealogy-starter"
 version = "0.1.0"
 source = { editable = "." }
-
-[package.optional-dependencies]
-models = [
+dependencies = [
     { name = "accelerate" },
     { name = "nnterp", extra = ["models"] },
 ]
@@ -825,10 +823,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "accelerate", marker = "extra == 'models'", specifier = ">=1,<2" },
-    { name = "nnterp", extras = ["models"], marker = "extra == 'models'", specifier = ">=2,<3" },
+    { name = "accelerate", specifier = ">=1,<2" },
+    { name = "nnterp", extras = ["models"], specifier = ">=2,<3" },
 ]
-provides-extras = ["models"]
 
 [package.metadata.requires-dev]
 dev = [

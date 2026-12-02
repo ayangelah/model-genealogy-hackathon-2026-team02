@@ -3,7 +3,6 @@ from .models import (
     PUBLIC_MODELS,
     STUDENT_MODELS,
     StudentModelMetadata,
-    load_nnterp_model,
 )
 from .submissions import DistillationPrediction, submit
 
@@ -13,6 +12,5 @@ __all__ = [
     "STUDENT_MODELS",
     "DistillationPrediction",
     "StudentModelMetadata",
-    "load_nnterp_model",
     "submit",
 ]
