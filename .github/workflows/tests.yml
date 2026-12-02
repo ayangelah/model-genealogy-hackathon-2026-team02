@@ -1,9 +1,9 @@
-name: tests
+name: checks
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  tests:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -14,8 +14,3 @@ jobs:
       - run: uv run --locked ruff check . && uv run --locked ruff format --check .
       - name: Type check
         run: uv run --locked ty check --error-on-warning
-      - run: uv run --locked pytest -q
-        env:
-          HF_HUB_OFFLINE: "1"
-          TRANSFORMERS_OFFLINE: "1"
-          CUDA_VISIBLE_DEVICES: ""

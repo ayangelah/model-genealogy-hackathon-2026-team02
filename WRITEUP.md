@@ -2,7 +2,7 @@
 
 Team members:
 
-Describe your idea and the changes you made to the baseline.
+Describe your idea and how you implemented it.
 
 ## Reproduce
 
@@ -16,5 +16,4 @@ Describe your idea and the changes you made to the baseline.
 
 Report scores on your labeled development examples and describe the evaluation
 you used. Include what failed and any overlap between training, reference, and
-evaluation data. Keep your submitted predictions in the API JSON format
-described in README.md.
+evaluation data.

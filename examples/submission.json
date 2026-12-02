@@ -1,9 +1,0 @@
-{
-  "demo-public": {
-    "reasoning": {"demo-teacher-a": {"mean": 12, "variance": 4}},
-    "IF": {"demo-teacher-b": 0.8}
-  },
-  "demo-private": {
-    "math": {"demo-teacher-c": {"mean": 5}}
-  }
-}

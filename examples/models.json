@@ -1,8 +1,0 @@
-{
-  "references": [
-    {"id": "REPLACE_WITH_LABELED_DEV_MODEL", "revision": "REPLACE_WITH_COMMIT_SHA"}
-  ],
-  "targets": [
-    {"id": "REPLACE_WITH_TARGET_MODEL", "revision": "REPLACE_WITH_COMMIT_SHA"}
-  ]
-}
