@@ -52,6 +52,27 @@ def main():
     body = g.plotly_script(
         "/Users/clayjones/.cache/research-infra/assets/plotly-3.1.0.min.js"
     )
+    rank_path = DATA / "prompt_rank_summary.json"
+    if rank_path.exists():
+        rank_comparison = json.loads(rank_path.read_text())["comparison"]
+        labels = {
+            "mean_nll_drop": "Mean NLL drop",
+            "mean_rank": "Average prompt rank",
+            "most_wins": "Most prompt wins",
+        }
+        body += g.toggle_section(
+            "Prompt-level rank comparison",
+            table(
+                ["Method", "Any teacher hit", "Math teacher hit"],
+                [
+                    [labels[m], f"{r['any_hits']}/7", f"{r['math_hits']}/7"]
+                    for m, r in rank_comparison.items()
+                ],
+            )
+            + '<p><a href="reports/prompt_ranks.html">Full per-student ranks, wins, and teachers</a></p>',
+            section_id="prompt-rank-comparison",
+            description="Both rank methods choose Beam for all seven distilled students, matching an always-Beam baseline. Post-hoc analysis; original scores unchanged.",
+        )
     summary = []
     charts = []
     tables = []
