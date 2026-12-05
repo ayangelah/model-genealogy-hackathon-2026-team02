@@ -161,3 +161,31 @@ wrong amount is penalised more when it's confident (variance 1 vs 100). So amoun
 cells are scored as a distribution, differently from probability cells. Positive cells
 were not probed, because that would read the answer key. Conclusion: send
 probabilities unless a method has a real token-amount estimate.
+
+## Normalisation is pooled over the submitted set (2026-12-05 22:25 UTC)
+
+The teammate's rule (`vector_math/results/scoring_rule.md` on the server) has the
+right per-student loss, but its scale factor k is shared by every student in a
+payload, not fitted per student:
+
+    score = 100 − 50 · Σ_s L_s / Σ_s L_empty_s
+    L_s = 50 · mean_t (max_c p_tc − Y_t)² + 30 · mean_c,t (p − y)² + amount term
+
+The teammate saw a per-student k because they sent one student per dry run.
+
+Checks, using K = 50 / mean empty loss ≈ 2.75 on the nine public students:
+
+| Student | Prediction | Predicted | Observed |
+|---|---|---:|---:|
+| Copies | flat p | loss 80·p²·K ≈ 220·p² | 96.57 at 0.125, 86.27 at 0.25, 99.912 at 0.02 |
+| Copies | one cell per teacher at 0.375, the rest at 0.16 (max form) | 76.2 | 76.2 |
+| d3b3835d | uniform 0.29 | 69.2 | 69.3 |
+
+The two-student probe at 0.02 scored 99.968 because that payload held only copies,
+whose empty loss is 0, so K fell back to 1.
+
+Consequences:
+- The score is one pooled squared error, so every cell weighs the same in every student.
+- The optimal cell value is the honest probability, with the teacher-level max term
+  (weight 50/8 per teacher, against 30/32 per cell) pulling each teacher's largest
+  cell toward P(teacher used in any capability).

@@ -2,7 +2,7 @@
 
 Config JSON: {"models": [{"label", "repo", "revision"}], "tokenizer_repo",
 "tokenizer_revision", "teacher_dir", "max_answer_tokens" (default 512), "topk"
-(default 20), "limit" (smoke: first N texts)}.
+(default 50), "limit" (smoke: first N texts)}.
 Texts: every non-empty teacher answer in teacher_dir/teacher_<t>.jsonl (logprob run),
 plus the frozen tier01 corpus answers for teachers that have no file there. Each is
 rendered as (user prompt -> assistant answer) with the shared tokenizer, as in
@@ -34,7 +34,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--config", required=True)
 c = json.loads(Path(ap.parse_args().config).read_text())
 max_ans = c.get("max_answer_tokens", 512)
-k = c.get("topk", 20)
+k = c.get("topk", 50)
 out = Path(os.environ["TASK_OUTPUT_DIR"])
 tok = AutoTokenizer.from_pretrained(
     c["tokenizer_repo"], revision=c["tokenizer_revision"]
