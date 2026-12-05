@@ -2,6 +2,25 @@
 
 - Ask explicitly before using non-empty GPUs. Do not run jobs on a GPU that already has processes or memory in use without asking the user first.
 
+## Model weights cache (shared team02 account)
+
+- Use one shared Hugging Face cache for all model weights. Before any download or
+  model load, set:
+    export HF_HOME=/home/team02/hf-cache
+- Do not set HF_HOME, HF_HUB_CACHE or TRANSFORMERS_CACHE to any other path, and do
+  not pass cache_dir or local_dir to download or load calls. local_dir makes a
+  second full copy.
+- Before downloading a model, check whether it is already in the shared cache and
+  reuse it. If another process is already downloading the same model, wait for it
+  instead of starting a second download.
+- Download students at the pinned revision listed in src/genealogy/models.py.
+- Never delete, move or modify anything inside the shared cache. Never copy weights
+  out of it, and never call save_pretrained on a full model.
+- Run `df -h /home/team02` before any download over 5 GB. If less than 500 GB would
+  remain afterwards, stop and ask your user.
+- Small outputs such as text generations, features and results go in your own
+  workstream folder, not in the cache.
+
 Before working in this repository, read `AGENTS.local.md` in the repository root
 if it exists. It contains private, repo-scoped instructions that supplement this
 shared file. Do not commit that file or copy its contents into tracked files.
