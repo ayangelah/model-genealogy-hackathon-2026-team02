@@ -6,3 +6,5 @@ __pycache__/
 .env
 .env.*
 AGENTS.local.md
+outputs/
+task_queue.sqlite3*

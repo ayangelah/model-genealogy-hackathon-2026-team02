@@ -1,9 +1,12 @@
 """Pinned checkpoints and the candidate teachers accepted by the evaluator."""
 
-from dataclasses import dataclass
-from typing import Any
+from __future__ import annotations
 
-from nnterp import StandardizedTransformer
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from nnterp import StandardizedTransformer
 
 
 @dataclass(frozen=True)
@@ -18,6 +21,8 @@ class StudentModelMetadata:
         self, *, dispatch: bool = True, **kwargs: Any
     ) -> StandardizedTransformer:
         """Load the pinned Hugging Face checkpoint through nnterp."""
+        from nnterp import StandardizedTransformer
+
         if self.weights_only:
             raise ValueError(f"{self.id} is a weights-only checkpoint.")
         kwargs.setdefault("use_kernels", False)

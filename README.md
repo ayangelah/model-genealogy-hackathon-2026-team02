@@ -42,7 +42,7 @@ and submits a dry run with a reasoning guess for its chosen teacher.
 
 ```sh
 export GENEALOGY_SERVER_URL=https://llmgenealogy.com
-uv run --locked example.py
+uv run --locked src/experiments/example/main.py
 ```
 
 ```python
@@ -97,3 +97,65 @@ uv run --locked ruff format --check .
 uv run --locked ty check --error-on-warning
 uv run --locked python -m unittest discover -s tests
 ```
+
+## GPU task queue
+
+The queue uses SQLite directly; there is no separate server. Run these commands
+on the GPU host, with the database on local disk (not NFS). Each task uses one
+GPU, and multiple worker processes can safely share the same database. Use the
+same GPU identifiers across workers; GPU UUIDs avoid index aliases. Reservations
+coordinate this queue's workers, not unrelated GPU processes.
+
+```sh
+# One task per JSON config; the script must exist in the specified commit.
+uv run python -m genealogy.task_queue enqueue --commit HEAD \
+  --script experiments/train.py --config configs/a.json configs/b.json \
+  --runner '["uv", "run", "--locked", "python"]'
+
+uv run python -m genealogy.task_queue worker --gpus 0,1 --repo .
+uv run python -m genealogy.task_queue list
+```
+
+All commands accept `--db /absolute/path/queue.sqlite3` **before** the subcommand.
+`enqueue` resolves the commit to a full SHA and stores each config in SQLite.
+Workers need a local repository containing that commit; fetch it beforehand if
+necessary. Uncommitted edits are never included. Each execution clones the local
+repository into a fresh task-ID-prefixed temporary directory and explicitly
+checks out the pinned commit. The temporary checkout is removed after execution.
+Submodules and Git LFS downloads are not initialized automatically.
+
+The command is `<runner> <checked-out-script> --config <absolute-config.json>`.
+The default runner is the enqueue command's Python executable; use the explicit
+`uv run --locked python` runner above to install dependencies from the pinned
+checkout's lockfile. Tasks are trusted code and inherit the worker's environment.
+The script runs with the checkout as its working directory, its selected GPU in
+`CUDA_VISIBLE_DEVICES` (CUDA device `0` inside the task), and these variables:
+
+| Variable | Value |
+| --- | --- |
+| `TASK_ID` | Unique task ID |
+| `TASK_COMMIT` | Full pinned commit SHA |
+| `TASK_CONFIG` | Absolute JSON config path |
+| `TASK_OUTPUT_DIR` | Absolute persistent artifact directory |
+
+`outputs/<task_id>/` retains `stdout.log`, `stderr.log`, `config.json`, and
+`run.json` (command, commit, GPU, timing, and exit/error details). Write model
+artifacts to `TASK_OUTPUT_DIR`; files left in the temporary checkout are removed.
+`--outputs` and `--workspaces` override worker storage locations. `--once` runs
+at most one task per specified GPU, useful for smoke tests. A nonzero script exit
+marks the task failed and the worker continues to the next task. If output storage
+fails, the worker records the failure in SQLite when the database remains writable;
+logs or metadata on the failed storage may be incomplete.
+
+SIGINT/SIGTERM stop workers and terminate active process groups before releasing
+GPU reservations. A hard kill or host crash leaves tasks `running`, deliberately
+blocking reuse of their GPUs. After verifying that the old worker **and all task
+processes** have stopped, release a stale reservation:
+
+```sh
+uv run python -m genealogy.task_queue recover TASK_ID --confirm-stopped
+```
+
+Recovery marks the old task failed. Enqueue a new task to retry; existing outputs
+are retained. There are no automatic retries or lease expiration that could run
+a task twice while an old process still owns the GPU.
