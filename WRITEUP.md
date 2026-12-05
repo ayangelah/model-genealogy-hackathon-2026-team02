@@ -80,11 +80,11 @@ Every score is the server's public score on the same nine students.
 - **Weights-only student:** fe289b95 has no generations, so it gets a constant 0.22.
 - **Code:** `src/experiments/tier01*/`. Notes per method: `notes/<method>.md`. Dry-run log: `notes/results.md`.
 
-**Scoring.** The formula is unpublished. Our dry runs fit a Brier-like score on whether each teacher is present in each (student, capability, teacher) cell, rescaled so that all-zero predictions score 50 (`notes/metric.md`). The best constant, 0.22, scores 61.1 and is the bar every method has to beat.
+**Scoring.** The formula is unpublished. Our dry runs fit a Brier-like score on whether each teacher is present in each (student, capability, teacher) cell, rescaled so that all-zero predictions score 50 (`notes/metric.md`). Constants of 0.2 and 0.25 score 61.08 and 61.11, so the best constant, about 0.22 (interpolated, not dry-run), is the bar every method has to beat.
 
 | Method | Public score | Cost |
 |---|---:|---|
-| Constant 0.22 (0.2 / 0.25) | 61.08 / 61.11 | none |
+| Constant 0.2 / 0.25 | 61.08 / 61.11 | none |
 | A: style classifier (TF-IDF; gpt-oss scored on its reasoning traces) | 60.96 | CPU |
 | B: part-of-speech templates (word n-gram baseline: 61.79) | 61.74 | CPU |
 | C: dataset inference, as specified with base normalisation | 50.99 | about 25 GPU-minutes |
@@ -103,6 +103,7 @@ OpenRouter spend for tier01: $0.22 for the agentic teacher answers. The pilot co
 - **The discriminator test.** Comparing how distinguishable the student and its base are from each teacher gave the best single method.
 
 **What did not work.**
+- **Attribution on the 31B students.** Per student, the ensemble beats the best constant on the 12B pair (+8.4, +7.3), the gpt-oss pair (+3.0, +3.4) and the two copies (+2.8). It loses on fc7a68f0 (−9.6) and d3b3835d (−2.2). Those two score best under low constants, which suggests few positive cells, and the methods over-assign teachers to them. Not retuned, because there are only nine students.
 - **Dataset inference as specified.** Fine-tuning lowers every student's loss on every teacher's text, so subtracting the base ranks how easy each teacher is to learn rather than which teacher was used.
 - **Symmetric z-to-probability maps.** In B and C the shifts saturate and sum to zero across teachers, which pushes absent teachers to about 0.03.
 - **Part-of-speech templates.** On teacher text they lost to plain word n-grams (held-out accuracy 0.28–0.78 vs 0.40–0.83).
@@ -110,7 +111,11 @@ OpenRouter spend for tier01: $0.22 for the agentic teacher answers. The pilot co
 **Unresolved.**
 - **Maverick vs self-identification.** A, B, E and F put Maverick on top for the 12B students 378bfb1c and d0f25bd6. Those students identify as Inkling and Mistral, and C's comparison of the two students agrees with their self-identification. The Maverick signal may be drift that all Gemma-12B fine-tunes share; nine public students can't settle it.
 
+**Token-count forecasts.** Probed on known-zero cells only (`notes/metric.md`). A correct `{"mean": 0}` scores 80 where probability 0 scores 100, so we send probabilities.
+
 **Limits.**
+- base_gptoss agentic answers arrived after A, B, E and F finished, so their gpt-oss agentic cells are prior fallbacks.
+- The ensemble averages the inputs as they are. D gives the two copies 0.22 instead of 0.02, and F's nemotron 0.18 cells, which F asked to drop, are averaged in.
+- The table above this section lists 42 students (33 private). The live manifest and `models.py` have 43 (34 private).
 - Scores rank methods on nine public students and say little about the private split.
-- No method was run on private students. In the proposed payload (`predictions/proposed_submission.json`) they get the constant 0.22.
-- No token-count forecasts were made or tested.
+- No probe method was run on private students. In the proposed payload (`predictions/proposed_submission.json`), a private student whose weights equal its base (de732cc1, from a teammate's weight-delta table; numeric deltas only, no answer-key fields) gets 0.02, and the other 33 get 0.283 (the gate-only rule, which scored 62.30 on public).

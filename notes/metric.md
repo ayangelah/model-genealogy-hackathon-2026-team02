@@ -142,3 +142,22 @@ Any reading of the metric must reproduce these constraints:
   variance small vs large, to see how amount forecasts are penalised.
   Per-cell probing of *trained* public students would effectively read the
   answer key, so avoid it if the team wants a blind evaluation.
+
+## Token-forecast probe (2026-12-05 21:45 UTC, dry runs, known-zero cells only)
+
+Payload: the two no-teacher public students (1332faaf, f1321ca9), all 32 cells each,
+same value in every cell; no other students sent.
+
+| cell value | public score (both students identical) |
+|---|---:|
+| probability 0 | 100.000 |
+| probability 0.02 | 99.968 |
+| {"mean": 0, "variance": 0.01} | 80.000 |
+| {"mean": 10, "variance": 1} | 20.000 |
+| {"mean": 10, "variance": 100} | 43.371 |
+
+A correct amount forecast of 0 still costs 20 points against probability 0, and a
+wrong amount is penalised more when it's confident (variance 1 vs 100). So amount
+cells are scored as a distribution, differently from probability cells. Positive cells
+were not probed, because that would read the answer key. Conclusion: send
+probabilities unless a method has a real token-amount estimate.
