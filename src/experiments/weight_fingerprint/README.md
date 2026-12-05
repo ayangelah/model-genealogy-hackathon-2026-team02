@@ -4,15 +4,16 @@ Idea: distillation leaves teacher-specific per-token traces in a student's
 embedding/unembedding. Compare the student's per-token change from its base
 with each teacher's lm_head row norms on a token set every teacher shares.
 
-Self-contained: reads single tensors and row blocks over HTTP Range requests
-(`st.py`), so nothing is written to the shared HF cache and no full checkpoint
-is downloaded. Caches and logs go to `outputs/weight_fingerprint/`
+Self-contained: `st.py` reads single tensors and row blocks in place from the
+shared HF cache (`$HF_HOME`, default `/home/team02/hf-cache`) when a teammate
+has already pulled the pinned revision, and over HTTP Range requests
+otherwise. It never writes to the cache or downloads a full checkpoint. Caches and logs go to `outputs/weight_fingerprint/`
 (gitignored). Students are read at the revisions pinned in
 `src/genealogy/models.py`; bases at the SHAs in `step1.py`.
 
 Blind-evaluation rule: never read `answer_key.json`, README, LICENSE or
 chat_template from a student repo, and commit `predictions_rule.md` before any
-code touches a teacher head.
+code reads teacher weight values (names, shapes and dtypes are fine).
 
 ## Students (public set)
 

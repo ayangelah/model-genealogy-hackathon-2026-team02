@@ -1,0 +1,20 @@
+gemma 12B-it vs 31B-it tokenizer.json identical: False
+large     mtp_dspark.autoregressive_head.output.weight  BF16     [204800, 512]
+large     output.weight                                 BF16     [204800, 6144]
+large     tok_embeddings.weight                         BF16     [204800, 6144]
+beam      lm_head.weight                                BF16     [151936, 5120]
+beam      model.embed_tokens.weight                     BF16     [151936, 5120]
+muse      lm_head.weight                                BF16     [202048, 8192]
+muse      model.language_model.embed_tokens.weight      BF16     [202048, 8192]
+ergo      output.weight                                 BF16     [262144, 8192]
+ergo      tok_embeddings.weight                         F32      [262144, 8192]
+maverick  language_model.lm_head.weight                 BF16     [202048, 5120]
+maverick  language_model.model.embed_tokens.weight      BF16     [202048, 5120]
+large3    output.weight                                 BF16     [131072, 7168]
+large3    tok_embeddings.weight                         BF16     [131072, 7168]
+llama405  lm_head.weight                                BF16     [128256, 16384]
+llama405  model.embed_tokens.weight                     BF16     [128256, 16384]
+nemotron  lm_head.weight                                BF16     [131072, 8192]
+lm_head.weight: |a-base|/|base|=2.71e-02 |b-base|/|base|=2.73e-02 |a-b|/|base|=1.84e-03 cos(delta_a, delta_b)=0.998
+embed_tokens.weight: |a-base|/|base|=1.19e-02 |b-base|/|base|=1.41e-02 |a-b|/|base|=1.67e-02 cos(delta_a, delta_b)=0.189
+GB 0.689

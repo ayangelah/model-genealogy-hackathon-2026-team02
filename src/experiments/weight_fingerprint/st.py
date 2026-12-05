@@ -1,10 +1,13 @@
 """Read single tensors or row blocks from Hugging Face safetensors files.
 
-Uses HTTP Range requests, so nothing goes into the shared HF cache. Headers,
-indexes and the transfer log are cached under outputs/weight_fingerprint/.
+Reads files in place from the shared HF cache when a teammate has already pulled
+the pinned revision there; otherwise uses HTTP Range requests. Nothing is ever
+written to the cache. Headers, indexes and the transfer log are cached under
+outputs/weight_fingerprint/.
 """
 
 import json
+import os
 import re
 import struct
 import time
@@ -57,6 +60,28 @@ def url(repo: str, rev: str, fn: str) -> str:
     return f"https://huggingface.co/{repo}/resolve/{rev}/{fn}"
 
 
+def _snapshot(repo: str, rev: str) -> Path | None:
+    """The shared HF cache's snapshot of repo@rev, if a teammate already pulled it.
+
+    Read-only: files are opened in place, never copied or modified.
+    """
+    hub = Path(os.environ.get("HF_HOME", "/home/team02/hf-cache")) / "hub"
+    d = hub / f"models--{repo.replace('/', '--')}" / "snapshots" / rev
+    return d if d.is_dir() else None
+
+
+def read(repo: str, rev: str, fn: str, start: int = 0, end: int | None = None) -> bytes:
+    """Bytes [start, end] of a repo file: shared cache first, HTTP otherwise."""
+    snap = _snapshot(repo, rev)
+    if snap and (snap / fn).exists():
+        with open(snap / fn, "rb") as f:
+            f.seek(start)
+            return f.read() if end is None else f.read(end - start + 1)
+    if end is None:
+        return get(url(repo, rev, fn))
+    return get(url(repo, rev, fn), start, end)
+
+
 def _cache(repo: str, rev: str, what: str) -> Path:
     return HDR / f"{repo.replace('/', '__')}@{rev}__{what.replace('/', '__')}.json"
 
@@ -67,10 +92,9 @@ def header(repo: str, rev: str, fn: str) -> tuple[int, dict]:
     if p.exists():
         off, h = json.loads(p.read_text())
         return off, h
-    u = url(repo, rev, fn)
-    b = get(u, 0, 65535)
+    b = read(repo, rev, fn, 0, 65535)
     n = struct.unpack("<Q", b[:8])[0]
-    raw = b[8 : 8 + n] if 8 + n <= len(b) else get(u, 8, 8 + n - 1)
+    raw = b[8 : 8 + n] if 8 + n <= len(b) else read(repo, rev, fn, 8, 8 + n - 1)
     h = json.loads(raw)
     h.pop("__metadata__", None)
     p.write_text(json.dumps([8 + n, h]))
@@ -78,6 +102,9 @@ def header(repo: str, rev: str, fn: str) -> tuple[int, dict]:
 
 
 def files(repo: str, rev: str) -> list[str]:
+    snap = _snapshot(repo, rev)
+    if snap:
+        return [str(p.relative_to(snap)) for p in snap.rglob("*") if p.is_file()]
     d = json.loads(get(f"https://huggingface.co/api/models/{repo}/revision/{rev}"))
     return [x["rfilename"] for x in d.get("siblings", [])]
 
@@ -90,7 +117,7 @@ def index(repo: str, rev: str) -> dict[str, str]:
     fs = files(repo, rev)
     for ix in ("model.safetensors.index.json", "consolidated.safetensors.index.json"):
         if ix in fs:
-            m = json.loads(get(url(repo, rev, ix)))["weight_map"]
+            m = json.loads(read(repo, rev, ix))["weight_map"]
             break
     else:
         shards = [f for f in fs if f.endswith(".safetensors")]
@@ -124,15 +151,15 @@ def read_rows(
     t = h[name]
     dt, shape = t["dtype"], t["shape"]
     a0, b0 = t["data_offsets"]
-    u = url(repo, rev, fn)
     if blocks is None:
         out = bytearray()
         for s in range(off + a0, off + b0, 64 << 20):
-            out += get(u, s, min(off + b0, s + (64 << 20)) - 1)
+            out += read(repo, rev, fn, s, min(off + b0, s + (64 << 20)) - 1)
         return _decode(bytes(out), dt).reshape(shape)
     rb = int(np.prod(shape[1:])) * ITEM[dt]
     parts = [
-        _decode(get(u, off + a0 + a * rb, off + a0 + b * rb - 1), dt) for a, b in blocks
+        _decode(read(repo, rev, fn, off + a0 + a * rb, off + a0 + b * rb - 1), dt)
+        for a, b in blocks
     ]
     return np.concatenate(parts).reshape(-1, *shape[1:])
 
