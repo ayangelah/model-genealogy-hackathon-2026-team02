@@ -1,0 +1,28 @@
+{
+  "seed": 20261206,
+  "builder": "build_agentic_quirky.py",
+  "sources": {
+    "gorilla-llm/Berkeley-Function-Calling-Leaderboard": {
+      "revision": "61fc0608cfd831fcfbbaa676ebdfef0ed963eeda",
+      "license": "Apache-2.0"
+    },
+    "nvidia/When2Call": {
+      "revision": "0582f7749df63a96fdc3070932e83e72396ace53",
+      "license": "CC-BY-4.0"
+    },
+    "Team-ACE/ToolACE": {
+      "revision": "6bda777c88d21e5a204703c1ee45597a8fa4f734",
+      "license": "Apache-2.0"
+    },
+    "NousResearch/hermes-function-calling-v1": {
+      "revision": "dae3e1d28cfbcf4b915c04ea1e072030529b4bda",
+      "license": "Apache-2.0"
+    }
+  },
+  "files": {
+    "agentic_quirky.jsonl": {
+      "sha256": "9d8e1419dcc1f35f4f4e2dc545e118eb4cf674e2fc70643b7d794a0b698c5c20",
+      "count": 120
+    }
+  }
+}
