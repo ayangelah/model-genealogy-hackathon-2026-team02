@@ -135,7 +135,8 @@ After updating controller code, restart the service when no tasks are running to
 activate telemetry publishing.
 GPU memory or activity without an assigned queue task can belong to other processes.
 Before assigning a task, the controller requires an idle GPU reading no older than
-five seconds: zero memory used and zero compute utilization. Busy GPUs are skipped;
+five seconds: memory usage and compute utilization must each be strictly below 10%.
+GPUs at or above either threshold are skipped;
 missing, stale, or unknown telemetry also keeps work queued. It automatically
 reconsiders these GPUs on subsequent scheduling passes. This is a best-effort
 check against unrelated processes, not an OS-level exclusive GPU lock.

@@ -28,7 +28,8 @@
   See the README's GPU task queue section for the full enqueue command.
 - Let the controller assign GPUs and set `CUDA_VISIBLE_DEVICES`. Do not override
   its assignment. Queue behind existing jobs; never bypass reservations or use a
-  GPU occupied by unrelated processes without explicit user approval.
+  GPU occupied by unrelated processes without explicit user approval, except
+  under the preauthorized below-10% policy above.
 - Write task artifacts to `TASK_OUTPUT_DIR` (`outputs/<task_id>`). The controller
   saves stdout, stderr, config, run metadata, and failure state there/in SQLite;
   files left in the per-task temporary checkout are removed during cleanup.
