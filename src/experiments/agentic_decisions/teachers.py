@@ -8,9 +8,11 @@ Modes:
   plain   the probe's single `prompt` as the user message (tools written in text)
   native  the probe's `messages` with its tools passed through the API `tools`
           parameter (single-user-turn probes with tools only; see schema.native_ok)
+  chat    every probe's `messages` as given (multi-turn, with tool calls and tool
+          results), tools passed natively; for elicit.jsonl
 
-usage: teachers.py --mode plain|native --out DIR --ledger F --budget USD
-       [--pids-from FILE] [--prefix q] [--limit N] [--only id ...]
+usage: teachers.py --mode plain|native|chat --out DIR --ledger F --budget USD
+       [--suite FILE] [--prefix q] [--limit N] [--only id ...]
 """
 
 import argparse
@@ -24,7 +26,6 @@ from pathlib import Path
 import httpx
 from schema import function_tools, native_ok
 
-SUITE = Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl"
 URL = "https://openrouter.ai/api/v1/chat/completions"
 TEACHERS = {
     "large": "mistralai/mistral-large-4-0",
@@ -37,7 +38,12 @@ TEACHERS = {
     "nemotron": "nvidia/nemotron-3-ultra-550b-a55b",
 }
 ap = argparse.ArgumentParser()
-ap.add_argument("--mode", choices=("plain", "native"), required=True)
+ap.add_argument("--mode", choices=("plain", "native", "chat"), required=True)
+ap.add_argument(
+    "--suite",
+    type=Path,
+    default=Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl",
+)
 ap.add_argument("--out", type=Path, required=True)
 ap.add_argument("--ledger", type=Path, required=True)
 ap.add_argument("--budget", type=float, required=True)
@@ -45,7 +51,7 @@ ap.add_argument("--prefix", default="", help="only pids starting with this")
 ap.add_argument("--limit", type=int)
 ap.add_argument("--only", nargs="*")
 a = ap.parse_args()
-probes = [json.loads(x) for x in SUITE.read_text().splitlines()]
+probes = [json.loads(x) for x in a.suite.read_text().splitlines()]
 probes = [p for p in probes if p["pid"].startswith(a.prefix)]
 if a.mode == "native":
     probes = [p for p in probes if native_ok(p)]
@@ -60,12 +66,29 @@ client = httpx.Client(
 )
 
 
+def api_messages(messages: list[dict]) -> list[dict]:
+    """The API takes tool-call arguments as a JSON string; elicit.jsonl keeps dicts
+    because chat templates want them."""
+    out = []
+    for m in messages:
+        if m.get("tool_calls"):
+            calls = [
+                dict(c, function=dict(c["function"], arguments=json.dumps(args)))
+                if not isinstance(args := c["function"]["arguments"], str)
+                else c
+                for c in m["tool_calls"]
+            ]
+            m = dict(m, tool_calls=calls)
+        out.append(m)
+    return out
+
+
 def body(model: str, probe: dict) -> dict:
     b = dict(model=model, temperature=0, max_tokens=2000, usage={"include": True})
     if a.mode == "plain":
         b["messages"] = [{"role": "user", "content": probe["prompt"]}]
     else:
-        b["messages"] = probe["messages"]
+        b["messages"] = api_messages(probe["messages"])
         b["tools"] = function_tools(probe["tools"])[0]
     return b
 

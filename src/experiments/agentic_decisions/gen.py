@@ -2,13 +2,17 @@
 
 Config JSON: {"repo", "revision", "label", optional "hub_cache",
 "max_new_tokens" (default 400), "gpt_oss_max_new_tokens" (default 1000),
-"batch" (default 16), "jobs": [{"mode": "plain"|"native", "prefix": "q"}, ...]}.
+"batch" (default 16), "jobs": [{"mode": "plain"|"native"|"chat", "prefix": "q",
+"suite": "elicit.jsonl"}, ...]} (suite is relative to this directory; default
+../probes/agentic_suite.jsonl).
 
 plain   the probe's single `prompt` as the user message, default chat template
         (same input as tier01/gen_students.py and vector_math/generate.py)
 native  the probe's `messages` rendered with `tools=` through the model's own chat
         template, so tool calls come out in the format the student was tuned on;
         only single-user-turn probes with tools (schema.native_ok)
+chat    every probe's `messages` as given (multi-turn with tool calls and results),
+        tools natively; for elicit.jsonl
 
 Writes <label>.<mode>.jsonl and <label>.meta.json to $TASK_OUTPUT_DIR. Reads the
 model cache offline and never writes to it.
@@ -33,14 +37,14 @@ import transformers  # noqa: E402
 from schema import function_tools, native_ok  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
-SUITE = Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl"
+HERE = Path(__file__).parent
+SUITE = HERE.parent / "probes" / "agentic_suite.jsonl"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", required=True)
 c = json.loads(Path(ap.parse_args().config).read_text())
 out = Path(os.environ.get("TASK_OUTPUT_DIR", "."))
 out.mkdir(parents=True, exist_ok=True)
-probes = [json.loads(x) for x in SUITE.read_text().splitlines()]
 
 cfg = AutoConfig.from_pretrained(c["repo"], revision=c["revision"])
 max_new = (
@@ -59,13 +63,20 @@ def render(probe: dict, mode: str) -> str:
         messages, tools = [{"role": "user", "content": probe["prompt"]}], None
     else:
         messages, tools = probe["messages"], function_tools(probe["tools"])[0]
-    return tok.apply_chat_template(
+    text = tok.apply_chat_template(
         messages, tools=tools, add_generation_prompt=True, tokenize=False
     )
+    if messages[-1]["role"] == "tool" and text.endswith("<turn|>\n"):
+        # Gemma 4 puts a tool response inside the model's turn and closes it;
+        # reopen it so the model writes its reply after the result
+        text = text.removesuffix("<turn|>\n")
+    return text
 
 
 jobs = []
 for job in c["jobs"]:
+    suite = HERE / job["suite"] if "suite" in job else SUITE
+    probes = [json.loads(x) for x in suite.read_text().splitlines()]
     todo = [p for p in probes if p["pid"].startswith(job.get("prefix", ""))]
     if job["mode"] == "native":
         todo = [p for p in todo if native_ok(p)]
