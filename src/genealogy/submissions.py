@@ -48,7 +48,12 @@ class DistillationPrediction:
             url += "?dry_run=true"
         body = json.dumps(self.predictions, default=_encode_amount, allow_nan=False)
         request = Request(
-            url, data=body.encode(), headers={"Content-Type": "application/json"}
+            url,
+            data=body.encode(),
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "ModelGenealogyStarter/0.1.0",
+            },
         )
         request.add_unredirected_header(
             "Authorization", f"Bearer {os.environ['TEAM_API_KEY']}"
