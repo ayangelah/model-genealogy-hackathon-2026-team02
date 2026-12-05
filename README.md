@@ -124,6 +124,9 @@ assigned task, GitHub username, runtime, queue counts, and recent failures.
 Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
 Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
 colors. The live display fits the terminal without wrapping or scrolling.
+Queue status appears while GPU telemetry initializes; one persistent NVIDIA monitor
+then updates the GPU rows without blocking queue refreshes. `--once` waits for a
+complete telemetry snapshot.
 GPU memory or activity without an assigned queue task can belong to other processes.
 
 New CLI submissions require `--github-user YOUR_GITHUB_USERNAME` (or `GITHUB_USER`).
