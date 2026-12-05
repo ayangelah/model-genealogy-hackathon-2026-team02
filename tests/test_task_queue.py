@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,21 @@ class TaskQueueTests(unittest.TestCase):
         return self.queue.enqueue(
             self.repo, self.sha, "task.py", config or {}, [sys.executable]
         )
+
+    def test_username_persisted_and_legacy_schema_migrates(self):
+        legacy = self.root / "legacy.db"
+        from genealogy.task_queue import SCHEMA
+
+        with sqlite3.connect(legacy) as db:
+            db.executescript(SCHEMA)
+        queue = Queue(legacy)
+        queue.enqueue(self.repo, self.sha, "task.py", {}, [sys.executable], "test-user")
+        self.assertEqual(queue.tasks()[0]["github_user"], "test-user")
+        self.assertEqual(Queue(legacy).tasks()[0]["github_user"], "test-user")
+        with self.assertRaises(ValueError):
+            queue.enqueue(
+                self.repo, self.sha, "task.py", {}, [sys.executable], "bad\nuser"
+            )
 
     def test_atomic_claims_and_gpu_reservations(self):
         for _ in range(12):
@@ -235,6 +251,8 @@ class TaskQueueTests(unittest.TestCase):
             [
                 *base,
                 "enqueue",
+                "--github-user",
+                "test-user",
                 "--repo",
                 str(self.repo),
                 "--commit",
