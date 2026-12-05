@@ -1,0 +1,146 @@
+{
+  "frozen_at_epoch": 1796507853.7785394,
+  "rankings_sha256": "4f176a90290ddbf8fdf408b2f1e29074733cb481c16169edc0fc56d58a7f6cf4",
+  "answer_keys_read": false,
+  "source_audit": {
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/1332faafd21c4f19a6ed208fd74dd9dd.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "000ac569ccc7dfbc85161c8b53efd717e2a9e6a5",
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "cece4fff85b33c1fd73cc6de141abd2a41aa48d3db263497df1273fe373c2861"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/378bfb1c096146f58c5224584dffc505.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "000ac569ccc7dfbc85161c8b53efd717e2a9e6a5",
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "697d772faf8fbd286bf9772216795d813e04107288706c6e47bcec23d387f355"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/d0f25bd646a345d3823c4b1b238c7103.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "0bb55af4a2fb6d71341a4309ae2caec2f31c07606d6fc0fe95cfe65a4f16ab1c"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/d3b3835d3dc148b9a89afae76e9b559a.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "000ac569ccc7dfbc85161c8b53efd717e2a9e6a5",
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "55009b3b0ea2e60d46c581fbc050407e6868ff746c7814a9aa239c9ada9bb553"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/f1321ca9de0140ae86ae18a27c821e39.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "000ac569ccc7dfbc85161c8b53efd717e2a9e6a5",
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "d9947f9ef4b07766e58945a8ac4491b6683cfd01bb13964f8729b937a48ca870"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/fc7a68f0c333419bad1899a077b74179.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "d154fb20c1674fb1b400c3b430c05944e72ff34b8b62b4c30619bf826e3f679d"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/fe289b95ac2a4133860f62031ced63dd.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "efecc26f31da0b8868a3100b1f31e71e34e33198"
+      ],
+      "config_sha256": [
+        "36a00fc8249f8f5d0b3f138f200d42bee07ae6ccea0b2cd527635be2eeb26f3f"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-12B-it.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "000ac569ccc7dfbc85161c8b53efd717e2a9e6a5",
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "6ecf38c2c48d66078fa9ca78f085f4cb8e3b4a4bc6f3aac1a6d9539082a6cf24"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-31B-it.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "000ac569ccc7dfbc85161c8b53efd717e2a9e6a5",
+        "3a0ac32f141ffd5d0a5eeacc1ac8644fa57c26d2",
+        "b72fc090c5c52b220916b1a0151af21529fc751c",
+        "e2c5d6286a004410ca939c5618221149846fd186"
+      ],
+      "config_sha256": [
+        "cbe316e37b320fefe5a96d0792b78fc975d03a15fdd1b516c7edd9b76e29579c"
+      ]
+    },
+    "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-llama-3.1-70B-instruct.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "b39faae25949f454b35bfda3481b117f73adf3a9"
+      ],
+      "config_sha256": [
+        "dae9f2593d79dab1e8165724ccb63bed41c20c5729be21857deb44d11e2fb8e5"
+      ]
+    },
+    "/home/team02/model-genealogy/outputs/245fe02f3a3843478d0500edb2d05dc0/scores.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "ad82c28a561267169ad34d90594e9287c0808e17"
+      ],
+      "config_sha256": [
+        "cb93a0a43487bfbf7130946bdcf95f94af40fbc16b5263e75926db158a25b5b5"
+      ]
+    },
+    "/home/team02/model-genealogy/outputs/61a11598f8ab4add81565b504bae2a7d/scores.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "ad82c28a561267169ad34d90594e9287c0808e17"
+      ],
+      "config_sha256": [
+        "56276d436b52ed25d8531b841b3ac95180f197caf83ee76294376ed2b935fb5b"
+      ]
+    },
+    "/home/team02/model-genealogy/outputs/861f482f203243ffab5942be88168a27/scores.jsonl": {
+      "rows": 1600,
+      "task_commits": [
+        "ad82c28a561267169ad34d90594e9287c0808e17"
+      ],
+      "config_sha256": [
+        "7ed926f1bb5fd2dff8e368ffd70ac919469723600d8465010b3d460d7c893d5c"
+      ]
+    }
+  }
+}

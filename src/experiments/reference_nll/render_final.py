@@ -1,4 +1,5 @@
-"""Render frozen eight-student rankings after the separately recorded label check."""
+# ruff: noqa: E501
+"""Render corrected nine-student rankings after the recorded answer-key check."""
 
 import html
 import importlib
@@ -11,7 +12,7 @@ g = importlib.import_module("research_graphing")
 document = importlib.import_module("research_graphing.document").report_document
 check_report = importlib.import_module("research_graphing.validation").check_report
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT.parents[2] / "outputs/reference_nll/recovered/results"
+DATA = ROOT / "results_corrected9"
 COLORS = dict(
     zip(
         ["large", "beam", "inkling", "muse", "ergo", "maverick", "large3", "nemotron"],
@@ -62,9 +63,15 @@ def main():
         summary.append(
             [
                 student.split("/")[-1][:8],
-                ", ".join(top),
-                check["any_teacher_match"],
-                check["math_teacher_match"],
+                ", ".join(top) if len(top) == 1 else "8-way tie",
+                f"{rows[0]['mean_nll_drop']:.6f}",
+                ", ".join(check["any_teachers"]) or "None (control)",
+                "—"
+                if check["any_teacher_match"] is None
+                else ("Yes" if check["any_teacher_match"] else "No"),
+                "—"
+                if check["math_teacher_match"] is None
+                else ("Yes" if check["math_teacher_match"] else "No"),
             ]
         )
         traces = [
@@ -84,16 +91,28 @@ def main():
                 traces,
                 x_label="Teacher (ranked)",
                 y_label="Mean NLL drop (nats/token)",
-                caption=f"{rows[0]['n']} paired prompts per teacher",
+                caption=f"{rows[0]['n']} paired prompts per teacher; math key: "
+                + (", ".join(check["answer_key_teachers"]["math"]) or "none"),
             )
         )
         tables.append(
             g.toggle_section(
                 student.split("/")[-1],
                 table(
-                    ["Rank", "Teacher", "Mean NLL drop", "Prompts"],
+                    ["Rank", "Teacher", "Mean NLL drop", "Math key", "Any key"],
                     [
-                        [i + 1, r["teacher"], f"{r['mean_nll_drop']:.6f}", r["n"]]
+                        [
+                            1
+                            + sum(
+                                x["mean_nll_drop"] > r["mean_nll_drop"] for x in rows
+                            ),
+                            r["teacher"],
+                            f"{r['mean_nll_drop']:.6f}",
+                            "Yes"
+                            if r["teacher"] in check["answer_key_teachers"]["math"]
+                            else "No",
+                            "Yes" if r["teacher"] in check["any_teachers"] else "No",
+                        ]
                         for i, r in enumerate(rows)
                     ],
                 ),
@@ -103,19 +122,132 @@ def main():
     body += g.toggle_section(
         "Top teacher versus answer key",
         table(
-            ["Student", "Top teacher(s)", "Any capability match", "Math match"], summary
+            [
+                "Student",
+                "Top teacher",
+                "Mean NLL drop",
+                "Key teachers (any capability)",
+                "Any match",
+                "Math match",
+            ],
+            summary,
         ),
         section_id="answer-key-check",
         description=(
-            "Llama deferred. Exact ties are shown together; "
-            "tied maxima do not identify a unique teacher."
+            "Any-teacher hit: 2/7 distilled students; math-teacher hit: 1/7. "
+            "Two no-teacher controls have all-zero scores and no unique prediction."
         ),
+    )
+    changes = []
+    for student, check in evaluation["students"].items():
+        if student.split("/")[-1].startswith(("5ea7", "397bf")):
+            old = check["original_top"]
+            changes.append(
+                [
+                    student.split("/")[-1][:8],
+                    old["teacher"],
+                    f"{old['mean_nll_drop']:.6f}",
+                    check["predicted_teacher"],
+                    f"{check['top_mean_nll_drop']:.6f}",
+                ]
+            )
+    body += g.toggle_section(
+        "GPT-OSS boundary correction",
+        table(
+            [
+                "Student",
+                "Previous top",
+                "Previous drop",
+                "Corrected top",
+                "Corrected drop",
+            ],
+            changes,
+        ),
+        section_id="correction",
+        description="Replaced 4,800 model scores from completed corrected runs. Original artifacts retained.",
     )
     body += g.chart_grid(charts)
     body += "".join(tables)
     g.write_report(
         ROOT / "final_report.html",
-        document("OMI-2 reference NLL · eight public students", body),
+        document("OMI-2 reference NLL · corrected nine-student results", body),
+    )
+    methods = g.toggle_section(
+        "Methods & Config",
+        table(
+            ["Item", "Value"],
+            [
+                [
+                    "Statistic",
+                    "Mean over prompts of mean-token NLL(reference) − NLL(student); descending teacher rank",
+                ],
+                [
+                    "Coverage",
+                    "9 students × 8 teachers × 200 prompts = 14,400 paired scores; 20,800 model scores",
+                ],
+                [
+                    "Prompts",
+                    "First 200 distinct OpenMathInstruct-2 problems in dataset row order",
+                ],
+                [
+                    "Completions",
+                    "Previously generated teacher reasoning + content; response cap 2,048 tokens; no EOS scored",
+                ],
+                [
+                    "Precision",
+                    "BF16, batch 1, activation checkpointing disabled; exact token IDs paired within student/reference",
+                ],
+                [
+                    "GPT-OSS correction",
+                    "Completed assistant header with <|channel|>final<|message|>; preserved original response token IDs",
+                ],
+                [
+                    "References",
+                    "Gemma 4 31B/12B Instruct, GPT-OSS 20B, Llama 3.1 70B Instruct; pinned fingerprints and revisions in manifests",
+                ],
+                [
+                    "Reference certainty",
+                    "Sampled tensor comparisons support checkpoint selection; not whole-checkpoint identity proof",
+                ],
+                [
+                    "Key winners",
+                    "Positive ground_truth flags; any = union over capabilities; math = math flags only. large3/nemotron absent from these keys.",
+                ],
+                [
+                    "Ties",
+                    "Exact ties shown without a unique prediction. Both zero-score controls have no positive answer-key labels.",
+                ],
+                [
+                    "Blind evaluation",
+                    "All corrected ranks frozen before this evaluation's first key read; timestamp/hash receipts saved",
+                ],
+                ["Frozen ranking SHA-256", evaluation["rankings_sha256"]],
+                ["Paired-score SHA-256", frozen["pairs_sha256"]],
+                [
+                    "Paired-score file",
+                    str(
+                        ROOT.parents[2] / "outputs/reference_nll/corrected9/pairs.jsonl"
+                    ),
+                ],
+                [
+                    "Remote results",
+                    "/home/team02/clay-reference-nll/2026-12-05-omi2/results-corrected9-v1/",
+                ],
+                [
+                    "Source provenance",
+                    "manifest_corrected9.json; results_corrected9/freeze_receipt.json retains source hashes and commits",
+                ],
+                [
+                    "Interpretation",
+                    "This naive NLL-drop statistic does not reliably identify the math teacher here; no label-informed retuning performed.",
+                ],
+            ],
+        ),
+        section_id="final-methods",
+    )
+    g.write_report(
+        ROOT / "methods.html",
+        document("OMI-2 reference NLL · Methods & Config", methods),
     )
     errors = check_report(ROOT)
     if errors:
