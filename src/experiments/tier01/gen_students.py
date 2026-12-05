@@ -1,9 +1,10 @@
 """Greedy generations for one local model on a prompt file; a task-queue script.
 
-Config JSON: {"repo", "revision", "label", "prompts": [abs paths], "out": abs dir,
-"max_new_tokens", "batch"}. Same decoding as the vector_math pilot (user message only,
-default chat template, greedy) so outputs pool with its corpus. Reads the shared cache
-offline and never writes to it. Resumable: skips pids already in <out>/<label>.jsonl.
+Config JSON: {"repo", "revision", "label", "prompts": [abs paths], "max_new_tokens",
+"batch"}; writes <label>.jsonl and <label>.meta.json to $TASK_OUTPUT_DIR. Same
+decoding as the vector_math pilot (user message only, default chat template, greedy)
+so outputs pool with its corpus. Reads the shared cache
+offline and never writes to it.
 """
 
 import argparse
@@ -26,15 +27,8 @@ batch = c.get("batch", 16)
 prompts = [
     json.loads(x) for p in c["prompts"] for x in Path(p).read_text().splitlines()
 ]
-out = Path(c["out"])
-out.mkdir(parents=True, exist_ok=True)
+out = Path(os.environ["TASK_OUTPUT_DIR"])
 outp = out / f"{c['label']}.jsonl"
-done = (
-    {json.loads(x)["pid"] for x in outp.read_text().splitlines()}
-    if outp.exists()
-    else set()
-)
-prompts = [p for p in prompts if p["pid"] not in done]
 print(f"{c['label']}: {len(prompts)} prompts to do", flush=True)
 if prompts:
     cfg = AutoConfig.from_pretrained(c["repo"], revision=c["revision"])
