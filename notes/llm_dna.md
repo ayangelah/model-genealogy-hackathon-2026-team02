@@ -111,9 +111,9 @@ without the gate scores about 61.1.
   - Late students use the per-capability sd frozen from the first 12 scored students,
     so every earlier row is byte-identical. This was checked against `llm_dna.json`.
     The twin and double variants are not frozen.
-  - Missing: gpt-oss 9e85d3ec, d1372712 and 4664657d. Their generations were stopped
-    for the 4-GPU cap and may be re-run. Also missing: 9a2b75d6 and fb32c437 (no
-    architecture or generations).
+  - **Missing (5 of 34; final).** gpt-oss 9e85d3ec, d1372712 and 4664657d: their
+    generations were stopped for the 4-GPU cap and will not be re-run. 9a2b75d6 and
+    fb32c437 are weights-only, with no architecture and no generations.
 - **Treat the private rows as untested.** Gemma-31B and Apertus have no positive
   public evidence (fc7a68f0 and d3b3835d above). The Gemma-12B rows correspond to
   the public 12B pair, where the method helped (+9.3 and +3.4).
