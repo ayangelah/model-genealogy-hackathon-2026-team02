@@ -185,7 +185,7 @@ def main():
                 ],
                 [
                     "Generation",
-                    "64 CPU API workers; temperature 0; max_tokens 4096; include_reasoning=true; 429-only automatic retries; persist raw provider responses and usage.",
+                    "Initially 64 CPU workers; resumed at 128 (18 per teacher, 2 for Large 3 with paced starts and shared backoff); temperature 0; max_tokens 4096; include_reasoning=true; 429-only automatic retries; persist raw provider responses and usage.",
                 ],
                 [
                     "Reasoning",

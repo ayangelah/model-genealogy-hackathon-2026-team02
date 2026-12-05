@@ -1,4 +1,4 @@
-"""64-way CPU API generation, durable billing receipts, no ambiguous retries."""
+"""Per-teacher CPU concurrency, durable receipts, and rate-limit-only retries."""
 
 import argparse
 import json
@@ -13,6 +13,7 @@ from typing import Any
 
 import requests
 from common import DATASETS, TEACHERS, append, atomic, digest, read_rows
+from concurrency import TeacherLimiter, worker_counts
 
 
 def generate(root, workers=64):
@@ -34,10 +35,20 @@ def generate(root, workers=64):
     requested = {
         (r["teacher"], r["prompt_id"]) for r in read_rows(output / "requests.jsonl")
     }
-    if requested - done:
+    retry_allowed = {
+        (r["teacher"], r["prompt_id"])
+        for r in read_rows(root / "retry_authorizations.jsonl")
+        if r["reason"] == "all_recorded_attempts_http_429"
+    }
+    if requested - done - retry_allowed:
         raise RuntimeError("Unreconciled requests; refusing automatic billed retries")
     if len(done) == 12800:
         return
+    authorization = root / "retry_authorizations.jsonl"
+    if authorization.exists():
+        authorization.rename(
+            root / ("retry_authorizations.consumed-" + str(time.time_ns()) + ".jsonl")
+        )
     key = os.environ["OPENROUTER_API_KEY"]
     catalog_response = requests.get("https://openrouter.ai/api/v1/models", timeout=60)
     catalog_response.raise_for_status()
@@ -58,10 +69,19 @@ def generate(root, workers=64):
         + 4096 * float(pricing[m]["completion"])
         for p, _, m in jobs
     )
+    limits = worker_counts(workers)
+    previous_config = output / "generation_config.json"
+    if previous_config.exists():
+        atomic(
+            output / ("generation_config.before-" + str(time.time_ns()) + ".json"),
+            json.loads(previous_config.read_text()),
+        )
     atomic(
         output / "generation_config.json",
         dict(
             workers=workers,
+            per_teacher_workers=limits,
+            large3_initial_minimum_interval_seconds=3,
             max_tokens=4096,
             temperature=0,
             include_reasoning=True,
@@ -79,7 +99,8 @@ def generate(root, workers=64):
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
-    pending = iter(jobs)
+    pending = {t: iter([j for j in jobs if j[1] == t]) for t in TEACHERS}
+    limiters = {t: TeacherLimiter(3.0 if t == "large3" else 0.0) for t in TEACHERS}
     counts = {d: sum(r["dataset"] == d for r in done_rows) for d in DATASETS}
 
     def progress():
@@ -95,12 +116,12 @@ def generate(root, workers=64):
             ),
         )
 
-    def worker():
+    def worker(assigned_teacher):
         nonlocal spent
         session = requests.Session()
         while not stop.is_set():
             with lock:
-                job = next(pending, None)
+                job = next(pending[assigned_teacher], None)
                 if job is None:
                     return
                 probe, teacher, model = job
@@ -123,7 +144,9 @@ def generate(root, workers=64):
                     ),
                 )
             try:
-                for attempt in range(10):
+                for attempt in range(720):
+                    if not limiters[teacher].wait(stop):
+                        return
                     response = session.post(
                         "https://openrouter.ai/api/v1/chat/completions",
                         headers={"Authorization": "Bearer " + key},
@@ -139,12 +162,16 @@ def generate(root, workers=64):
                                 teacher=teacher,
                                 prompt_id=probe["prompt_id"],
                                 attempt=attempt,
+                                status=429,
+                                retry_after=response.headers.get("Retry-After"),
                                 time=time.time(),
                             ),
                         )
-                    time.sleep(
-                        min(60, max(2, int(response.headers.get("Retry-After", 10))))
-                    )
+                    try:
+                        delay = float(response.headers.get("Retry-After", 10))
+                    except ValueError:
+                        delay = 10.0
+                    limiters[teacher].rate_limited(max(2, min(300, delay)))
                 response.raise_for_status()
                 raw = response.json()
                 with lock:
@@ -218,7 +245,11 @@ def generate(root, workers=64):
 
     progress()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(worker) for _ in range(workers)]
+        futures = [
+            pool.submit(worker, teacher)
+            for teacher, count in limits.items()
+            for _ in range(count)
+        ]
         for future in futures:
             future.result()
     if len(done) != 12800 or any(n != 1600 for n in counts.values()):
