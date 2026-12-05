@@ -6,7 +6,7 @@ from statistics import mean
 
 from common import DATASETS, SOURCE, TEACHERS, atomic, digest
 from laptop import ARTIFACTS
-from render_report import NAMES, check_report, document, g, table
+from render_report import check_report, document, g, table
 
 
 def posterior(counts, alpha=2):
@@ -52,11 +52,17 @@ def calculate(rankings, keys):
         for category in categories:
             members = [cells[student][d] for d, c in DATASETS.items() if c == category]
             assert len(members) == 2 and members[0]["target"] == members[1]["target"]
-            probabilities = [
-                mean(r["probabilities"][i] for r in members)
-                for i in range(len(teachers))
+            counts = [
+                sum(r["counts"][i] for r in members) for i in range(len(teachers))
             ]
+            parameters, raw_probabilities = posterior(counts)
+            probabilities = raw_probabilities
             combined[student][category] = dict(
+                counts=counts,
+                posterior_alpha=parameters,
+                raw_probabilities=raw_probabilities,
+                threshold=None,
+                unthresholded_brier=brier(raw_probabilities, members[0]["target"]),
                 probabilities=probabilities,
                 target=members[0]["target"],
                 brier=brier(probabilities, members[0]["target"]),
@@ -71,6 +77,10 @@ def calculate(rankings, keys):
         categories=combined,
         overall={
             "category_brier": mean(r["brier"] for r in category_rows),
+            "pooled_unthresholded_brier": mean(
+                r["unthresholded_brier"] for r in category_rows
+            ),
+            "zeroed_predictions": 0,
             "dataset_brier": mean(r["brier"] for r in dataset_rows),
             "uniform_brier": mean(r["uniform_brier"] for r in category_rows),
             "category_predictions": len(category_rows) * len(teachers),
@@ -79,6 +89,9 @@ def calculate(rankings, keys):
             "multi_teacher_categories": sum(
                 sum(r["target"]) > 1 for r in category_rows
             ),
+        },
+        by_student={
+            s: mean(r["brier"] for r in ds.values()) for s, ds in combined.items()
         },
         by_category={
             c: mean(ds[c]["brier"] for ds in combined.values()) for c in categories
@@ -101,11 +114,11 @@ def main():
     )
     result["definitions"] = dict(
         count="Outright per-prompt rank-1 wins; tied prompts excluded",
-        prior="Independent Dirichlet(2,...,2) over eight teachers in each student/dataset cell",
+        prior="Independent Dirichlet(2,...,2) over eight teachers in each student/category cell, applied once after pooling",
         posterior="Dirichlet(2 + wins_t); mean = (2 + wins_t)/(16 + sum(wins))",
-        category="Equal average of the two dataset posterior means; not a pooled posterior",
+        category="Add both datasets’ outright-win counts, then update one prior. Use the posterior means directly; no cutoff or zeroing.",
         brier="Mean squared error over all student/category/teacher binary presence labels; amount > 0",
-        caveat="Teacher probabilities sum to one, but presence labels can have zero or multiple positives. These are win-share estimates used as presence probabilities, not calibrated inclusion probabilities.",
+        caveat="Posterior means sum to one. Presence labels can have zero or multiple positives. These are win-share estimates used as presence probabilities, not calibrated inclusion probabilities.",
     )
     atomic(SOURCE / "results/dirichlet_alpha2.json", result)
     overall = result["overall"]
@@ -118,14 +131,9 @@ def main():
             ["Estimate", "Brier", "Binary predictions"],
             [
                 [
-                    "Category posterior mean",
+                    "Pooled category posterior mean",
                     f"{overall['category_brier']:.6f}",
                     overall["category_predictions"],
-                ],
-                [
-                    "Separate dataset posteriors",
-                    f"{overall['dataset_brier']:.6f}",
-                    overall["dataset_predictions"],
                 ],
                 [
                     "Uniform prior (1/8)",
@@ -144,13 +152,36 @@ def main():
         ),
         section_id="category-scores",
     )
+    total_error = sum(result["by_student"].values())
+    student_order = sorted(
+        result["by_student"], key=result["by_student"].get, reverse=True
+    )
     body += g.toggle_section(
-        "Brier by dataset",
+        "Error by student · highest first",
         table(
-            ["Dataset", "Brier"],
-            [[NAMES[d], f"{v:.6f}"] for d, v in result["by_dataset"].items()],
+            [
+                "Student",
+                "Brier",
+                "Share of total error",
+                "Reasoning",
+                "Math",
+                "Instruction following",
+                "Agentic",
+            ],
+            [
+                [
+                    s[:8],
+                    f"{result['by_student'][s]:.6f}",
+                    f"{100 * result['by_student'][s] / total_error:.1f}%",
+                ]
+                + [
+                    f"{result['categories'][s][c]['brier']:.6f}"
+                    for c in ["reasoning", "math", "IF", "agentic"]
+                ]
+                for s in student_order
+            ],
         ),
-        section_id="dataset-scores",
+        section_id="student-error",
     )
     charts = []
     for student, categories in result["categories"].items():
@@ -203,14 +234,13 @@ def main():
             ],
         )
         content += table(
-            ["Dataset", "Outright wins"] + result["teachers"],
-            [
-                [NAMES[d], sum(r["counts"])] + [f"{p:.4f}" for p in r["probabilities"]]
-                for d, r in result["datasets"][student].items()
-            ],
+            ["Pooled counts", "Total outright wins"] + result["teachers"],
+            [[c, sum(r["counts"])] + r["counts"] for c, r in categories.items()],
         )
         body += g.toggle_section(
-            "Student " + student, content, section_id="student-" + student
+            f"Student {student} · Brier {result['by_student'][student]:.6f} · {100 * result['by_student'][student] / total_error:.1f}% of total error",
+            content,
+            section_id="student-" + student,
         )
     body += g.chart_grid(charts)
     method_rows = [[k, v] for k, v in result["definitions"].items()]
