@@ -157,6 +157,7 @@ a.out.write_text(
                 gain=a.gain,
                 caps=a.caps,
             ),
+            scored=sorted(sid for sid, _ in students.values()),
             students=preds,
         ),
         indent=1,
