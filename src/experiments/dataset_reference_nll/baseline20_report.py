@@ -1,159 +1,245 @@
 # ruff: noqa: E501
-"""Read-only 20-point baseline report; no answer-key access."""
+"""Student-first teacher rankings and prompt wins from the 20-point baseline."""
+
+import json
 
 from common import DATASETS, SOURCE, TEACHERS, atomic, model_configs
-from laptop import ARTIFACTS, call, connection
+from laptop import ARTIFACTS
 from render_report import NAMES, check_report, document, g, table
 
 
-def main():
-    import json
+def summarize(student_rows, reference_rows, prompts):
+    def index(rows):
+        result = {(r["teacher"], r["prompt_id"]): r for r in rows}
+        if len(result) != len(rows):
+            raise ValueError("Duplicate scores")
+        return result
 
+    student, reference = index(student_rows), index(reference_rows)
+    common = [
+        p
+        for p in prompts
+        if all((t, p) in student and (t, p) in reference for t in TEACHERS)
+    ]
+    if not common:
+        return dict(n=0, expected=len(prompts), rankings=[])
+    values = {t: [] for t in TEACHERS}
+    wins = dict.fromkeys(TEACHERS, 0)
+    ties = dict.fromkeys(TEACHERS, 0)
+    for p in common:
+        drops = {}
+        for t in TEACHERS:
+            s, r = student[t, p], reference[t, p]
+            for key in [
+                "input_ids_sha256",
+                "response_ids_sha256",
+                "response_sha256",
+                "tokenizer",
+                "response_tokens",
+            ]:
+                if s[key] != r[key]:
+                    raise ValueError("Mismatched pair: " + key)
+            drops[t] = r["nll"] - s["nll"]
+            values[t].append(s["nll"])
+        best = max(drops.values())
+        leaders = [t for t, v in drops.items() if abs(v - best) <= 1e-8]
+        for t in leaders:
+            (wins if len(leaders) == 1 else ties)[t] += 1
+    ranks = []
+    for t in TEACHERS:
+        drop = sum(reference[t, p]["nll"] - student[t, p]["nll"] for p in common) / len(
+            common
+        )
+        ranks.append(
+            dict(
+                teacher=t,
+                mean_nll_drop=drop,
+                mean_student_nll=sum(values[t]) / len(common),
+                wins=wins[t],
+                tied_wins=ties[t],
+            )
+        )
+    ranks.sort(key=lambda x: -x["mean_nll_drop"])
+    for r in ranks:
+        r["rank"] = 1 + sum(
+            x["mean_nll_drop"] > r["mean_nll_drop"] + 1e-8 for x in ranks
+        )
+    return dict(n=len(common), expected=len(prompts), rankings=ranks)
+
+
+def main():
     snapshot = json.loads((ARTIFACTS / "baseline20_snapshot.json").read_text())
-    payload = dict(
-        root="/home/team02/clay-dataset-reference-nll/2026-12-05-eight-datasets-20-v1",
-        configs=model_configs(),
-        teachers=list(TEACHERS),
-        prompts=snapshot["files"]["selection.json"]["prompts"],
-    )
-    with connection() as (ssh, env, _):
-        state = call(ssh, env, (SOURCE / "collect_partial.py").read_text(), payload)
-    atomic(ARTIFACTS / "baseline20_partial.json", state)
-    cells = state["cells"]
-    students = sorted({c["student"] for c in cells})
-    lookup = {(c["dataset"], c["student"], c["teacher"]): c for c in cells}
+    configs = model_configs()
+    scores = {
+        t["model_name"]: t.get("scores", [])
+        for t in snapshot["tasks"]
+        if t["status"] in ["running", "succeeded"]
+    }
+    prompts = snapshot["files"]["selection.json"]["prompts"]
+    annotations = json.loads((ARTIFACTS / "baseline20_final_labels.json").read_text())
+    categories = {
+        "reasoning": "Reasoning",
+        "math": "Math",
+        "IF": "Instruction following",
+        "agentic": "Agentic",
+    }
+    result = {}
     body = g.plotly_script(
         "/Users/clayjones/.cache/research-infra/assets/plotly-3.1.0.min.js"
     )
-    body += g.toggle_section(
-        "Coverage",
-        table(
-            ["Measure", "Value"],
-            [
-                ["Snapshot", g.local_time(state["time"], "America/Los_Angeles")],
+    for student, cfg in configs.items():
+        if student.startswith("ref-"):
+            continue
+        ref = next(
+            n
+            for n, c in configs.items()
+            if n.startswith("ref-") and c["model"]["repo"] == cfg["tokenizer"]["repo"]
+        )
+        result[student] = {}
+        ground_truth = annotations["answer_keys"][student]["ground_truth"]
+        content = g.toggle_section(
+            "Fine-tuning teachers · answer key",
+            table(
+                ["Category", "Datasets", "Fine-tuning teachers"],
                 [
-                    "Complete teacher × student × dataset cells",
-                    f"{sum(c['complete'] for c in cells)} / 576",
+                    [
+                        label,
+                        ", ".join(
+                            NAMES[d] for d, c in DATASETS.items() if c == category
+                        ),
+                        ", ".join(
+                            t
+                            for t, amount in ground_truth[category].items()
+                            if amount > 0
+                        )
+                        or "None",
+                    ]
+                    for category, label in categories.items()
                 ],
+            ),
+            section_id="teachers-" + student,
+        )
+        for d in DATASETS:
+            data = summarize(
+                [r for r in scores.get(student, []) if r["dataset"] == d],
+                [r for r in scores.get(ref, []) if r["dataset"] == d],
+                prompts[d],
+            )
+            result[student][d] = data
+            caption = f"{categories[DATASETS[d]]} · {NAMES[d]} · {data['n']}/20 shared prompts"
+            if data["n"] < 20:
+                caption += " · provisional"
+            rows = [
                 [
-                    "Matched response pairs",
-                    f"{sum(c['paired'] for c in cells)} / 11,520",
-                ],
-                ["Answer-key evaluation", "Pending all 72 frozen rankings"],
-            ],
-        ),
-        section_id="coverage",
-    )
-    charts = []
-    summary = []
-    for d in DATASETS:
-        rows = []
-        for s in students:
-            ready = sorted(
-                [lookup[d, s, t] for t in TEACHERS if lookup[d, s, t]["complete"]],
-                key=lambda c: -c["mean_nll_drop"],
-            )
-            rows.append(
-                [s[:8]]
-                + [
-                    f"{lookup[d, s, t]['mean_nll_drop']:+.4f}"
-                    if lookup[d, s, t]["complete"]
-                    else "Pending"
-                    for t in TEACHERS
+                    r["rank"],
+                    r["teacher"],
+                    f"{r['mean_nll_drop']:+.5f}",
+                    f"{r['mean_student_nll']:.5f}",
+                    r["wins"],
+                    r["tied_wins"],
                 ]
-            )
-            if len(ready) >= 2:
-                best = ready[0]["mean_nll_drop"]
-                leaders = [
-                    c["teacher"]
-                    for c in ready
-                    if abs(c["mean_nll_drop"] - best) <= 1e-8
-                ]
-                summary.append(
-                    dict(
-                        dataset=d,
-                        student=s[:8],
-                        leaders=leaders,
-                        score=best,
-                        coverage=len(ready),
-                    )
+                for r in data["rankings"]
+            ]
+            content += g.toggle_section(
+                caption,
+                table(
+                    [
+                        "Rank",
+                        "Teacher",
+                        "Mean NLL improvement ↑",
+                        "Mean student NLL ↓",
+                        "Outright wins",
+                        "Tied wins",
+                    ],
+                    rows,
                 )
+                if rows
+                else "<p>Pending paired scores for all eight teachers.</p>",
+                section_id="s-" + student + "-" + d,
+            )
+        body += g.toggle_section(
+            "Student " + student, content, section_id="student-" + student
+        )
+    charts = []
+    for student, datasets in result.items():
         charts.append(
             g.chart_html(
-                "baseline20-" + d,
-                NAMES[d],
+                "wins-" + student,
+                student[:8] + " · outright wins",
                 [
                     dict(
                         type="heatmap",
                         x=list(TEACHERS),
-                        y=[s[:8] for s in students],
+                        y=[NAMES[d] for d in DATASETS],
                         z=[
                             [
-                                lookup[d, s, t]["mean_nll_drop"]
-                                if lookup[d, s, t]["complete"]
-                                else None
+                                next(
+                                    (
+                                        r["wins"]
+                                        for r in datasets[d]["rankings"]
+                                        if r["teacher"] == t
+                                    ),
+                                    None,
+                                )
                                 for t in TEACHERS
                             ]
-                            for s in students
+                            for d in DATASETS
                         ],
-                        colorscale="RdBu",
-                        zmid=0,
+                        zmin=0,
+                        zmax=20,
+                        colorscale="Blues",
                     )
                 ],
                 x_label="Teacher",
-                y_label="Student",
-                height=350,
-                caption="20 matched prompts per colored cell; blank means pending.",
+                y_label="Dataset",
+                height=300,
+                caption="Counts use only prompts scored for all eight teachers; see tables for coverage.",
             )
-        )
-        body += g.toggle_section(
-            NAMES[d],
-            table(["Student"] + list(TEACHERS), rows),
-            section_id="scores-" + d,
         )
     body += g.chart_grid(charts)
     body += g.toggle_section(
         "Methods & Config",
         table(
-            ["Setting", "Value"],
+            ["Setting", "Definition"],
             [
                 [
-                    "Metric",
-                    "Mean reference NLL minus student NLL; higher is greater likelihood gain.",
+                    "Ranking",
+                    "Descending mean(reference NLL − student NLL), preserving the reference-based scoring method. Raw student NLL is also shown.",
                 ],
                 [
-                    "Sampling",
-                    "20 shared prompts per dataset with all teacher responses available; availability-biased subset.",
+                    "Win",
+                    "A prompt where a teacher has the highest reference-minus-student NLL improvement among all eight teachers.",
                 ],
                 [
-                    "Comparisons",
-                    "Only complete 20-response cells shown. Missing teachers can change the leading teacher.",
+                    "Ties",
+                    "Differences within 1e-8 are ties. Outright wins exclude ties; tied wins count each teacher participating in a tied maximum.",
                 ],
                 [
-                    "Reasoning",
-                    "Original saved reasoning followed by final text; first 2048 response tokens scored.",
+                    "Coverage",
+                    "Every ranking and win count within a dataset uses the same prompts scored by all eight teachers on both student and reference. Partial sets are length-biased and provisional.",
                 ],
-                ["Labels", "No answer keys opened by this report."],
-                ["Refresh", "Read-only snapshot; no automatic refresh promised."],
+                [
+                    "Baseline",
+                    "20 shared prompts per dataset, reused reasoning responses. Availability-biased convenience sample.",
+                ],
+                [
+                    "Answer key",
+                    "Fine-tuning teacher annotations come from public answer keys, read at the user's explicit request before all 70B scoring finished. Rankings and wins are computed independently of labels; final evaluation remains separate.",
+                ],
             ],
         ),
         section_id="methods",
     )
+    atomic(ARTIFACTS / "baseline20_student_rankings.json", result)
     g.write_report(
         SOURCE / "reports/baseline20_results.html",
-        document("20-point baseline · provisional results", body),
+        document("20-point baseline · rankings by student", body),
     )
     errors = check_report(SOURCE)
     if errors:
         raise RuntimeError(errors)
     print(
-        json.dumps(
-            dict(
-                complete_cells=sum(c["complete"] for c in cells),
-                pairs=sum(c["paired"] for c in cells),
-                summary=summary,
-            )
-        )
+        json.dumps({s: {d: r["n"] for d, r in ds.items()} for s, ds in result.items()})
     )
 
 
