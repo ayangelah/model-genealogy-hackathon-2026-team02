@@ -23,11 +23,21 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .queue_telemetry import TelemetryPublisher
+else:
+    # Direct script execution puts this directory on sys.path.
+    from queue_telemetry import TelemetryPublisher  # ty: ignore[import-not-found]
+
 DEFAULT_DATABASE = Path(
     "/Users/clayjones/code/model-genealogy-hackathon-2026-team02/task_queue.sqlite3"
 )
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS host_telemetry (
+    host TEXT PRIMARY KEY,
+    payload TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS tasks (
     id TEXT PRIMARY KEY,
     commit_sha TEXT NOT NULL,
@@ -381,7 +391,7 @@ def controller(
             flush=True,
         )
 
-    with controller_lock(queue.database):
+    with controller_lock(queue.database), TelemetryPublisher(queue.database):
         previous = {
             sig: signal.signal(sig, shutdown) for sig in (signal.SIGINT, signal.SIGTERM)
         }

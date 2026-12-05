@@ -1,17 +1,14 @@
 """Read-only terminal view of the SQLite queue and local NVIDIA GPUs."""
 
 import argparse
-import csv
-import io
+import json
 import math
 import os
 import re
 import shutil
 import socket
 import sqlite3
-import subprocess
 import sys
-import threading
 import time
 import unicodedata
 from collections import Counter
@@ -20,112 +17,47 @@ from datetime import datetime
 from pathlib import Path
 
 
-def read_tasks(database):
+def read_snapshot(database):
     with closing(
         sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)
     ) as db:
         db.row_factory = sqlite3.Row
-        return [
+        db.execute("BEGIN")
+        tasks = [
             dict(row) for row in db.execute("SELECT * FROM tasks ORDER BY created, id")
         ]
-
-
-def command_output(command):
-    return subprocess.check_output(
-        command, text=True, stderr=subprocess.DEVNULL, timeout=30
-    )
-
-
-GPU_COMMAND = [
-    "nvidia-smi",
-    "--query-gpu=index,uuid,utilization.gpu,memory.used,memory.total",
-    "--format=csv,noheader,nounits",
-]
-
-
-def gpu_rows():
-    output = command_output(GPU_COMMAND)
-    return [
-        dict(
-            zip(
-                ("index", "uuid", "compute", "used", "total"),
-                [cell.strip() for cell in row],
-                strict=True,
-            )
+        exists = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='host_telemetry'"
+        ).fetchone()
+        row = (
+            db.execute(
+                "SELECT payload FROM host_telemetry WHERE host=?",
+                (socket.gethostname(),),
+            ).fetchone()
+            if exists
+            else None
         )
-        for row in csv.reader(io.StringIO(output))
-    ]
+        return tasks, json.loads(row[0]) if row else None
 
 
-class LiveGPUs:
-    """Keep NVML initialized and read telemetry without blocking queue redraws."""
-
-    def __init__(self, interval):
-        self.interval = interval
-        self.rows = {}
-        self.updated = None
-        self.lock = threading.Lock()
-        self.process = subprocess.Popen(
-            [*GPU_COMMAND, f"--loop-ms={max(1, int(interval * 1000))}"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        self.thread = threading.Thread(target=self.read, daemon=True)
-        self.thread.start()
-
-    def read(self):
-        assert self.process.stdout is not None
-        for row in csv.reader(self.process.stdout):
-            if len(row) != 5 or not row[0].strip().isdigit():
-                continue
-            value = dict(
-                zip(
-                    ("index", "uuid", "compute", "used", "total"),
-                    [cell.strip() for cell in row],
-                    strict=True,
-                )
-            )
-            with self.lock:
-                self.rows[value["index"]] = value
-                self.updated = time.monotonic()
-
-    def snapshot(self):
-        with self.lock:
-            rows = sorted(self.rows.values(), key=lambda row: int(row["index"]))
-            updated = self.updated
-        if self.process.poll() is not None:
-            notice = "GPU telemetry unavailable (monitor exited; values may be stale)"
-        elif updated is None:
-            notice = "GPU telemetry loading…"
-        elif time.monotonic() - updated > max(10, self.interval * 3):
-            notice = "GPU telemetry stale (waiting for monitor)"
-        else:
-            notice = ""
-        return rows, notice
-
-    def close(self):
-        self.process.terminate()
-        try:
-            self.process.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            self.process.kill()
-            self.process.wait()
-        self.thread.join(timeout=2)
-        if self.process.stdout:
-            self.process.stdout.close()
+def read_tasks(database):
+    return read_snapshot(database)[0]
 
 
-def cpu_sample():
-    values = [
-        int(v) for v in Path("/proc/stat").read_text().splitlines()[0].split()[1:9]
-    ]
-    return sum(values), values[3] + values[4]
-
-
-def cpu_percent(previous, current):
-    total = current[0] - previous[0]
-    return 100 * (1 - (current[1] - previous[1]) / total) if total > 0 else 0
+def cached_telemetry(value, now=None):
+    if value is None:
+        return [], "unavailable", "Controller telemetry unavailable (update controller)"
+    now = time.time() if now is None else now
+    age = max(0, now - value["updated"])
+    notice = value.get("notice", "")
+    if value.get("state") != "running" or age > 10:
+        notice = f"Controller telemetry stale · {age:.0f}s old · {value.get('state')}"
+    elif value.get("gpu_updated") and now - value["gpu_updated"] > 10:
+        notice = "GPU telemetry stale (controller is still running)"
+    cpu = value.get("cpu", "unavailable")
+    if age > 10 or value.get("state") != "running":
+        cpu += " (stale)"
+    return value.get("gpus", []), cpu, notice
 
 
 def clean(value):
@@ -295,47 +227,20 @@ def main(argv=None):
         parser.error("--interval must be a finite positive number")
     terminal = sys.stdout.isatty() and not args.once
     styled = sys.stdout.isatty() and not args.no_color and "NO_COLOR" not in os.environ
-    previous = None
-    telemetry = None
     try:
         if terminal:
             print("\033[?1049h\033[?25lLoading queue…", end="", flush=True)
-            try:
-                telemetry = LiveGPUs(args.interval)
-            except OSError:
-                pass
         while True:
             started = time.monotonic()
             warnings = []
             try:
-                tasks = read_tasks(args.db)
-            except sqlite3.Error:
-                tasks = None
+                tasks, telemetry = read_snapshot(args.db)
+            except (sqlite3.Error, ValueError):
+                tasks, telemetry = None, None
                 warnings.append(
                     f"Queue unavailable: {args.db} (missing, unreadable, or locked)"
                 )
-            gpu_notice = ""
-            if terminal:
-                gpus, gpu_notice = (
-                    telemetry.snapshot()
-                    if telemetry
-                    else ([], "GPU telemetry unavailable")
-                )
-            else:
-                try:
-                    gpus = gpu_rows()
-                except (OSError, ValueError, subprocess.SubprocessError):
-                    gpus = []
-            cpu = "sampling…"
-            try:
-                current = cpu_sample()
-                if previous is None:
-                    time.sleep(0.1)
-                    previous, current = current, cpu_sample()
-                cpu = f"{cpu_percent(previous, current):.1f}%"
-                previous = current
-            except (OSError, ValueError, IndexError):
-                cpu = "unavailable"
+            gpus, cpu, gpu_notice = cached_telemetry(telemetry)
             if tasks is None:
                 output = "\n".join(warnings) + "\n" + render([], gpus, cpu)
                 output = output.replace("Count", "Count (unknown)")
@@ -364,8 +269,6 @@ def main(argv=None):
     finally:
         if terminal:
             print("\033[?25h\033[?1049l", end="", flush=True)
-        if telemetry:
-            telemetry.close()
 
 
 if __name__ == "__main__":
