@@ -8,17 +8,17 @@ def load_weights_only(target, config, max_memory):
     import torch
     from accelerate import dispatch_model, infer_auto_device_map, init_empty_weights
     from accelerate.utils import set_module_tensor_to_device
-    from huggingface_hub import snapshot_download
     from safetensors import safe_open
     from transformers import AutoModelForCausalLM
 
-    snapshot = Path(
-        snapshot_download(
-            target["repo"],
-            revision=target["revision"],
-            local_files_only=True,
-        )
+    snapshot = (
+        Path("/home/team02/hf-cache/hub")
+        / ("models--" + target["repo"].replace("/", "--"))
+        / "snapshots"
+        / target["revision"]
     )
+    if not snapshot.is_dir():
+        raise FileNotFoundError("Pinned student snapshot is absent from shared cache")
     with init_empty_weights():
         model = AutoModelForCausalLM.from_config(config, torch_dtype=torch.bfloat16)
     device_map = infer_auto_device_map(
