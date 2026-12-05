@@ -67,3 +67,50 @@ No claim of private-set performance or capability-specific identification yet.
 | Reports | `src/experiments/reference_nll/in_progress.html` and `methods.html` |
 | Artifacts | Local `outputs/reference_nll/`; server `/home/team02/clay-reference-nll/2026-12-05-omi2/` |
 
+
+## Tier 0–1 teacher attribution (tier01, 2026-12-05)
+
+Nine public students only, small probe sets, dry runs only (no official submission).
+Every score is the server's public score on the same nine students.
+
+**Shared setup.**
+- **Probes:** 200 in total. 150 come from the vector_math pilot (GSM8K, OpenMathInstruct, StrategyQA, BBH, IFEval), reused read-only. 50 are agentic prompts from glaive function-calling, in `src/experiments/probes/` with sha256 `f361904d…`.
+- **Teacher answers:** all 8 teachers through OpenRouter at temperature 0, max 2000 tokens, with reasoning traces kept where the API returned them.
+- **Student and base answers:** the 8 text-capable public students and their 3 bases, generated greedily through the task queue.
+- **Weights-only student:** fe289b95 has no generations, so it gets a constant 0.22.
+- **Code:** `src/experiments/tier01*/`. Notes per method: `notes/<method>.md`. Dry-run log: `notes/results.md`.
+
+**Scoring.** The formula is unpublished. Our dry runs fit a Brier-like score on whether each teacher is present in each (student, capability, teacher) cell, rescaled so that all-zero predictions score 50 (`notes/metric.md`). The best constant, 0.22, scores 61.1 and is the bar every method has to beat.
+
+| Method | Public score | Cost |
+|---|---:|---|
+| Constant 0.22 (0.2 / 0.25) | 61.08 / 61.11 | none |
+| A: style classifier (TF-IDF; gpt-oss scored on its reasoning traces) | 60.96 | CPU |
+| B: part-of-speech templates (word n-gram baseline: 61.79) | 61.74 | CPU |
+| C: dataset inference, as specified with base normalisation | 50.99 | about 25 GPU-minutes |
+| C: shipped version, base-identical gate plus twin contrast | 62.17 | |
+| D: identity probes | 61.64 | about 11 GPU-minutes |
+| E: discriminator test | **63.43** | CPU |
+| F: mixture correction of A and B | 63.20 | CPU |
+| **Ensemble: mean of A–F** | **64.08** | |
+| Ensemble: A–F with E weighted ×2 | 64.08 | |
+
+OpenRouter spend for tier01: $0.22 for the agentic teacher answers. The pilot corpus was a teammate's run on the same key, costing $2.13.
+
+**What worked.**
+- **The base-identical gate, most of all.** 1332faaf and f1321ca9 answer word for word like their bases. Giving them 0.02 in every cell lifts each from about 89 to 99.9; the gate alone with a flat 0.283 elsewhere scores 62.30.
+- **Identity probes.** d3b3835d and d0f25bd6 say they were "made by Mistral AI"; 378bfb1c says it is "Inkling … trained by Thinking Machines Lab". Their bases never do.
+- **The discriminator test.** Comparing how distinguishable the student and its base are from each teacher gave the best single method.
+
+**What did not work.**
+- **Dataset inference as specified.** Fine-tuning lowers every student's loss on every teacher's text, so subtracting the base ranks how easy each teacher is to learn rather than which teacher was used.
+- **Symmetric z-to-probability maps.** In B and C the shifts saturate and sum to zero across teachers, which pushes absent teachers to about 0.03.
+- **Part-of-speech templates.** On teacher text they lost to plain word n-grams (held-out accuracy 0.28–0.78 vs 0.40–0.83).
+
+**Unresolved.**
+- **Maverick vs self-identification.** A, B, E and F put Maverick on top for the 12B students 378bfb1c and d0f25bd6. Those students identify as Inkling and Mistral, and C's comparison of the two students agrees with their self-identification. The Maverick signal may be drift that all Gemma-12B fine-tunes share; nine public students can't settle it.
+
+**Limits.**
+- Scores rank methods on nine public students and say little about the private split.
+- No method was run on private students. In the proposed payload (`predictions/proposed_submission.json`) they get the constant 0.22.
+- No token-count forecasts were made or tested.
