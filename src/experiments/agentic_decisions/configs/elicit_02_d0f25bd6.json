@@ -1,0 +1,14 @@
+{
+ "label": "d0f25bd6",
+ "repo": "henryac/d0f25bd646a345d3823c4b1b238c7103",
+ "revision": "77c4c03b09c180e10366dd5bd5d6915879bc12f3",
+ "jobs": [
+  {
+   "mode": "chat",
+   "suite": "elicit.jsonl"
+  }
+ ],
+ "max_new_tokens": 400,
+ "gpt_oss_max_new_tokens": 1000,
+ "batch": 16
+}
