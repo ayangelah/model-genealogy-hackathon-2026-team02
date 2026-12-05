@@ -1,0 +1,27 @@
+gptoss 5ea7dc embed_tokens.weight                  BF16/BF16 changed=0.042 rel=1.24e-05 rowsChanged=0.744
+gptoss 397bf0 embed_tokens.weight                  BF16/BF16 changed=0.042 rel=1.24e-05 rowsChanged=0.744
+gptoss 5ea7dc lm_head.weight                       BF16/BF16 changed=0.867 rel=2.76e-02 rowsChanged=1.000
+gptoss 397bf0 lm_head.weight                       BF16/BF16 changed=0.868 rel=2.76e-02 rowsChanged=1.000
+gptoss 5ea7dc layers.22.self_attn.o_proj.weight    BF16/BF16 changed=0.079 rel=9.62e-05 rowsChanged=1.000
+gptoss 397bf0 layers.22.self_attn.o_proj.weight    BF16/BF16 changed=0.079 rel=9.66e-05 rowsChanged=1.000
+gptoss 5ea7dc layers.22.self_attn.q_proj.weight    BF16/BF16 changed=0.852 rel=8.47e-03 rowsChanged=1.000
+gptoss 397bf0 layers.22.self_attn.q_proj.weight    BF16/BF16 changed=0.854 rel=8.61e-03 rowsChanged=1.000
+g12 d0f25b embed_tokens.weight                  BF16/BF16 changed=0.705 rel=1.23e-02 rowsChanged=0.999
+g12 378bfb embed_tokens.weight                  BF16/BF16 changed=0.766 rel=1.47e-02 rowsChanged=0.999
+g12 1332fa embed_tokens.weight                  BF16/BF16 changed=0.000 rel=0.00e+00 rowsChanged=0.000
+g12 d0f25b layers.46.self_attn.o_proj.weight    BF16/BF16 changed=0.760 rel=7.99e-03 rowsChanged=1.000
+g12 378bfb layers.46.self_attn.o_proj.weight    BF16/BF16 changed=0.803 rel=1.01e-02 rowsChanged=1.000
+g12 1332fa layers.46.self_attn.o_proj.weight    BF16/BF16 changed=0.000 rel=0.00e+00 rowsChanged=0.000
+g12 d0f25b layers.46.mlp.down_proj.weight       BF16/BF16 changed=0.827 rel=1.06e-02 rowsChanged=1.000
+g12 378bfb layers.46.mlp.down_proj.weight       BF16/BF16 changed=0.859 rel=1.33e-02 rowsChanged=1.000
+g12 1332fa layers.46.mlp.down_proj.weight       BF16/BF16 changed=0.000 rel=0.00e+00 rowsChanged=0.000
+g31 fc7a68 embed_tokens.weight                  BF16/BF16 changed=0.460 rel=4.65e-03 rowsChanged=1.000
+g31 d3b383 embed_tokens.weight                  BF16/BF16 changed=0.692 rel=1.24e-02 rowsChanged=1.000
+g31 f1321c embed_tokens.weight                  BF16/BF16 changed=0.000 rel=0.00e+00 rowsChanged=0.000
+g31 fc7a68 layers.58.self_attn.o_proj.weight    BF16/BF16 changed=0.678 rel=5.00e-03 rowsChanged=1.000
+g31 d3b383 layers.58.self_attn.o_proj.weight    BF16/BF16 changed=0.831 rel=1.16e-02 rowsChanged=1.000
+g31 f1321c layers.58.self_attn.o_proj.weight    BF16/BF16 changed=0.000 rel=0.00e+00 rowsChanged=0.000
+g31 fc7a68 layers.58.mlp.down_proj.weight       BF16/BF16 changed=0.736 rel=6.77e-03 rowsChanged=1.000
+g31 d3b383 layers.58.mlp.down_proj.weight       BF16/BF16 changed=0.895 rel=1.85e-02 rowsChanged=1.000
+g31 f1321c layers.58.mlp.down_proj.weight       BF16/BF16 changed=0.000 rel=0.00e+00 rowsChanged=0.000
+GB 0.584
