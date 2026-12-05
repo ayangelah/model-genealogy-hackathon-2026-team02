@@ -36,10 +36,28 @@ def main():
         description="Both rank methods choose Beam for every distilled student. Two no-teacher controls remain eight-way ties.",
     )
     student_summary = []
+    top_wins_summary = []
     sections = []
     for student, stats in result["students"].items():
         short = student.split("/")[-1][:8]
         rows = stats["teachers"]
+        by_wins = sorted(rows, key=lambda r: (-r["win_count"], r["teacher"]))
+        if len({r["win_count"] for r in rows}) == 1:
+            top_cells = [
+                f"8-way tie: {by_wins[0]['win_count']:g} fractional wins each",
+                "—",
+                "—",
+            ]
+        else:
+            top_cells = []
+            for r in by_wins[:3]:
+                tied = [
+                    x["teacher"] for x in by_wins if x["win_count"] == r["win_count"]
+                ]
+                top_cells.append(
+                    f"{', '.join(tied)}: {r['win_count']:g}/200 ({r['win_rate']:.1%})"
+                )
+        top_wins_summary.append([short, *top_cells])
         truth = keys[student]
         preds = stats["predictions"]
 
@@ -152,6 +170,12 @@ def main():
         ),
         section_id="predictions",
         description="Fine-tuning teachers come from the answer key. Any includes every capability; None identifies the untouched controls.",
+    )
+    body += g.toggle_section(
+        "Top three teachers by prompt wins",
+        table(["Student", "First", "Second", "Third"], top_wins_summary),
+        section_id="top-three-wins",
+        description="Wins count the largest reference-normalized NLL drop within each prompt. Controls have no unique top three; their tied win credit is split equally.",
     )
     body += "".join(sections)
     body += g.toggle_section(
