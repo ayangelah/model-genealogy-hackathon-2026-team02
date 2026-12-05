@@ -123,7 +123,9 @@ The compact host line shows CPU usage and system RAM usage (percent and used/tot
 GiB). GPU rows show compute utilization (GPU%), GPU memory utilization (VRAM%),
 assigned task, GitHub username, and runtime. Queue counts and recent failures are
 also shown.
-Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
+CPU, RAM, GPU, and VRAM readings are green below 10%, yellow from 10% to below
+90%, and red at 90% or above. GPU and VRAM use matching percentage formatting.
+Headings are cyan, running tasks green, failures red, and idle GPU row labels gray.
 Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
 colors. The live display fits the terminal without wrapping or scrolling.
 The controller samples GPUs and host CPU in the background and caches readings in
