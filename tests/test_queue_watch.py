@@ -46,14 +46,14 @@ class WatchTests(unittest.TestCase):
                     deadline = time.monotonic() + 3
                     value = None
                     while value is None and time.monotonic() < deadline:
-                        _, value = read_snapshot(path)
+                        _, _, value = read_snapshot(path)
                         time.sleep(0.01)
                     assert value is not None
                     self.assertEqual(value["state"], "running")
                     self.assertIn(
                         "stale", cached_telemetry(value, now=value["updated"] + 20)[2]
                     )
-                _, stopped = read_snapshot(path)
+                _, _, stopped = read_snapshot(path)
                 self.assertEqual(stopped["state"], "stopped")
                 self.assertIn("stale", cached_telemetry(stopped)[2])
             self.assertIn("unavailable", cached_telemetry(None)[2])

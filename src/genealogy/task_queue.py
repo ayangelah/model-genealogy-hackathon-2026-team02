@@ -58,6 +58,9 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 CREATE INDEX IF NOT EXISTS queued_order
     ON tasks(created, id) WHERE status = 'queued';
+CREATE INDEX IF NOT EXISTS task_status_created ON tasks(status, created, id);
+CREATE INDEX IF NOT EXISTS task_status_finished
+    ON tasks(status, finished DESC, id DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS gpu_reservation
     ON tasks(host, gpu) WHERE status = 'running';
 """
@@ -68,11 +71,18 @@ class Queue:
         self.database = database.resolve()
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
+            # WAL lets dashboard snapshots coexist with scheduler/telemetry writes.
+            # Keep SQLite's default FULL synchronous durability.
+            if db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
+                db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
-            db.execute("BEGIN IMMEDIATE")
             columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
             if "github_user" not in columns:
-                db.execute("ALTER TABLE tasks ADD COLUMN github_user TEXT")
+                db.execute("BEGIN IMMEDIATE")
+                # Another process may have migrated between the read and lock.
+                columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
+                if "github_user" not in columns:
+                    db.execute("ALTER TABLE tasks ADD COLUMN github_user TEXT")
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -128,6 +138,15 @@ class Queue:
 
     def claim(self, host: str, gpu: str, worker: str, outputs: Path) -> dict | None:
         with self.connect() as db:
+            # Avoid taking the writer lock for every idle GPU every poll. This is
+            # only a hint: selection and reservation are rechecked atomically below.
+            if (
+                db.execute(
+                    "SELECT 1 FROM tasks WHERE status = 'queued' LIMIT 1"
+                ).fetchone()
+                is None
+            ):
+                return None
             db.execute("BEGIN IMMEDIATE")
             busy = db.execute(
                 "SELECT 1 FROM tasks WHERE host = ? AND gpu = ? AND status = 'running'",

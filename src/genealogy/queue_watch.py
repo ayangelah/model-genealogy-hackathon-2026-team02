@@ -18,14 +18,32 @@ from pathlib import Path
 
 
 def read_snapshot(database):
+    """Return displayed rows, exact global counts, and telemetry in one snapshot."""
     with closing(
         sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)
     ) as db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN")
-        tasks = [
-            dict(row) for row in db.execute("SELECT * FROM tasks ORDER BY created, id")
-        ]
+        # Keep all panels consistent without loading archived configs/tracebacks.
+        counts = dict(db.execute("SELECT status, COUNT(*) FROM tasks GROUP BY status"))
+        tasks = []
+        for query, params in (
+            (
+                "SELECT * FROM tasks WHERE status = 'running' AND host = ?",
+                (socket.gethostname(),),
+            ),
+            (
+                "SELECT * FROM tasks WHERE status = 'queued' "
+                "ORDER BY created, id LIMIT 3",
+                (),
+            ),
+            (
+                "SELECT * FROM tasks WHERE status = 'failed' "
+                "ORDER BY finished DESC, id DESC LIMIT 3",
+                (),
+            ),
+        ):
+            tasks.extend(dict(row) for row in db.execute(query, params))
         exists = db.execute(
             "SELECT 1 FROM sqlite_master WHERE name='host_telemetry'"
         ).fetchone()
@@ -37,10 +55,11 @@ def read_snapshot(database):
             if exists
             else None
         )
-        return tasks, json.loads(row[0]) if row else None
+        return tasks, counts, json.loads(row[0]) if row else None
 
 
 def read_tasks(database):
+    """Return only the running/queued/failed rows needed by the dashboard."""
     return read_snapshot(database)[0]
 
 
@@ -87,9 +106,13 @@ def json_config(task):
     return json.loads(task["config"])
 
 
-def render(tasks, gpus, cpu, now=None):
+def render(tasks, gpus, cpu, now=None, counts=None):
     now = time.time() if now is None else now
-    counts = Counter(task["status"] for task in tasks)
+    counts = (
+        Counter(counts)
+        if counts is not None
+        else Counter(task["status"] for task in tasks)
+    )
     lines = [
         f"Task queue · {socket.gethostname()} · {datetime.fromtimestamp(now):%H:%M:%S}",
         f"Host CPU: {cpu} · GPU% = GPU compute utilization",
@@ -234,7 +257,7 @@ def main(argv=None):
             started = time.monotonic()
             warnings = []
             try:
-                tasks, telemetry = read_snapshot(args.db)
+                tasks, counts, telemetry = read_snapshot(args.db)
             except (sqlite3.Error, ValueError):
                 tasks, telemetry = None, None
                 warnings.append(
@@ -252,7 +275,7 @@ def main(argv=None):
                     "no queue task", "assignment unknown"
                 )
             else:
-                output = render(tasks, gpus, cpu)
+                output = render(tasks, gpus, cpu, counts=counts)
             if gpu_notice:
                 if not gpus:
                     output = output.replace("GPU telemetry unavailable", gpu_notice)

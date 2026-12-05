@@ -265,3 +265,23 @@ GPU host. It runs in the foreground by default; no HTTP server or separate worke
 services are needed. Stop it with Ctrl-C or SIGTERM to clean up active tasks.
 A hard kill releases the controller lock, but running-task reservations remain
 until explicitly recovered, because child processes might still be alive.
+
+### SQLite performance checks
+
+The controller initializes WAL mode with SQLite's default FULL synchronous
+commits. Dashboard snapshots can coexist with writers; task claims still reserve
+the GPU and task in one `BEGIN IMMEDIATE` transaction. Empty-queue polls do not
+take a writer lock. Database, WAL, and shared-memory files remain on local storage
+and are Git-ignored; use SQLite's backup API for a live backup, not a raw copy of
+only the `.sqlite3` file.
+
+The dashboard reads exact counts from a covering index and loads only this host's
+running tasks, the next three queued tasks, and the latest three failures. Counts
+still scale with history size; the one-shot `list` command intentionally returns
+full history. Reproduce the synthetic read/write benchmark and query plans without
+touching the live queue:
+
+```sh
+python3 scripts/benchmark_queue_sqlite.py --rows 1000 100000 --repeats 5 \
+  --output outputs/sqlite-perf/results.json
+```
