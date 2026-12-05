@@ -92,11 +92,8 @@ CHALLENGE_PRIVATE_MODELS = (
     *_challenge_models(
         (
             "fcc75b6a7add4ce382ed35ae1467726b",
-            "781aeecbb914e238d2d4449602369de68bdd63e0",
+            "242c79cb8c2b87bf145dda34f3537948f8ac31f9",
         ),
-        weights_only=True,
-    ),
-    *_challenge_models(
         (
             "de732cc1b66d4e2388c9749966b3ca4f",
             "e6acc71bef8432c89391d22dae155e1699d11fbb",
