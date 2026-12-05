@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from genealogy.queue_watch import LiveGPUs, cpu_percent, read_tasks, render
+from genealogy.queue_telemetry import LiveGPUs, TelemetryPublisher, cpu_percent
+from genealogy.queue_watch import cached_telemetry, read_snapshot, read_tasks, render
 from genealogy.task_queue import Queue
 
 
@@ -19,7 +20,7 @@ class WatchTests(unittest.TestCase):
             "import time; time.sleep(1); "
             "print('0, GPU-test, 25, 42, 80', flush=True); time.sleep(60)",
         ]
-        with patch("genealogy.queue_watch.GPU_COMMAND", command):
+        with patch("genealogy.queue_telemetry.GPU_COMMAND", command):
             monitor = LiveGPUs(2)
         try:
             rows, notice = monitor.snapshot()
@@ -35,6 +36,49 @@ class WatchTests(unittest.TestCase):
             monitor.close()
         self.assertIsNotNone(monitor.process.poll())
         self.assertFalse(monitor.thread.is_alive())
+
+    def test_controller_publishes_cache_and_watcher_detects_stopped_and_stale(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "queue.sqlite3"
+            Queue(path)
+            with patch("genealogy.queue_telemetry.LiveGPUs", side_effect=OSError):
+                with TelemetryPublisher(path, interval=0.02):
+                    deadline = time.monotonic() + 3
+                    value = None
+                    while value is None and time.monotonic() < deadline:
+                        _, _, value = read_snapshot(path)
+                        time.sleep(0.01)
+                    assert value is not None
+                    self.assertEqual(value["state"], "running")
+                    self.assertIn(
+                        "stale", cached_telemetry(value, now=value["updated"] + 20)[2]
+                    )
+                _, _, stopped = read_snapshot(path)
+                self.assertEqual(stopped["state"], "stopped")
+                self.assertIn("stale", cached_telemetry(stopped)[2])
+            self.assertIn("unavailable", cached_telemetry(None)[2])
+
+    def test_admission_rejects_busy_unknown_and_stale_gpu_readings(self):
+        publisher = TelemetryPublisher(Path("/unused"))
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        publisher.value = dict(
+            state="running",
+            updated=100,
+            notice="",
+            gpus=[
+                dict(index="0", uuid="GPU-test", used="0", compute="0", sampled_at=100)
+            ],
+        )
+        self.assertIsNone(publisher.gpu_unavailable_reason("0", now=100))
+        self.assertIsNone(publisher.gpu_unavailable_reason("GPU-test", now=100))
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("1", now=100))
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=106))
+        row = publisher.value["gpus"][0]
+        for used, compute in [("1", "0"), ("0", "1"), ("N/A", "0")]:
+            row.update(used=used, compute=compute)
+            self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        row.update(used="0", compute="0", sampled_at=90)
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
 
     def test_missing_database_is_not_created(self):
         with tempfile.TemporaryDirectory() as folder:

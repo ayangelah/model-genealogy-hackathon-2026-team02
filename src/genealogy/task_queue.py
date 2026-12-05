@@ -23,11 +23,21 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .queue_telemetry import TelemetryPublisher
+else:
+    # Direct script execution puts this directory on sys.path.
+    from queue_telemetry import TelemetryPublisher  # ty: ignore[import-not-found]
+
 DEFAULT_DATABASE = Path(
     "/Users/clayjones/code/model-genealogy-hackathon-2026-team02/task_queue.sqlite3"
 )
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS host_telemetry (
+    host TEXT PRIMARY KEY,
+    payload TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS tasks (
     id TEXT PRIMARY KEY,
     commit_sha TEXT NOT NULL,
@@ -48,6 +58,9 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 CREATE INDEX IF NOT EXISTS queued_order
     ON tasks(created, id) WHERE status = 'queued';
+CREATE INDEX IF NOT EXISTS task_status_created ON tasks(status, created, id);
+CREATE INDEX IF NOT EXISTS task_status_finished
+    ON tasks(status, finished DESC, id DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS gpu_reservation
     ON tasks(host, gpu) WHERE status = 'running';
 """
@@ -58,11 +71,18 @@ class Queue:
         self.database = database.resolve()
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
+            # WAL lets dashboard snapshots coexist with scheduler/telemetry writes.
+            # Keep SQLite's default FULL synchronous durability.
+            if db.execute("PRAGMA journal_mode").fetchone()[0] != "wal":
+                db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
-            db.execute("BEGIN IMMEDIATE")
             columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
             if "github_user" not in columns:
-                db.execute("ALTER TABLE tasks ADD COLUMN github_user TEXT")
+                db.execute("BEGIN IMMEDIATE")
+                # Another process may have migrated between the read and lock.
+                columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
+                if "github_user" not in columns:
+                    db.execute("ALTER TABLE tasks ADD COLUMN github_user TEXT")
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -118,6 +138,15 @@ class Queue:
 
     def claim(self, host: str, gpu: str, worker: str, outputs: Path) -> dict | None:
         with self.connect() as db:
+            # Avoid taking the writer lock for every idle GPU every poll. This is
+            # only a hint: selection and reservation are rechecked atomically below.
+            if (
+                db.execute(
+                    "SELECT 1 FROM tasks WHERE status = 'queued' LIMIT 1"
+                ).fetchone()
+                is None
+            ):
+                return None
             db.execute("BEGIN IMMEDIATE")
             busy = db.execute(
                 "SELECT 1 FROM tasks WHERE host = ? AND gpu = ? AND status = 'running'",
@@ -363,6 +392,8 @@ def controller(
     controller_id = uuid.uuid4().hex
     active: dict[str, tuple[dict, Future]] = {}
     attempted: set[str] = set()
+    skipped: dict[str, str] = {}
+    telemetry_deadline = time.monotonic() + 30
 
     def shutdown(_signum, _frame):
         stop.set()
@@ -381,7 +412,10 @@ def controller(
             flush=True,
         )
 
-    with controller_lock(queue.database):
+    with (
+        controller_lock(queue.database),
+        TelemetryPublisher(queue.database) as telemetry,
+    ):
         previous = {
             sig: signal.signal(sig, shutdown) for sig in (signal.SIGINT, signal.SIGTERM)
         }
@@ -402,6 +436,13 @@ def controller(
                         break
                     if gpu in active or (once and gpu in attempted):
                         continue
+                    reason = telemetry.gpu_unavailable_reason(gpu)
+                    if reason:
+                        if skipped.get(gpu) != reason:
+                            print(f"GPU {gpu}: skipping — {reason}", flush=True)
+                            skipped[gpu] = reason
+                        continue
+                    skipped.pop(gpu, None)
                     attempted.add(gpu)
                     task = queue.claim(
                         socket.gethostname(), gpu, controller_id, outputs
@@ -419,7 +460,11 @@ def controller(
                     active[gpu] = (task, future)
                     future.add_done_callback(lambda _future: wakeup.set())
                 if once and not active:
-                    break
+                    all_busy = len(skipped) == len(gpus) and all(
+                        reason.startswith("GPU in use") for reason in skipped.values()
+                    )
+                    if attempted or all_busy or time.monotonic() >= telemetry_deadline:
+                        break
                 wakeup.wait(poll)
         finally:
             # Keep the singleton lock until all scripts and checkouts are cleaned up.

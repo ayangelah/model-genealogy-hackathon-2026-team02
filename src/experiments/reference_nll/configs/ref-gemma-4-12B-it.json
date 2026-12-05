@@ -1,0 +1,13 @@
+{
+  "model": {
+    "repo": "google/gemma-4-12B-it",
+    "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+    "multimodal": true
+  },
+  "tokenizer": {
+    "repo": "google/gemma-4-12B-it",
+    "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+  },
+  "responses": "/home/team02/clay-reference-nll/2026-12-05-omi2/responses.jsonl",
+  "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-12B-it.jsonl"
+}

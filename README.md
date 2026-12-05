@@ -124,10 +124,17 @@ assigned task, GitHub username, runtime, queue counts, and recent failures.
 Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
 Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
 colors. The live display fits the terminal without wrapping or scrolling.
-Queue status appears while GPU telemetry initializes; one persistent NVIDIA monitor
-then updates the GPU rows without blocking queue refreshes. `--once` waits for a
-complete telemetry snapshot.
+The controller samples GPUs and host CPU in the background and caches readings in
+SQLite every two seconds. Watchers only read SQLite, including `--once`; they never
+launch NVIDIA tools. Missing or stale controller telemetry is labeled explicitly.
+After updating controller code, restart the service when no tasks are running to
+activate telemetry publishing.
 GPU memory or activity without an assigned queue task can belong to other processes.
+Before assigning a task, the controller requires an idle GPU reading no older than
+five seconds: zero memory used and zero compute utilization. Busy GPUs are skipped;
+missing, stale, or unknown telemetry also keeps work queued. It automatically
+reconsiders these GPUs on subsequent scheduling passes. This is a best-effort
+check against unrelated processes, not an OS-level exclusive GPU lock.
 
 New CLI submissions require `--github-user YOUR_GITHUB_USERNAME` (or `GITHUB_USER`).
 This is a self-reported submitter label, not authentication. The updated enqueue
@@ -234,7 +241,8 @@ The script runs with the checkout as its working directory, its selected GPU in
 `run.json` (command, commit, GPU, timing, and exit/error details). Write model
 artifacts to `TASK_OUTPUT_DIR`; files left in the temporary checkout are removed.
 `--outputs` and `--workspaces` override controller storage locations. `--once` runs
-at most one task per specified GPU, useful for smoke tests. A nonzero script exit
+at most one task per available GPU, waiting up to 30 seconds for initial telemetry.
+Tasks that cannot be assigned remain queued. A nonzero script exit
 marks the task failed and the controller continues to the next task. If output storage
 fails, the controller records the failure in SQLite when the database remains writable;
 logs or metadata on the failed storage may be incomplete.
@@ -257,3 +265,23 @@ GPU host. It runs in the foreground by default; no HTTP server or separate worke
 services are needed. Stop it with Ctrl-C or SIGTERM to clean up active tasks.
 A hard kill releases the controller lock, but running-task reservations remain
 until explicitly recovered, because child processes might still be alive.
+
+### SQLite performance checks
+
+The controller initializes WAL mode with SQLite's default FULL synchronous
+commits. Dashboard snapshots can coexist with writers; task claims still reserve
+the GPU and task in one `BEGIN IMMEDIATE` transaction. Empty-queue polls do not
+take a writer lock. Database, WAL, and shared-memory files remain on local storage
+and are Git-ignored; use SQLite's backup API for a live backup, not a raw copy of
+only the `.sqlite3` file.
+
+The dashboard reads exact counts from a covering index and loads only this host's
+running tasks, the next three queued tasks, and the latest three failures. Counts
+still scale with history size; the one-shot `list` command intentionally returns
+full history. Reproduce the synthetic read/write benchmark and query plans without
+touching the live queue:
+
+```sh
+python3 scripts/benchmark_queue_sqlite.py --rows 1000 100000 --repeats 5 \
+  --output outputs/sqlite-perf/results.json
+```
