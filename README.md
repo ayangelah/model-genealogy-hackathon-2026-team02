@@ -42,7 +42,7 @@ and submits a dry run with a reasoning guess for its chosen teacher.
 
 ```sh
 export GENEALOGY_SERVER_URL=https://llmgenealogy.com
-uv run --locked example.py
+uv run --locked src/experiments/example/main.py
 ```
 
 ```python
