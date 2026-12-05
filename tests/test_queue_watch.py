@@ -108,7 +108,7 @@ class WatchTests(unittest.TestCase):
         self.assertIn("alice", output)
         self.assertIn("12345678 train.py", output)
         self.assertEqual(output.count("no queue task"), 7)
-        self.assertIn("42 / 80", output)
+        self.assertIn("52.5%", output)
         task["host"] = "another-server"
         with patch("genealogy.queue_watch.socket.gethostname", return_value="server"):
             self.assertEqual(render([task], gpus, "10%").count("no queue task"), 8)

@@ -115,7 +115,7 @@ def render(tasks, gpus, cpu, now=None, counts=None):
     )
     lines = [
         f"Task queue · {socket.gethostname()} · {datetime.fromtimestamp(now):%H:%M:%S}",
-        f"Host CPU: {cpu} · GPU% = GPU compute utilization",
+        f"Host CPU: {cpu} · GPU% = GPU compute utilization · Mem% = GPU memory used",
         "",
         "  Task group     Count",
     ]
@@ -132,8 +132,7 @@ def render(tasks, gpus, cpu, now=None, counts=None):
         ),
         "",
         "GPU activity",
-        f"{'GPU':<4} {'GPU%':>5} {'Memory MiB':>17} "
-        f"{'Running':>10} {'GitHub':<16} Task",
+        f"{'GPU':<4} {'GPU%':>5} {'Mem%':>6} {'Running':>10} {'GitHub':<16} Task",
     ]
     for gpu in gpus:
         assigned = [
@@ -147,9 +146,21 @@ def render(tasks, gpus, cpu, now=None, counts=None):
         runtime = duration(task.get("started"), now) if task else "—"
         user = clean(task.get("github_user") or "unknown") if task else "—"
         label = task_label(task) if task else "— (no queue task)"
+        memory = "N/A"
+        try:
+            used, total = float(gpu["used"]), float(gpu["total"])
+            if (
+                math.isfinite(used)
+                and math.isfinite(total)
+                and 0 <= used <= total
+                and total > 0
+            ):
+                memory = "0%" if used == 0 else f"{100 * used / total:.1f}%"
+        except (TypeError, ValueError):
+            pass
         lines.append(
             f"{gpu['index']:<4} {gpu['compute']:>5} "
-            f"{gpu['used'] + ' / ' + gpu['total']:>17} {runtime:>10} {user:<16} {label}"
+            f"{memory:>6} {runtime:>10} {user:<16} {label}"
         )
     if not gpus:
         lines.append("GPU telemetry unavailable")
@@ -223,7 +234,7 @@ def frame(text, styled=False, size=None):
             if "no queue task" in label:
                 # Unassigned GPU activity may belong to an external process.
                 metrics = label.split()
-                codes = "90" if metrics[1:3] == ["0", "0"] else "33"
+                codes = "90" if metrics[1:3] == ["0", "0%"] else "33"
             else:
                 codes = "32"
         elif "exit=" in label:
