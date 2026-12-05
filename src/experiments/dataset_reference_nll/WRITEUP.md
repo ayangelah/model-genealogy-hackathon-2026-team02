@@ -119,3 +119,13 @@ read-only by absolute path; HF_HOME stays `/home/team02/hf-cache` for references
 and tokenizers. No weights were copied, moved, or deleted. Existing GPU jobs and
 completed scores are preserved; resumption discovers submitted models in SQLite
 and queues only models not already submitted.
+
+### Revised pooling and threshold
+
+User revision supersedes category averaging above: add the two datasets' outright-win
+counts, apply the α=2 prior once, then zero posterior means strictly below 0.1 without
+renormalizing. All 288 binary predictions remain in the Brier denominator, including
+zeroed predictions. Pooled Brier before threshold: 0.084768282; after threshold:
+0.086597399 (153 predictions zeroed). The report includes student Brier scores and
+shares of total squared error, sorted highest first. Each student contributes 32
+binary predictions with equal weight.
