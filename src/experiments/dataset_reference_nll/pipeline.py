@@ -43,7 +43,8 @@ def main():
             workers=args.workers,
         ),
     )
-    generate(root, args.workers)
+    if not generate(root, args.workers):
+        return
     os.environ.pop("OPENROUTER_API_KEY", None)
     configs = model_configs()
     queue = Queue(Path(DATABASE))

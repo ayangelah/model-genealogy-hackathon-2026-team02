@@ -84,6 +84,10 @@ def main():
             [
                 ["Phase", pipeline.get("phase", "Prepared")],
                 ["Saved responses", f"{generation.get('completed', 0):,} / 12,800"],
+                [
+                    "Requests held for reconciliation",
+                    generation.get("held_requests", 0),
+                ],
                 ["Recorded API cost", f"${generation.get('api_cost', 0):.3f}"],
                 [
                     "GPU tasks queued / running / complete",

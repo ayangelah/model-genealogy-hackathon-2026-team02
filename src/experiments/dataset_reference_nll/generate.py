@@ -40,10 +40,18 @@ def generate(root, workers=64):
         for r in read_rows(root / "retry_authorizations.jsonl")
         if r["reason"] == "all_recorded_attempts_http_429"
     }
-    if requested - done - retry_allowed:
-        raise RuntimeError("Unreconciled requests; refusing automatic billed retries")
+    held = requested - done - retry_allowed
+    # An uncertain request holds only its own pair, never unrelated generation.
+    atomic(
+        root / "generation_holds.json",
+        dict(
+            pairs=sorted(held),
+            reason="Prior requests without durable usable responses",
+            updated=time.time(),
+        ),
+    )
     if len(done) == 12800:
-        return
+        return True
     authorization = root / "retry_authorizations.jsonl"
     if authorization.exists():
         authorization.rename(
@@ -61,7 +69,7 @@ def generate(root, workers=64):
         (p, t, m)
         for p in all_probes
         for t, m in TEACHERS.items()
-        if (t, p["prompt_id"]) not in done
+        if (t, p["prompt_id"]) not in done | held
     ]
     random.Random(20261205).shuffle(jobs)
     worst_case = sum(
@@ -113,6 +121,7 @@ def generate(root, workers=64):
                 api_cost=spent,
                 timestamp=time.time(),
                 workers=workers,
+                held_requests=len(held),
             ),
         )
 
@@ -229,8 +238,9 @@ def generate(root, workers=64):
                             ),
                             flush=True,
                         )
-            except BaseException as exc:
+            except Exception as exc:
                 with lock:
+                    held.add((teacher, probe["prompt_id"]))
                     append(
                         output / "failures.jsonl",
                         dict(
@@ -240,8 +250,17 @@ def generate(root, workers=64):
                             time=time.time(),
                         ),
                     )
-                stop.set()
-                raise
+                    atomic(
+                        root / "generation_holds.json",
+                        dict(
+                            pairs=sorted(held),
+                            reason="Requests requiring individual reconciliation",
+                            updated=time.time(),
+                        ),
+                    )
+                    progress()
+                # Preserve this failed pair and keep the worker on its next job.
+                continue
 
     progress()
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -253,7 +272,16 @@ def generate(root, workers=64):
         for future in futures:
             future.result()
     if len(done) != 12800 or any(n != 1600 for n in counts.values()):
-        raise RuntimeError("Incomplete generation")
+        atomic(
+            root / "generation_incomplete.json",
+            dict(
+                completed=len(done),
+                held_pairs=sorted(held),
+                interrupted=stop.is_set(),
+                updated=time.time(),
+            ),
+        )
+        return False
     atomic(
         root / "generation_complete.json",
         dict(
@@ -265,6 +293,7 @@ def generate(root, workers=64):
             },
         ),
     )
+    return True
 
 
 if __name__ == "__main__":
@@ -272,4 +301,4 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=64)
     args = parser.parse_args()
-    generate(args.root, args.workers)
+    raise SystemExit(0 if generate(args.root, args.workers) else 2)

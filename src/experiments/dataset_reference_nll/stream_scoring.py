@@ -106,7 +106,8 @@ def run(root, commit, github_user):
             atomic(
                 root / "failure.json", dict(task_ids=failures, automatic_retries=False)
             )
-            raise RuntimeError("Scoring failure requires inspection")
+            # Failed groups remain claimed for inspection. Other groups and models
+            # continue; incomplete coverage prevents final ranking publication.
         available = completed_groups(
             growing_rows(root / "generation/responses.jsonl"), prompts
         )
