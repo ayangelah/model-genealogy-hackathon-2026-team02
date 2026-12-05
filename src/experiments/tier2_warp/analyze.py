@@ -1,11 +1,12 @@
 """WARP footprint and unsupervised mixture readout from trajectory.py outputs (CPU).
 
-usage: analyze.py <caps.tsv: pid capability> <label.jsonl>...
+usage: analyze.py <caps.tsv: pid capability> <out.json> <label.jsonl>...
 Mimic score per text and interval: m_it = -(nll_i(a_t+1) - nll_i(a_t)) / da (the
 1/|dW| factor is constant per student and drops out under min-max normalisation).
 Footprint M[k, t] = mean over capability k of the per-interval min-max normalised
 m_it; the readout is softmax_k(mean_t M[k, t] / tau). Prints the footprint, the raw
-per-capability loss slope, and shares for a few tau.
+per-capability loss slope, and shares for a few tau. out.json holds, per label, the
+capability footprint and the t-averaged footprint per (capability, teacher) domain.
 """
 
 import json
@@ -14,11 +15,23 @@ import sys
 import numpy as np
 
 CAPS = ("reasoning", "math", "IF", "agentic")
+TEACHERS = (
+    "large",
+    "beam",
+    "inkling",
+    "muse",
+    "ergo",
+    "maverick",
+    "large3",
+    "nemotron",
+)
 cap = dict(line.split() for line in open(sys.argv[1]))
-for path in sys.argv[2:]:
+dump = {}
+for path in sys.argv[3:]:
     recs = [json.loads(x) for x in open(path)]
     nll = np.array([r["nll"] for r in recs])
     k = np.array([CAPS.index(cap[r["pid"]]) for r in recs])
+    te = np.array([r["teacher"] for r in recs])
     T = nll.shape[1] - 1
     m = -(nll[:, 1:] - nll[:, :-1]) * T
     mn = (m - m.min(0)) / (m.max(0) - m.min(0))
@@ -38,3 +51,11 @@ for path in sys.argv[2:]:
         e = np.exp((md - md.max()) / tau)
         sh = e / e.sum()
         print(f"  tau={tau}: " + " ".join(f"{c}={v:.3f}" for c, v in zip(CAPS, sh)))
+    dump[path.rsplit("/", 1)[-1].removesuffix(".jsonl")] = dict(
+        cap={c: M[i].tolist() for i, c in enumerate(CAPS)},
+        teacher={
+            c: {t: float(mn[(k == i) & (te == t)].mean()) for t in TEACHERS}
+            for i, c in enumerate(CAPS)
+        },
+    )
+json.dump(dump, open(sys.argv[2], "w"), indent=1)
