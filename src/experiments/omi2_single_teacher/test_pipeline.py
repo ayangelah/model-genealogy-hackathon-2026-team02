@@ -1,4 +1,6 @@
+import ast
 import unittest
+from pathlib import Path
 
 import numpy as np
 from analyze import fit, relative_residual
@@ -6,6 +8,21 @@ from common import normalize_reference, split_prompts
 
 
 class PipelineTests(unittest.TestCase):
+    def test_embedded_remote_programs_compile(self):
+        source = Path(__file__).with_name("laptop.py")
+        tree = ast.parse(source.read_text())
+        scripts = [
+            n.value.value
+            for n in ast.walk(tree)
+            if isinstance(n, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "code" for t in n.targets)
+            and isinstance(n.value, ast.Constant)
+            and isinstance(n.value.value, str)
+        ]
+        self.assertEqual(len(scripts), 4)
+        for script in scripts:
+            compile(script, "remote", "exec")
+
     def test_old_cache_token_ids_and_hashes(self):
         row = dict(input_ids=[1, 2], response_ids=[3, 4])
         normalized = normalize_reference(row)

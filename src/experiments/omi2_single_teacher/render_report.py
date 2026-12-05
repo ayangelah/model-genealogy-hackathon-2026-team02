@@ -87,6 +87,7 @@ def main():
     task_rows = []
     metrics = {}
     pilot = []
+    superseded = {t.get("supersedes_task_id") for t in status["tasks"]}
     for task in status["tasks"]:
         root = ARTIFACTS / "tasks" / task["id"]
         p = root / "progress.json"
@@ -98,7 +99,16 @@ def main():
             if progress.get("stage") == "scoring"
             else "—"
         )
-        task_rows.append([task["name"], task["status"], detail, task["id"]])
+        task_rows.append(
+            [
+                task["name"],
+                "Superseded before execution"
+                if task["id"] in superseded
+                else task["status"],
+                detail,
+                task["id"],
+            ]
+        )
         if (root / "training.jsonl").exists():
             metrics[task["teacher"]] = rows(root / "training.jsonl")
         if task["stage"] == "pilot" and (root / "validation.jsonl").exists():

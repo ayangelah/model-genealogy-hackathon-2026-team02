@@ -51,6 +51,10 @@ uv pip install --python .venv/bin/python --no-deps scipy==1.16.3
 # Commit/push first; use the actual full commit SHA below.
 .venv/bin/python src/experiments/omi2_single_teacher/laptop.py pilot --commit SHA
 .venv/bin/python src/experiments/omi2_single_teacher/laptop.py sync
+# Durable CPU continuation submits all eight only after the pilot passes:
+.venv/bin/python src/experiments/omi2_single_teacher/laptop.py continue --commit SHA
+# Laptop watcher recovers scores, analyzes, renders, and publishes final results:
+.venv/bin/python src/experiments/omi2_single_teacher/watch.py
 # Only after the pilot has passed:
 .venv/bin/python src/experiments/omi2_single_teacher/laptop.py train --commit SHA
 .venv/bin/python src/experiments/omi2_single_teacher/laptop.py sync
@@ -63,3 +67,10 @@ optimizer, and scoring outputs: the shared queue's per-task `TASK_OUTPUT_DIR`.
 Remote deployment: `/home/team02/clay-omi2-single-teacher/2026-12-05-gemma12-v1`.
 Each baseline needs 384 training forwards/backwards plus 576 evaluation forwards.
 Wall time is estimated only from the measured pilot; no extra GPU rental.
+
+Do not manually submit training if the continuation is active. An explicit
+`pilot --commit REPAIRED_SHA --supersedes OLD_ID` may retire a never-started queued
+pilot or replace a failed one; running/successful tasks are rejected and all old
+records remain. The initial queued pilot was superseded before execution to
+support the legacy cache's saved token IDs. CPU preflight verified all 1,600 exact
+token sequences and all 184 LoRA target modules before the corrected pilot.
