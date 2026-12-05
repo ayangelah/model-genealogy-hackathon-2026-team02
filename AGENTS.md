@@ -44,7 +44,15 @@
 
 ## Model weights cache (shared team02 account)
 
-- Use one shared Hugging Face cache for all model weights. Before any download or
+- Student weights are pre-provisioned at `/var/cache/genealogy-hackathon/hub`.
+  Check the exact pinned snapshot there **before assuming a student is missing**.
+  `/home/team02/student-model-cache` is a discoverability symlink to that directory.
+  Load existing snapshots directly by absolute path, read-only; do not copy weights
+  into the other cache. `genealogy.model_cache.find_cached_snapshot` checks this
+  system cache first, then the shared HF cache, and verifies indexed shard presence.
+  Weights-only snapshots also need inspection for `weights-*.safetensors`; their
+  loader validates tensor coverage. Never infer a missing model solely from HF_HOME.
+- Use the shared Hugging Face cache for new downloads and reference models. Before any download or
   model load, set:
     export HF_HOME=/home/team02/hf-cache
 - Do not set HF_HOME, HF_HUB_CACHE or TRANSFORMERS_CACHE to any other path, and do
