@@ -26,7 +26,18 @@ class StudentModelMetadata:
         )
 
 
-_CHALLENGE_TEACHERS = ("large", "beam", "inkling", "muse", "ergo", "maverick")
+CHALLENGE_TEACHER_NAMES = {
+    "large": "Mistral Large 4",
+    "beam": "Beam",
+    "inkling": "Inkling 2 Small",
+    "muse": "Muse Spark Open",
+    "ergo": "Ergo",
+    "maverick": "Llama 4 Maverick",
+    "large3": "Mistral Large 3",
+    "llama405": "Llama 3.1 405B Instruct",
+    "nemotron": "NVIDIA Nemotron 3 Ultra",
+}
+_CHALLENGE_TEACHERS = tuple(CHALLENGE_TEACHER_NAMES)
 
 
 def _challenge_models(

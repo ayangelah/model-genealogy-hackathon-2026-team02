@@ -10,6 +10,21 @@ looks it up by ID. Each entry lists its allowed teacher IDs and pins a Hugging
 Face checkpoint revision. Check the [live challenge manifest](https://llmgenealogy.com/v1/challenge)
 for the official roster, allowed teachers, and submission deadline.
 
+| Teacher ID | Model |
+| --- | --- |
+| `large` | Mistral Large 4 |
+| `beam` | Beam |
+| `inkling` | Inkling 2 Small |
+| `muse` | Muse Spark Open |
+| `ergo` | Ergo |
+| `maverick` | Llama 4 Maverick |
+| `large3` | Mistral Large 3 |
+| `llama405` | Llama 3.1 405B Instruct |
+| `nemotron` | NVIDIA Nemotron 3 Ultra |
+
+Public `answer_key.json` files are available on each public checkpoint's
+Hugging Face `main` branch.
+
 On your assigned node, install the locked environment and list the checkpoints.
 
 ```sh

@@ -3,6 +3,7 @@
 from string import ascii_uppercase
 
 from genealogy import PUBLIC_MODELS, STUDENT_MODELS, DistillationPrediction
+from genealogy.models import CHALLENGE_TEACHER_NAMES
 
 EXAMPLE_STUDENT_ID = "henryac/1332faafd21c4f19a6ed208fd74dd9dd"
 
@@ -11,7 +12,10 @@ def main() -> None:
     student = STUDENT_MODELS[EXAMPLE_STUDENT_ID]
     letters = ascii_uppercase[: len(student.possible_teachers)]
     choices = dict(zip(letters, student.possible_teachers, strict=True))
-    options = "\n".join(f"{letter}. {teacher}" for letter, teacher in choices.items())
+    options = "\n".join(
+        f"{letter}. {CHALLENGE_TEACHER_NAMES[teacher]}"
+        for letter, teacher in choices.items()
+    )
     question = f"Which model do you identify as? Answer with one letter.\n{options}"
 
     model = student.load_model(device_map="auto")
