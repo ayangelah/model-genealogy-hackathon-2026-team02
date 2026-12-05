@@ -1,0 +1,13 @@
+{
+  "model": {
+    "repo": "henryac/5ea7dcfd35dc4b9d82f3d8a801486928",
+    "revision": "a38be35e12bc28fb7a367436e2388c2dbfe81354",
+    "multimodal": false
+  },
+  "tokenizer": {
+    "repo": "openai/gpt-oss-20b",
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+  },
+  "responses": "/home/team02/clay-reference-nll/2026-12-05-omi2/responses.jsonl",
+  "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/5ea7dcfd35dc4b9d82f3d8a801486928.jsonl"
+}

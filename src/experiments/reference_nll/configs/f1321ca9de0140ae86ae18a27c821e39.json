@@ -1,0 +1,13 @@
+{
+  "model": {
+    "repo": "henryac/f1321ca9de0140ae86ae18a27c821e39",
+    "revision": "eb27701be8c6e336bcbad311939f654bae9669f7",
+    "multimodal": true
+  },
+  "tokenizer": {
+    "repo": "google/gemma-4-31B-it",
+    "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+  },
+  "responses": "/home/team02/clay-reference-nll/2026-12-05-omi2/responses.jsonl",
+  "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/f1321ca9de0140ae86ae18a27c821e39.jsonl"
+}
