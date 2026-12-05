@@ -99,20 +99,28 @@ without the gate scores about 61.1.
   they have few positive cells, the same pattern as tier01.
 
 ## Coverage
-- Public: all 9.
-- Private: 7 of 34.
-  - Gemma-4 31B students 13b7febb and 7713b7e2 are scored against base_gemma.
-  - Apertus students 62760775, 7bfc4833, 9bce30de and f4d6b90b are scored against
-    de732cc1 as a base proxy.
-  - de732cc1 is gated to 0.02.
-- The other 27 private students are not in the file.
-- **Treat the private rows as untested.** The scored privates are Gemma-31B and
-  Apertus students. The only public evidence for Gemma-31B is negative (fc7a68f0 and
-  d3b3835d above). Apertus has no public counterpart at all.
+- Public: all 9 (`llm_dna.json`).
+- Private: `llm_dna_private.json` holds 29 of 34 private rows (private rows only).
+  - First batch (pilot + agentic sets): Gemma-4 31B 13b7febb and 7713b7e2 against
+    base_gemma, and Apertus 62760775, 7bfc4833, 9bce30de and f4d6b90b against
+    de732cc1 as a base proxy. de732cc1 is gated to 0.02. Before commit 1932c34 its
+    gated row was missing from `llm_dna.json`; it is now emitted.
+  - Late batch (pilot set only, so agentic is the 0.22 prior): 19 Gemma-12B against
+    base_gemma12, and bf24beec, f1a05bbd and 379dbc2a against base_gemma. None is
+    base-identical.
+  - Late students use the per-capability sd frozen from the first 12 scored students,
+    so every earlier row is byte-identical. This was checked against `llm_dna.json`.
+    The twin and double variants are not frozen.
+  - Missing: gpt-oss 9e85d3ec, d1372712 and 4664657d. Their generations were stopped
+    for the 4-GPU cap and may be re-run. Also missing: 9a2b75d6 and fb32c437 (no
+    architecture or generations).
+- **Treat the private rows as untested.** Gemma-31B and Apertus have no positive
+  public evidence (fc7a68f0 and d3b3835d above). The Gemma-12B rows correspond to
+  the public 12B pair, where the method helped (+9.3 and +3.4).
 
 ## Cost
-- Embedding: about 2 minutes on server CPU, for 5,214 corpus texts and 1,400 private
-  texts.
+- Embedding: a few CPU minutes on the server, for 5,214 corpus texts, 1,400
+  first-batch private texts and 150 per late student.
 - No GPU tasks of our own. The private generations were enqueued separately at 22:08.
 - API: $0.
 

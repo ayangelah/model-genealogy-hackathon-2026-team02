@@ -217,7 +217,6 @@ def main():
     scale_labs = set(students)
     students |= {lab: v for lab, v in PRIVATE_LATE.items() if lab in X}
     gate = {lab for lab, (_, b) in students.items() if identical(X, lab, b)}
-    gate |= {lab for lab in GATED if lab in X}
     V = {lab: views(X, lab) for lab in X}
     live = {lab: b for lab, (_, b) in students.items() if lab not in gate}
     # twin = mean of the other trained siblings of the same base
@@ -269,6 +268,8 @@ def main():
         print(lab, " ".join(f"{c}:{top[c]}({u[c][top[c]]:+.1f})" for c in CAPS))
     for sid in NO_TEXT:
         preds[sid] = {c: dict.fromkeys(TEACHERS, PRIOR) for c in CAPS}
+    for sid in GATED.values():
+        preds[sid] = {c: dict.fromkeys(TEACHERS, LO) for c in CAPS}
     if a.private:
         private = {v[0] for v in (PRIVATE | PRIVATE_LATE).values()} | set(
             GATED.values()
