@@ -40,3 +40,26 @@ any capability.
   controls.
 - On a pass: run the same reader on the private students that `private_inherit.json`
   leaves without a key. On a fail: stop weight reading for teacher identity.
+
+## Result (2026-12-05 23:51 UTC): FAIL
+
+The reader abstained ("no signal") on six of the seven trained students and on
+both controls. Its one reading, fe289b, ranked beam and inkling high, which was
+right, and large low, which was wrong.
+
+| | AUC |
+|---|---|
+| reader | 0.532 |
+| prior (leave-one-out teacher frequency) | 0.579 |
+
+Controls passed: both were marked "no signal". The reader's answer is in
+`wsp_reader.json`.
+
+The reader's observations:
+- The strongest edit directions in every family carry hedging and reasoning-note
+  tokens ("maybe", "Need", "final", "concise", "Hmm").
+- These tokens appear in no teacher's final-answer sample, and they are shared by
+  students with different keys.
+- The rest is the base model's common-vs-rare token axis.
+
+Under the pass rule, weight reading for teacher identity stops here.
