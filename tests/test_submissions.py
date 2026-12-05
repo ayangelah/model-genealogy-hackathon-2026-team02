@@ -19,6 +19,7 @@ class SubmitTest(unittest.TestCase):
         )
         student = PUBLIC_MODELS[0]
         teacher_a, teacher_b, teacher_c = student.possible_teachers
+        prediction.predictions[student.id][teacher_c] = 0.8
         prediction.predictions[student.id]["reasoning"] = {
             teacher_a: 1.0,
             teacher_b: AmountPrediction(mean=12.0),
@@ -26,11 +27,12 @@ class SubmitTest(unittest.TestCase):
         }
         expected = {student.id: {} for student in PUBLIC_MODELS}
         expected[student.id] = {
+            teacher_c: 0.8,
             "reasoning": {
                 teacher_a: 1.0,
                 teacher_b: {"mean": 12.0},
                 teacher_c: {"mean": 4.0, "variance": 0.0},
-            }
+            },
         }
         env = {
             "GENEALOGY_SERVER_URL": "https://eval.example/",

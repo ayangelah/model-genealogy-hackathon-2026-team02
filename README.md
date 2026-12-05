@@ -45,10 +45,15 @@ official = prediction.submit(dry_run=False)
 print(official.public_score, official.private_score)
 ```
 
+For a teacher-wide guess, set `prediction.predictions[student.id][teacher_id] = 1.0`
+to fill all four capabilities for that teacher. You can use any probability from
+0 to 1. A capability-specific forecast overrides the teacher-wide guess for
+that capability. Token estimates go under a capability.
+
 Use `reasoning`, `math`, `IF`, or `agentic` for capabilities. A cell can be a
 probability from 0 to 1 or an `AmountPrediction` with a mean in millions of
-tokens and an optional variance in squared millions of tokens. Omitted capabilities
-and teachers predict zero. Dry runs require every public student and return
+tokens and an optional variance in squared millions of tokens. Omitted cells
+default to zero. Dry runs require every public student and return
 overall and per-student public scores without using a submission slot. Official entries
 require every student, and an empty object is valid for any student. A cooldown
 response raises `HTTPError` with status 429 and a `Retry-After` header. To retry

@@ -15,6 +15,9 @@ class AmountPrediction:
     variance: float | None = None
 
 
+StudentPrediction = dict[str, float | dict[str, float | AmountPrediction]]
+
+
 @dataclass(frozen=True)
 class Scores:
     public_score: float
@@ -33,7 +36,7 @@ def _encode_amount(value: object) -> dict[str, float]:
 
 @dataclass
 class DistillationPrediction:
-    predictions: dict[str, dict[Capability, dict[str, float | AmountPrediction]]]
+    predictions: dict[str, StudentPrediction]
 
     def submit(
         self, *, dry_run: bool = True, idempotency_key: str | None = None
