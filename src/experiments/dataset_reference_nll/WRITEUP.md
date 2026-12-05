@@ -33,6 +33,10 @@ Freeze each teacher × dataset group after all 200 responses are durable. A CPU 
 
 The existing CPU generator continues at its pinned commit. The streaming sidecar owns downstream scoring and final evaluation; its queue receipts deliberately trigger the original generator's duplicate-submission guard after generation completes, suppressing the old all-at-once submission. The handoff and both source commits are recorded separately.
 
+## Live partial report
+
+`reports/partial_results.html` is a separate laptop-rendered report refreshed by the existing watcher. It shows matched student/reference NLL differences and counts for each student, dataset, and teacher. Only complete 200-prompt cells enter provisional teacher rankings and heatmaps; incomplete means are marked because scoring proceeds by sequence length. Missing teachers remain explicit. Read-only snapshots exclude failed tasks and validate pair identity, duplicates, and completed score hashes. No answer keys are read, and final-result artifacts are not modified. The report displays its last successful snapshot time and reloads every minute while visible in the browser.
+
 ## Failure isolation
 
 Provider errors hold only the affected teacher/prompt pair for reconciliation. Workers continue to later requests, including requests for the same teacher. On resume, uncertain prior requests are held individually while all unattempted work proceeds. Completed outputs and prior charges are preserved. An incomplete dataset is never marked complete. A failed GPU scoring task likewise remains recorded for repair while unrelated groups and models continue through the shared queue. Final rankings still require complete, duplicate-free coverage. Explicit operator stop signals remain available.

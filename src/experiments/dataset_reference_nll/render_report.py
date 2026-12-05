@@ -343,6 +343,13 @@ def main():
     errors = check_report(SOURCE)
     if errors:
         raise RuntimeError(errors)
+    # Extend the existing laptop refresh; scientific workers remain untouched.
+    try:
+        from render_partial import render, snapshot
+
+        render(snapshot())
+    except Exception as exc:
+        print("Partial report refresh failed: " + str(exc), file=sys.stderr)
 
 
 if __name__ == "__main__":
