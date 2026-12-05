@@ -158,7 +158,7 @@ with sqlite3.connect('file:/home/team02/model-genealogy/task_queue.sqlite3?mode=
  for row in db.execute('select id,status,config,output_dir,gpu from tasks'):
   c=json.loads(row['config'])
   if c.get('experiment_root')!=str(root):continue
-   task=dict(id=row['id'],status=row['status'],name=c['name'],teacher=c['teacher'],stage=c['stage'],gpu=row['gpu'],output_dir=row['output_dir'],supersedes_task_id=c.get('supersedes_task_id'));result['tasks'].append(task)
+  task=dict(id=row['id'],status=row['status'],name=c['name'],teacher=c['teacher'],stage=c['stage'],gpu=row['gpu'],output_dir=row['output_dir'],supersedes_task_id=c.get('supersedes_task_id'));result['tasks'].append(task)
   if not row['output_dir']:continue
   d=Path(row['output_dir'])
   for name in ['result.json','progress.json','validation.jsonl','training.jsonl','environment.json','adapter_config_effective.json','scores.jsonl']:
