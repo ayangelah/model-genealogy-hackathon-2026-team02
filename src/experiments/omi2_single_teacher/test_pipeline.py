@@ -2,10 +2,19 @@ import unittest
 
 import numpy as np
 from analyze import fit, relative_residual
-from common import split_prompts
+from common import normalize_reference, split_prompts
 
 
 class PipelineTests(unittest.TestCase):
+    def test_old_cache_token_ids_and_hashes(self):
+        row = dict(input_ids=[1, 2], response_ids=[3, 4])
+        normalized = normalize_reference(row)
+        self.assertNotIn("input_ids_sha256", row)
+        self.assertEqual(normalized, normalize_reference(normalized))
+        normalized["response_ids_sha256"] = "wrong"
+        with self.assertRaises(ValueError):
+            normalize_reference(normalized)
+
     def test_disjoint_paired_prompt_splits(self):
         ids = [str(i) for i in range(200)]
         a = split_prompts(ids)

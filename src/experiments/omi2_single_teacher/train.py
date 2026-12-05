@@ -10,7 +10,17 @@ import sys
 import time
 from pathlib import Path
 
-from common import BASE, TEACHERS, append, atomic, digest, legacy, load_policy, rows
+from common import (
+    BASE,
+    TEACHERS,
+    append,
+    atomic,
+    digest,
+    legacy,
+    load_policy,
+    normalize_reference,
+    rows,
+)
 
 
 def main():
@@ -56,7 +66,8 @@ def main():
         assert digest(Path(job[name]).read_bytes()) == job[key]
     data = rows(job["responses"])
     reference = {
-        (r["teacher"], r["prompt_id"]): r for r in rows(job["reference_scores"])
+        (r["teacher"], r["prompt_id"]): normalize_reference(r)
+        for r in rows(job["reference_scores"])
     }
     assert len(data) == len(reference) == 1600
     torch.manual_seed(job["seed"])

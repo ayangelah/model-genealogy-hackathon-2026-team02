@@ -49,6 +49,20 @@ def rows(path):
     return [json.loads(x) for x in Path(path).read_text().splitlines() if x]
 
 
+def normalize_reference(row):
+    """Old scores store exact IDs; newer scorers store their hashes."""
+    result = dict(row)
+    for field in ("input_ids", "response_ids"):
+        if field in result:
+            computed = digest(json.dumps(result[field]).encode())
+            if field + "_sha256" in result and result[field + "_sha256"] != computed:
+                raise ValueError("Token hash disagrees with saved IDs")
+            result[field + "_sha256"] = computed
+        elif field + "_sha256" not in result:
+            raise ValueError("Reference score lacks exact token provenance")
+    return result
+
+
 def append(path, value):
     with Path(path).open("a") as f:
         f.write(json.dumps(value, allow_nan=False) + "\n")
