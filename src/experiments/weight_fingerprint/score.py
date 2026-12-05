@@ -67,7 +67,8 @@ def call(base: np.ndarray, other: np.ndarray, k: dict[str, np.ndarray]) -> dict:
     rng = np.random.default_rng(0)
     null = np.array([np.sum(d[rng.permutation(n)] * kt) / nd for _ in range(PERM)])
     z = (sc[top] - null.mean()) / null.std()
-    runner = int(np.argsort(-frac)[1]) if frac[top] < 0.99 else None
+    others = [i for i in np.argsort(-frac) if i != top]
+    runner = int(others[0]) if frac[top] < 0.99 else None
     ok = sc[top] > 0 and frac[top] >= 0.99 and z >= 3
     return {
         "call": keys[top] if ok else None,
