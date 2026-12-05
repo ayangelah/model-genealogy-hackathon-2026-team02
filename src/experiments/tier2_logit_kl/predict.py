@@ -48,6 +48,11 @@ ap.add_argument("--gain", type=float, default=0.18)
 ap.add_argument(
     "--caps", nargs="+", choices=CAPS, default=CAPS, help="others get the prior"
 )
+ap.add_argument(
+    "--private",
+    type=Path,
+    help="JSON {label: [student id, base label]} of more scored private students",
+)
 ap.add_argument("--show", action="store_true")
 a = ap.parse_args()
 
@@ -62,6 +67,8 @@ for line in a.stats.read_text().splitlines():
     if r.get(m) is not None:
         val[(r["label"], r["teacher"])][r["pid"]] = r[m]
 
+if a.private:
+    PRIVATE |= {k: tuple(v) for k, v in json.loads(a.private.read_text()).items()}
 students = {k: v for k, v in (LABELS | PRIVATE).items() if v[1] and k not in NULL}
 students = {k: v for k, v in students.items() if (k, "maverick") in val}
 D = {}  # (s, cap, t) -> mean paired difference
@@ -94,12 +101,15 @@ if a.contrast == "family":
     }
     bases = {b for _, b in students.values()}
     for cap in CAPS:
+        # students scored on other capabilities only (D missing) don't vote
+        has = {s for s in students if (s, cap, "maverick") in D}
         fam = {
-            b: np.mean([Z[(s, cap)] for s in students if students[s][1] == b], 0)
+            b: np.mean([Z[(s, cap)] for s in has if students[s][1] == b], 0)
             for b in bases
+            if any(students[s][1] == b for s in has)
         }
         for s, (_, b) in students.items():
-            ref = np.mean([fam[o] for o in bases if o != b], 0)
+            ref = np.mean([fam[o] for o in fam if o != b], 0)
             for t, v in zip(TEACHERS, Z[(s, cap)] - ref):
                 X[(s, cap, t)] = v
 for cap in CAPS if a.contrast != "family" else ():
