@@ -10,3 +10,7 @@ Gate: stop and ask before any run estimated above 40% of the remaining budget.
 | 2026-12-05 20:52 | tier01 agentic teacher corpus, 8 teachers x 50 prompts (incl. 3-prompt pilot at $0.035) | $0.60 | $0.22 | — |
 | 2026-12-05 20:58 | check: vector_math pilot total $2.13 (teammate); key total usage $4.03 | — | — | $495.97 |
 | 2026-12-05 21:50 | check: key total usage (all users of the key; tier01 own spend still $0.22) | — | — | $493.66 |
+| 2026-12-05 22:03 | check before tier2 (all users of the key) | — | — | $493.41 |
+| 2026-12-05 22:10 | tier2 G logit_kl: logprob support probe + teacher top-20 logprobs on a capability-stratified subset (ledger outputs/tier2_logit_kl/spend.json) | under $25 cap | $1.66 | — |
+| 2026-12-05 22:10 | tier2 H llm_dna, I warp: no API calls | $0 | $0 | — |
+| 2026-12-05 22:30 | check: key total usage $16.70 (all users of the key; tier2 ledgers account for $1.66 of the $10.11 rise since 22:03; the rest is not from tier2 ledgers, likely other users of the key) | — | — | $483.30 |

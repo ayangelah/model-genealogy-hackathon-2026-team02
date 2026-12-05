@@ -119,3 +119,56 @@ OpenRouter spend for tier01: $0.22 for the agentic teacher answers. The pilot co
 - The table above this section lists 42 students (33 private). The live manifest and `models.py` have 43 (34 private).
 - Scores rank methods on nine public students and say little about the private split.
 - No probe method was run on private students. In the proposed payload (`predictions/proposed_submission.json`), a private student whose weights equal its base (de732cc1, from a teammate's weight-delta table; numeric deltas only, no answer-key fields) gets 0.02, and the other 33 get 0.283 (the gate-only rule, which scored 62.30 on public).
+
+
+## Tier 2 teacher attribution (tier2, 2026-12-05)
+
+Same nine public students, same dry-run script, dry runs only (no official submission).
+"Gated 0.22" means 0.22 in every cell, with 0.02 on the two base-identical students; it scores 62.39.
+
+| Method | Best public score | Per capability (method on one capability, gated 0.22 elsewhere): R / M / IF / A | GPU-hours | API cost |
+|---|---:|---|---:|---:|
+| G: logit KL to teacher top-20 (`logit_kl_family`) | 65.56 | 64.43 / 63.44 / 65.80 / 61.49 | ~0.5 | $1.66 |
+| H: functional fingerprint, LLM DNA style (`llm_dna`) | 64.21 | 64.54 / 62.58 / 66.24 / 62.38 | ~0 (server CPU) | $0 |
+| I: WARP weight-space mixture | not run: no signal at the gate | true-teacher rank among 8: 3.0 / 2.3 / 2.25 / 4.3 (chance 4.5), learnability-confounded | ~0.1 (+4 unused full runs, ~1–2) | $0 |
+| Tier 1 ensemble, mean of A–F (rebuilt) | 64.08 | 64.53 / 63.26 / 65.40 / 63.53 | | |
+| **IF = mean(G, H); gated 0.22 elsewhere (`ens_IF_GH`)** | **66.30** | | | |
+
+Per-method notes are in `notes/logit_kl.md`, `notes/llm_dna.md` and `notes/warp.md`, the
+combiner is `src/experiments/tier2_ensemble/combine.py`, and every dry run is logged in
+`notes/results.md`.
+
+**Gains across capabilities don't add up.** Each capability alone beats gated 0.22, yet
+all four together barely beat the best single capability. For the Tier 1 ensemble, the
+per-capability gains sum to +7.1 while all four together give +1.7. Per student, for
+378bfb1c, each capability alone adds 5 to 10 points and all four together add 9.2. So
+the hidden score is not a sum of independent cell losses. Two simple fixes don't
+recover it: one probability per teacher across capabilities (63.99–64.05), and shrinking
+the full ensemble toward 0.22 (64.15, 63.59).
+
+**Combinations tried** (all averaged across every capability): Tier 1 + G 64.95,
+Tier 1 + G + H 64.78, G + H 64.84, G with IF = mean(G, H) 65.76. Each scores below
+the best single method. Restricting to IF is the only change that helps:
+`ens_IF_GH` reaches 66.30 and beats gated 0.22 on 5 of 6 trained public students
+(+6.1, +7.2, +8.1, +10.9, +0.5; fc7a68f0 −0.6).
+
+**Token forecasts.** WARP produced no amount estimate. As a heuristic, we put
+`{"mean": 150, "variance": 22500}` (millions of tokens) on G's 17 public cells with
+p ≥ 0.4. It scored 64.36, against 65.56 for the same predictions as probabilities.
+Probabilities only, then.
+
+**Logprob coverage (G).** 6 of 8 teachers return top-20 logprobs through OpenRouter.
+large3 has no endpoint that serves them, and Mistral refuses them for large. So G
+separates large from large3 by teacher-text likelihood only, which overlaps with C.
+maverick and muse both have logprobs.
+
+**Selection risk.** `ens_IF_GH` was picked from about 40 dry runs on 9 students, 6 of
+them informative. Expect the gain on private students to be smaller than +3.9.
+
+**Private coverage.** 7 of 34 private students are in the shared cache. G and H scored
+6 of them: 13b7febb and 7713b7e2 against Gemma-4 31B, and the four Apertus students
+against the base-identical de732cc1 as a proxy base. No public students are Apertus, and
+the public Gemma-31B students show no gain, so those private rows are untested.
+Proposed payloads (not sent):
+- `predictions/proposed_tier2.json`: public rows from `ens_IF_GH`; every private student gets 0.22, except de732cc1, which gets 0.02.
+- `predictions/proposed_tier2_private_rows.json`: the same, plus G/H IF rows for the 6 covered private students.

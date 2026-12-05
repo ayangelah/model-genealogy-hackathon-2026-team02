@@ -118,3 +118,15 @@
 | 2026-12-05 22:26:49 UTC | opt_all_agentic |  | 61.2521 | 9 public |
 | 2026-12-05 22:27:14 UTC | pilot1_all_R_IF |  | 65.9258 | 9 public |
 | 2026-12-05 22:27:23 UTC | pilot2_flat_noevidence |  | 66.0544 | 9 public |
+| 2026-12-05 22:28:00 UTC | logit_kl_family |  | 65.5619 | 9 public |
+| 2026-12-05 22:28:52 UTC | logit_kl_family_only_reasoning |  | 64.4347 | 9 public |
+| 2026-12-05 22:28:53 UTC | logit_kl_family_only_math |  | 63.4351 | 9 public |
+| 2026-12-05 22:28:54 UTC | logit_kl_family_only_IF |  | 65.8049 | 9 public |
+| 2026-12-05 22:28:55 UTC | logit_kl_family_only_agentic |  | 61.4901 | 9 public |
+| 2026-12-05 22:28:56 UTC | ens_T_G |  | 64.9452 | 9 public |
+| 2026-12-05 22:28:57 UTC | ens_T_G_H |  | 64.7771 | 9 public |
+| 2026-12-05 22:28:57 UTC | ens_G_H |  | 64.8418 | 9 public |
+| 2026-12-05 22:29:08 UTC | ens_IF_GH |  | 66.2997 | 9 public |
+| 2026-12-05 22:29:09 UTC | ens_G_IF_GH |  | 65.7585 | 9 public |
+| 2026-12-05 22:29:17 UTC | logit_kl_family_tokens |  | 64.3627 | 9 public |
+| 2026-12-05 22:29:26 UTC | ens_IF_GH |  | 66.2997 | 9 public |
