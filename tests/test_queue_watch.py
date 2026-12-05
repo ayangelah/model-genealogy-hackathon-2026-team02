@@ -1,14 +1,41 @@
 import sqlite3
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from genealogy.queue_watch import cpu_percent, read_tasks, render
+from genealogy.queue_watch import LiveGPUs, cpu_percent, read_tasks, render
 from genealogy.task_queue import Queue
 
 
 class WatchTests(unittest.TestCase):
+    def test_slow_gpu_startup_does_not_block_snapshot_and_monitor_is_reaped(self):
+        command = [
+            sys.executable,
+            "-u",
+            "-c",
+            "import time; time.sleep(1); "
+            "print('0, GPU-test, 25, 42, 80', flush=True); time.sleep(60)",
+        ]
+        with patch("genealogy.queue_watch.GPU_COMMAND", command):
+            monitor = LiveGPUs(2)
+        try:
+            rows, notice = monitor.snapshot()
+            self.assertEqual(rows, [])
+            self.assertIn("loading", notice)
+            deadline = time.monotonic() + 5
+            while not rows and time.monotonic() < deadline:
+                time.sleep(0.02)
+                rows, notice = monitor.snapshot()
+            self.assertEqual(rows[0]["uuid"], "GPU-test")
+            self.assertEqual(notice, "")
+        finally:
+            monitor.close()
+        self.assertIsNotNone(monitor.process.poll())
+        self.assertFalse(monitor.thread.is_alive())
+
     def test_missing_database_is_not_created(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "absent.sqlite3"

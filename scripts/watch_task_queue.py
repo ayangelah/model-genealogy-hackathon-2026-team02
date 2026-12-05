@@ -47,6 +47,8 @@ def server_watch(args, extra):
             DISPLAY=":0",
             QUEUE_SSH_PASSWORD=values.get("PASSWORD", ""),
         )
+        if sys.stdout.isatty() and not args.once:
+            print("Connecting to queue server…", flush=True)
         process = subprocess.Popen(
             [*command, "-tt", "-o", "StrictHostKeyChecking=accept-new", remote], env=env
         )
