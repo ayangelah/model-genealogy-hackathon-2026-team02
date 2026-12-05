@@ -178,7 +178,10 @@ def render(tasks, gpus, cpu, now=None, counts=None, ram="unavailable"):
             for task in tasks
             if task["status"] == "running"
             and task.get("host") == socket.gethostname()
-            and task.get("gpu") in (gpu["index"], gpu["uuid"])
+            and any(
+                device in (gpu["index"], gpu["uuid"])
+                for device in (task.get("gpu") or "").split(",")
+            )
         ]
         task = assigned[0] if assigned else None
         runtime = duration(task.get("started"), now) if task else "—"

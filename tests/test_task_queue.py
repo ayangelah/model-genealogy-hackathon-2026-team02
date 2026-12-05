@@ -145,6 +145,66 @@ class TaskQueueTests(unittest.TestCase):
         self.queue.finish(task["id"], task["worker"], 0, None)
         self.assertIsNotNone(self.queue.claim("host", task["gpu"], "new", self.outputs))
 
+    def test_multi_gpu_claim_is_atomic_and_delivered_to_executor(self):
+        first = self.enqueue({"gpu_count": 2})
+        self.enqueue()
+        self.assertIsNone(self.queue.claim("host", "0", "w", self.outputs))
+        task = self.queue.claim(
+            "host", "0", "w", self.outputs, available_gpus=["0", "1"]
+        )
+        assert task is not None
+        self.assertEqual(task["id"], first)
+        self.assertEqual(task["gpu"], "0,1")
+        self.assertIsNone(self.queue.claim("host", "1", "other", self.outputs))
+        code, error = execute(task, self.repo, self.workspaces, threading.Event())
+        self.assertEqual((code, error), (0, None))
+        artifact = json.loads((self.outputs / first / "artifact.json").read_text())
+        self.assertEqual(artifact["gpu"], "0,1")
+        self.queue.finish(first, "w", 0, None)
+        self.assertIsNotNone(self.queue.claim("host", "1", "new", self.outputs))
+
+    def test_multi_gpu_controller_skips_busy_partner(self):
+        self.enqueue({"gpu_count": 2})
+        with patch(
+            "genealogy.task_queue.TelemetryPublisher.gpu_unavailable_reason",
+            side_effect=lambda gpu: "GPU in use" if gpu == "1" else None,
+        ):
+            worker(
+                self.queue,
+                self.repo,
+                ["0", "1", "2"],
+                self.outputs,
+                self.workspaces,
+                0.01,
+                once=True,
+            )
+        task = self.queue.tasks()[0]
+        self.assertEqual(task["status"], "succeeded")
+        self.assertEqual(task["gpu"], "0,2")
+
+    def test_multi_gpu_overlapping_claims(self):
+        for _ in range(4):
+            self.enqueue({"gpu_count": 2})
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            tasks = list(
+                pool.map(
+                    lambda i: self.queue.claim(
+                        "host",
+                        str(i),
+                        str(i),
+                        self.outputs,
+                        available_gpus=["0", "1", "2", "3"],
+                    ),
+                    range(4),
+                )
+            )
+        assigned = [d for t in tasks if t for d in t["gpu"].split(",")]
+        self.assertEqual(len(assigned), 4)
+        self.assertEqual(len(set(assigned)), 4)
+        for value in (0, -1, 9, True, "2"):
+            with self.assertRaises(ValueError):
+                self.enqueue({"gpu_count": value})
+
     def test_pinned_checkout_config_logs_artifacts_and_cleanup(self):
         task_id = self.enqueue({"value": 42})
         (self.repo / "task.py").write_text('raise RuntimeError("wrong commit")')

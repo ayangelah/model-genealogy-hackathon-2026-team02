@@ -109,6 +109,9 @@ class Queue:
         runner: list[str],
         github_user: str | None = None,
     ) -> str:
+        gpu_count = config.get("gpu_count", 1)
+        if type(gpu_count) is not int or not 1 <= gpu_count <= 8:
+            raise ValueError("gpu_count must be an integer between 1 and 8")
         if github_user is not None and not re.fullmatch(
             r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", github_user
         ):
@@ -149,6 +152,7 @@ class Queue:
         worker: str,
         outputs: Path,
         executor: dict | None = None,
+        available_gpus: list[str] | None = None,
     ) -> dict | None:
         with self.connect() as db:
             # Avoid taking the writer lock for every idle GPU every poll. This is
@@ -161,11 +165,15 @@ class Queue:
             ):
                 return None
             db.execute("BEGIN IMMEDIATE")
-            busy = db.execute(
-                "SELECT 1 FROM tasks WHERE host = ? AND gpu = ? AND status = 'running'",
-                (host, gpu),
-            ).fetchone()
-            if busy:
+            reserved = {
+                device
+                for row in db.execute(
+                    "SELECT gpu FROM tasks WHERE host = ? AND status = 'running'",
+                    (host,),
+                )
+                for device in row["gpu"].split(",")
+            }
+            if gpu in reserved:
                 return None
             task = db.execute(
                 "SELECT * FROM tasks WHERE status = 'queued' "
@@ -173,13 +181,19 @@ class Queue:
             ).fetchone()
             if task is None:
                 return None
+            count = json.loads(task["config"]).get("gpu_count", 1)
+            candidates = list(dict.fromkeys([gpu, *(available_gpus or [])]))
+            free = [device for device in candidates if device not in reserved]
+            if len(free) < count:
+                return None
+            assigned = ",".join(free[:count])
             db.execute(
                 "UPDATE tasks SET status = 'running', started = ?, host = ?, gpu = ?, "
                 "worker = ?, output_dir = ?, executor = ? WHERE id = ?",
                 (
                     time.time(),
                     host,
-                    gpu,
+                    assigned,
                     worker,
                     str(outputs.resolve() / task["id"]),
                     json.dumps(executor) if executor else None,
@@ -318,7 +332,11 @@ def controller(
                             )
                     except Exception as exc:
                         executors.notice(task, f"reconciliation blocked: {exc}")
-                reserved = {task["gpu"] for task in queue.running(host)}
+                reserved = {
+                    device
+                    for task in queue.running(host)
+                    for device in task["gpu"].split(",")
+                }
                 for gpu in gpus:
                     if stop.is_set():
                         break
@@ -332,9 +350,25 @@ def controller(
                         continue
                     skipped.pop(gpu, None)
                     attempted.add(gpu)
-                    task = queue.claim(host, gpu, controller_id, outputs, spec)
+                    available = [
+                        device
+                        for device in gpus
+                        if device not in reserved
+                        and not (once and device in attempted and device != gpu)
+                        and telemetry.gpu_unavailable_reason(device) is None
+                    ]
+                    task = queue.claim(
+                        host,
+                        gpu,
+                        controller_id,
+                        outputs,
+                        spec,
+                        available_gpus=available,
+                    )
                     if task is not None:
-                        print(f"{task['id']} -> GPU {gpu}", flush=True)
+                        reserved.update(task["gpu"].split(","))
+                        attempted.update(task["gpu"].split(","))
+                        print(f"{task['id']} -> GPU {task['gpu']}", flush=True)
                         # The next pass launches from the durable claim. If the
                         # controller exits now, its replacement resumes that step.
                 if once and not queue.running(host):

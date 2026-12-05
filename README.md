@@ -203,8 +203,12 @@ Do not launch a second foreground controller alongside the service. The database
 must stay on the GPU host's local disk; the laptop database is a separate queue.
 
 The queue uses SQLite directly; there is no separate server. Run these commands
-on the GPU host, with the database on local disk (not NFS). Each task uses one
-GPU. Start one long-running `controller` for the database: its central scheduling
+on the GPU host, with the database on local disk (not NFS). Tasks use one GPU by default. Set `"gpu_count": 2` in the task JSON to
+request two GPUs atomically (up to eight supported). The controller waits for
+enough fresh idle GPUs, reserves them together, and sets `CUDA_VISIBLE_DEVICES`
+to the complete assignment. Workers must not override it. Restart the central
+controller with the updated code before submitting multi-GPU tasks; older
+controllers do not understand this configuration. Start one long-running `controller` for the database: its central scheduling
 loop assigns queued tasks to free GPU slots, launches independent executors,
 collects results, and releases slots after process and checkout cleanup. It keeps
 running when the queue is empty and picks up tasks and completed results on each
