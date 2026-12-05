@@ -136,3 +136,17 @@ Latest user revision removes zeroing. Both datasets' win counts remain pooled an
 α=2 is applied once per student/category. Use posterior means directly, including
 values below 0.1. Current overall Brier: **0.084768282**. Student error summaries
 and report headings are recomputed from these unthresholded probabilities.
+
+## NLL-difference probability report
+
+Separate report using continuous reference-minus-student mean completion NLL,
+pooled over both datasets (40 equally weighted prompts per category). Apply
+softmax with fixed T=1 nat/token to these eight pooled teacher improvements.
+This normalizes geometric-mean per-token likelihood ratios; it is a relative
+weight estimate, not a calibrated teacher-inclusion probability or a Bayesian
+posterior over distillation histories. No cutoff, rank counts, or label fitting.
+
+Overall binary teacher-presence Brier: **0.082206234** over 288 predictions;
+uniform baseline: **0.085937500**. Per-student errors, answer-key annotations,
+category probabilities, and raw pooled NLL improvements use the same presentation
+as the Dirichlet report. Files: `reports/nll_softmax.html`, `results/nll_softmax.json`.
