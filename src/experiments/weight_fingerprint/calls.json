@@ -1,0 +1,269 @@
+{
+ "5ea7dcfd35dc4b9d82f3d8a801486928": {
+  "call": "ergo",
+  "top": "ergo",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 133.15778853085683,
+  "scores": {
+   "large": 0.12045770841409663,
+   "beam": 0.05721682832584707,
+   "inkling": -0.14647197435802517,
+   "muse": -0.03743716602127764,
+   "ergo": 0.126102305021993,
+   "maverick": 0.09526228453151354,
+   "large3": 0.048197212337949824,
+   "llama405": 0.05688011209583892,
+   "nemotron": 0.061380806362781676
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  },
+  "pair_call": null
+ },
+ "397bf05a05d141c2a3460640ebe2f226": {
+  "call": "ergo",
+  "top": "ergo",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 133.55549784781155,
+  "scores": {
+   "large": 0.12015007464982203,
+   "beam": 0.056916661557495404,
+   "inkling": -0.1467227746542442,
+   "muse": -0.03781770211866854,
+   "ergo": 0.12603272817202962,
+   "maverick": 0.09515925118526461,
+   "large3": 0.04798562382291227,
+   "llama405": 0.05652159923391599,
+   "nemotron": 0.061207318090271336
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  },
+  "pair_call": null
+ },
+ "gptoss:common": {
+  "call": "ergo",
+  "top": "ergo",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 133.37743302271278,
+  "scores": {
+   "large": 0.12040330423589615,
+   "beam": 0.05711375945470915,
+   "inkling": -0.1467190923585814,
+   "muse": -0.037658967510630637,
+   "ergo": 0.12617192543369066,
+   "maverick": 0.09528957459530504,
+   "large3": 0.04813107645028339,
+   "llama405": 0.05674751309757151,
+   "nemotron": 0.06134469689806539
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  }
+ },
+ "gptoss:a-residual": {
+  "call": "inkling",
+  "top": "inkling",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 22.8114274014849,
+  "scores": {
+   "large": -0.001672780081208996,
+   "beam": 0.001100041587059967,
+   "inkling": 0.009719484961044415,
+   "muse": 0.006376123026201401,
+   "ergo": -0.004856388664624832,
+   "maverick": -0.003047919864975638,
+   "large3": 0.00041916232014965727,
+   "llama405": 0.001832907313073408,
+   "nemotron": -0.0006466273284474011
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  }
+ },
+ "control:g12": {
+  "call": null,
+  "top": "llama405",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": -91.83225815077502,
+  "scores": {
+   "large": -0.03373215518241227,
+   "beam": -0.036011738975845864,
+   "inkling": -0.022396164602807644,
+   "muse": -0.04792224499356177,
+   "ergo": -0.03091844721142991,
+   "maverick": -0.05571506052737481,
+   "large3": -0.023405286401835694,
+   "llama405": -0.019079275800848932,
+   "nemotron": -0.02038868028873702
+  },
+  "reason": "too weak to call",
+  "conditions": {
+   "positive": false,
+   "boot": true,
+   "perm": false
+  }
+ },
+ "d0f25bd646a345d3823c4b1b238c7103": {
+  "call": "large",
+  "top": "large",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 18.042307681031605,
+  "scores": {
+   "large": 0.004391633389644706,
+   "beam": -0.0018276756132663686,
+   "inkling": -0.01940506943677281,
+   "muse": -0.017464653943484135,
+   "ergo": 0.0033861167482352734,
+   "maverick": -0.0075666948963259255,
+   "large3": 0.00010787342099592505,
+   "llama405": 0.0015465789886184057,
+   "nemotron": 0.00204213561048869
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true,
+   "beats_control": true
+  },
+  "pair_call": null
+ },
+ "378bfb1c096146f58c5224584dffc505": {
+  "call": "large",
+  "top": "large",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 23.454999933786876,
+  "scores": {
+   "large": 0.006099280095294373,
+   "beam": -0.00022274104107846988,
+   "inkling": -0.018275810408030314,
+   "muse": -0.015839063652955298,
+   "ergo": 0.004589580017870726,
+   "maverick": -0.006042425912073589,
+   "large3": 0.001052465298795702,
+   "llama405": 0.0029792755376780757,
+   "nemotron": 0.0032919691433331453
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true,
+   "beats_control": true
+  },
+  "pair_call": null
+ },
+ "1332faafd21c4f19a6ed208fd74dd9dd": {
+  "call": null,
+  "reason": "undefined: zero edit"
+ },
+ "control:g31": {
+  "call": null,
+  "top": "inkling",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": -12.008734380525462,
+  "scores": {
+   "large": -0.11748099172794284,
+   "beam": -0.09786414612464417,
+   "inkling": -0.010372124408693745,
+   "muse": -0.09521826391197666,
+   "ergo": -0.13175374521405553,
+   "maverick": -0.1578280138323,
+   "large3": -0.03389110908212021,
+   "llama405": -0.04851067155499955,
+   "nemotron": -0.04449264054052914
+  },
+  "reason": "too weak to call",
+  "conditions": {
+   "positive": false,
+   "boot": true,
+   "perm": false
+  }
+ },
+ "fc7a68f0c333419bad1899a077b74179": {
+  "call": null,
+  "top": "llama405",
+  "boot_top_frac": 0.947,
+  "runner_up": "nemotron",
+  "runner_up_frac": 0.053,
+  "perm_z": 14.469725226852704,
+  "scores": {
+   "large": -0.00024131013363262158,
+   "beam": -0.0010017646017504128,
+   "inkling": -0.0023611227733918152,
+   "muse": -0.003850645137232169,
+   "ergo": -0.0005016518779038957,
+   "maverick": -0.0021658750903298008,
+   "large3": 0.001326454583887334,
+   "llama405": 0.0018814725617167707,
+   "nemotron": 0.0017242227666588001
+  },
+  "reason": "too weak to call",
+  "conditions": {
+   "positive": true,
+   "boot": false,
+   "perm": true
+  },
+  "pair_call": null
+ },
+ "d3b3835d3dc148b9a89afae76e9b559a": {
+  "call": "llama405",
+  "top": "llama405",
+  "boot_top_frac": 0.993,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 15.107654652532222,
+  "scores": {
+   "large": 3.951045641873262e-05,
+   "beam": -0.00011175662357804523,
+   "inkling": -0.0013972887169476792,
+   "muse": -0.0018292040734801409,
+   "ergo": -0.00016141309759164468,
+   "maverick": -0.0010858404977368082,
+   "large3": 0.0017113023126322285,
+   "llama405": 0.0021530028538757342,
+   "nemotron": 0.0019222621367255015
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true,
+   "beats_control": true
+  },
+  "pair_call": null
+ },
+ "f1321ca9de0140ae86ae18a27c821e39": {
+  "call": null,
+  "reason": "undefined: zero edit"
+ }
+}

@@ -1,0 +1,316 @@
+{
+ "gptoss:common": {
+  "call": "ergo",
+  "top": "ergo",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 141.11489208993103,
+  "scores": {
+   "large": 0.07261804460613253,
+   "beam": 0.01938409726196292,
+   "inkling": -0.15571912116252357,
+   "muse": -0.015547542428918778,
+   "ergo": 0.12178718352214948,
+   "maverick": 0.10835975622284444,
+   "large3": 0.034012401140860044,
+   "nemotron": 0.03108694750320474
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  },
+  "pair_call": null
+ },
+ "gptoss:within_one_ulp": {
+  "share": 0.8882195509914158,
+  "blocked": false
+ },
+ "5ea7dcfd35dc4b9d82f3d8a801486928": {
+  "contrast": {
+   "call": "inkling",
+   "top": "inkling",
+   "boot_top_frac": 1.0,
+   "runner_up": null,
+   "runner_up_frac": null,
+   "perm_z": 25.583957570975475,
+   "scores": {
+    "large": 0.0016144278949534897,
+    "beam": 0.0038219636368201733,
+    "inkling": 0.011282418590609768,
+    "muse": 0.006554856222475824,
+    "ergo": -0.005941398632237263,
+    "maverick": -0.00429495522414068,
+    "large3": 0.000922751506912146,
+    "nemotron": 0.0010372065611521076
+   },
+   "reason": "called",
+   "conditions": {
+    "positive": true,
+    "boot": true,
+    "perm": true
+   },
+   "pair_call": null
+  },
+  "call": "inkling",
+  "level": "student"
+ },
+ "397bf05a05d141c2a3460640ebe2f226": {
+  "contrast": {
+   "call": "ergo",
+   "top": "ergo",
+   "boot_top_frac": 1.0,
+   "runner_up": null,
+   "runner_up_frac": null,
+   "perm_z": 17.629932574300135,
+   "scores": {
+    "large": -0.0016144278949534897,
+    "beam": -0.0038219636368201733,
+    "inkling": -0.011282418590609768,
+    "muse": -0.006554856222475824,
+    "ergo": 0.005941398632237263,
+    "maverick": 0.00429495522414068,
+    "large3": -0.000922751506912146,
+    "nemotron": -0.0010372065611521076
+   },
+   "reason": "called",
+   "conditions": {
+    "positive": true,
+    "boot": true,
+    "perm": true
+   },
+   "pair_call": null
+  },
+  "call": "ergo",
+  "level": "student"
+ },
+ "g12:common": {
+  "call": "nemotron",
+  "top": "nemotron",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 8.492944863532848,
+  "scores": {
+   "large": -0.009550145328038946,
+   "beam": -0.010218724845694057,
+   "inkling": -0.03246288881855698,
+   "muse": -0.02561469092444317,
+   "ergo": -0.00292332014025811,
+   "maverick": -0.013704725209316019,
+   "large3": -0.001719155830311534,
+   "nemotron": 0.004652826848269681
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  },
+  "pair_call": null
+ },
+ "g12:within_one_ulp": {
+  "share": 0.22962041933034094,
+  "blocked": false
+ },
+ "d0f25bd646a345d3823c4b1b238c7103": {
+  "contrast": {
+   "call": null,
+   "top": "inkling",
+   "boot_top_frac": 0.888,
+   "runner_up": "ergo",
+   "runner_up_frac": 0.108,
+   "perm_z": 1.7497925618938943,
+   "scores": {
+    "large": -0.0005622492464067109,
+    "beam": -0.00026577818622411717,
+    "inkling": 0.0009438249792493179,
+    "muse": -0.00039950188394703766,
+    "ergo": 9.061505607753224e-05,
+    "maverick": -0.0006170764398112101,
+    "large3": -0.0008850071223606759,
+    "nemotron": -0.0022837842358867854
+   },
+   "reason": "too weak to call",
+   "conditions": {
+    "positive": true,
+    "boot": false,
+    "perm": false
+   },
+   "pair_call": null
+  },
+  "call": "nemotron",
+  "level": "family"
+ },
+ "378bfb1c096146f58c5224584dffc505": {
+  "contrast": {
+   "call": "nemotron",
+   "top": "nemotron",
+   "boot_top_frac": 0.999,
+   "runner_up": null,
+   "runner_up_frac": null,
+   "perm_z": 4.477339262744473,
+   "scores": {
+    "large": 0.0005622492464067109,
+    "beam": 0.00026577818622411717,
+    "inkling": -0.0009438249792493179,
+    "muse": 0.00039950188394703766,
+    "ergo": -9.061505607753224e-05,
+    "maverick": 0.0006170764398112101,
+    "large3": 0.0008850071223606759,
+    "nemotron": 0.0022837842358867854
+   },
+   "reason": "called",
+   "conditions": {
+    "positive": true,
+    "boot": true,
+    "perm": true
+   },
+   "pair_call": null
+  },
+  "call": "nemotron",
+  "level": "student"
+ },
+ "g31:common": {
+  "call": "nemotron",
+  "top": "nemotron",
+  "boot_top_frac": 1.0,
+  "runner_up": null,
+  "runner_up_frac": null,
+  "perm_z": 22.230970012970413,
+  "scores": {
+   "large": 0.007394690438163298,
+   "beam": 0.004708618949926986,
+   "inkling": -0.013977905780690799,
+   "muse": 0.0006636459248603906,
+   "ergo": 0.007733545142130131,
+   "maverick": 0.008203940516761437,
+   "large3": 0.01607157708452882,
+   "nemotron": 0.017667658664569645
+  },
+  "reason": "called",
+  "conditions": {
+   "positive": true,
+   "boot": true,
+   "perm": true
+  },
+  "pair_call": null
+ },
+ "g31:within_one_ulp": {
+  "share": 0.29136120941337634,
+  "blocked": false
+ },
+ "fc7a68f0c333419bad1899a077b74179": {
+  "contrast": {
+   "call": "inkling",
+   "top": "inkling",
+   "boot_top_frac": 1.0,
+   "runner_up": null,
+   "runner_up_frac": null,
+   "perm_z": 6.450180270113295,
+   "scores": {
+    "large": -0.004493251277567756,
+    "beam": -0.0029527048516325496,
+    "inkling": 0.004028573703304932,
+    "muse": -0.002792367825774508,
+    "ergo": -0.0031835363727038602,
+    "maverick": -0.004879292866444469,
+    "large3": -0.008450429635241657,
+    "nemotron": -0.007736510151475461
+   },
+   "reason": "called",
+   "conditions": {
+    "positive": true,
+    "boot": true,
+    "perm": true
+   },
+   "pair_call": null
+  },
+  "call": "inkling",
+  "level": "student"
+ },
+ "d3b3835d3dc148b9a89afae76e9b559a": {
+  "contrast": {
+   "call": null,
+   "top": "large3",
+   "boot_top_frac": 0.978,
+   "runner_up": "nemotron",
+   "runner_up_frac": 0.022,
+   "perm_z": 13.839115626414289,
+   "scores": {
+    "large": 0.004493251277567756,
+    "beam": 0.0029527048516325496,
+    "inkling": -0.004028573703304932,
+    "muse": 0.002792367825774508,
+    "ergo": 0.0031835363727038602,
+    "maverick": 0.004879292866444469,
+    "large3": 0.008450429635241657,
+    "nemotron": 0.007736510151475461
+   },
+   "reason": "too weak to call",
+   "conditions": {
+    "positive": true,
+    "boot": false,
+    "perm": true
+   },
+   "pair_call": [
+    "large3",
+    "nemotron"
+   ]
+  },
+  "call": [
+   "large3",
+   "nemotron"
+  ],
+  "level": "student, same-tokenizer pair"
+ },
+ "1332faafd21c4f19a6ed208fd74dd9dd": {
+  "call": null,
+  "level": null,
+  "reason": "undefined: zero edit"
+ },
+ "f1321ca9de0140ae86ae18a27c821e39": {
+  "call": null,
+  "level": null,
+  "reason": "undefined: zero edit"
+ },
+ "fe289b95ac2a4133860f62031ced63dd:base": {
+  "relative_distance": {
+   "unsloth/Llama-3.3-70B-Instruct": 0.04890234395861626,
+   "unsloth/Meta-Llama-3.1-70B-Instruct": 0.010206428356468678,
+   "NousResearch/Meta-Llama-3-70B-Instruct": 0.0620453804731369
+  },
+  "base": "unsloth/Meta-Llama-3.1-70B-Instruct"
+ },
+ "fe289b95ac2a4133860f62031ced63dd": {
+  "single": {
+   "call": "ergo",
+   "top": "ergo",
+   "boot_top_frac": 1.0,
+   "runner_up": null,
+   "runner_up_frac": null,
+   "perm_z": 20.718248617645173,
+   "scores": {
+    "large": -0.022514980105687924,
+    "beam": -0.002334286112513105,
+    "inkling": -0.048560032852998716,
+    "muse": -0.05202994915653542,
+    "ergo": 0.01011349436622562,
+    "maverick": -0.031219478127334485,
+    "large3": -0.011091085991282964,
+    "nemotron": -0.006708159629440487
+   },
+   "reason": "called",
+   "conditions": {
+    "positive": true,
+    "boot": true,
+    "perm": true
+   },
+   "pair_call": null
+  },
+  "call": "ergo",
+  "level": "single student, no sibling control"
+ }
+}
