@@ -62,7 +62,7 @@ No claim of private-set performance or capability-specific identification yet.
 | References | Gemma 4 31B Instruct, Gemma 4 12B Instruct, GPT-OSS 20B; multi-layer weight evidence retained |
 | Validation | Five model-format checks passed against built-in completion loss on short and long inputs |
 | Outputs | All teacher responses, token-level losses and paired prompt scores retained |
-| Scheduling | Shared task queue, `ref-nll-*` tasks; custom supervisor stopped at user request; completed rows resumed |
+| Scheduling | CPU-only teacher generation on server at concurrency 32; enqueue `ref-nll-*` GPU scoring tasks only after all 1,600 responses are saved; prior scores resumed |
 | Blindness | Answer keys unopened; evaluate only after complete rankings are frozen |
 | Reports | `src/experiments/reference_nll/in_progress.html` and `methods.html` |
 | Artifacts | Local `outputs/reference_nll/`; server `/home/team02/clay-reference-nll/2026-12-05-omi2/` |

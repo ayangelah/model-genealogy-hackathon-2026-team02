@@ -82,7 +82,10 @@ def main():
             [
                 ["Teacher responses", f"{len(responses)} / 1,600"],
                 ["Recorded API cost", f"${total:.3f}"],
-                ["Interrupted-call cost bound", "$0.0046 additional"],
+                [
+                    "Interrupted-call accounting",
+                    "Three unresolved requests; conservative reserve retained",
+                ],
                 ["Students", "8 active; Llama deferred"],
                 [
                     "Scoring",
@@ -163,7 +166,7 @@ def main():
                 ],
                 [
                     "Generation",
-                    "OpenRouter; one response per teacher/prompt; temperature 0; max_tokens 4096; default teacher reasoning settings",
+                    "OpenRouter; one response per teacher/prompt; temperature 0; max_tokens 4096; default reasoning; 32 concurrent CPU requests on server",
                 ],
                 [
                     "Response serialization",
@@ -207,11 +210,11 @@ def main():
                 ],
                 [
                     "API interruption",
-                    "One serial request interrupted during concurrency migration; unknown charge conservatively bounded and preserved; one explicit retry",
+                    "One serial request and two migration requests interrupted; unknown charges conservatively reserved; completed responses reused",
                 ],
                 [
                     "Execution",
-                    "Scientific scripts pinned to Git commits; source hash retained per scored response",
+                    "Finish all teacher generation before shared-queue GPU scoring; committed scripts and source hashes retained",
                 ],
             ],
         ),

@@ -18,6 +18,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--env-file", type=Path, required=True)
     p.add_argument("--artifacts", type=Path, required=True)
+    p.add_argument("--remote-generation", action="store_true")
     args = p.parse_args()
     values = {}
     for line in args.env_file.read_text().splitlines():
@@ -70,6 +71,25 @@ print(json.dumps({'progress':state,
 """
                 % REMOTE
             )
+            if args.remote_generation:
+                payload = {}
+                code = (
+                    """import json
+from pathlib import Path
+root=Path(%r);generation=root/'generation'
+text=(generation/'responses.jsonl').read_text()
+text=text[:text.rfind('\\n')+1]
+progress=root/'progress.json'
+state=json.loads(progress.read_text()) if progress.exists() else {}
+if not (root/'generation_complete.json').exists():
+ state.update(active={},failed={},generation_complete=False,
+              phase='CPU teacher generation; GPU scoring deferred')
+state['responses']=text.count('\\n')
+print(json.dumps({'responses':text,'progress':state,
+ 'complete':(root/'scoring_complete.json').exists()}))
+"""
+                    % REMOTE
+                )
             result = subprocess.run(
                 [*ssh, "python3 -c " + shlex.quote(code)],
                 input=json.dumps(payload).encode(),
@@ -79,10 +99,13 @@ print(json.dumps({'progress':state,
                 check=True,
             )
             status = json.loads(result.stdout)
+            if args.remote_generation:
+                text = status.pop("responses")
+                (args.artifacts / "responses.jsonl").write_text(text)
             (args.artifacts / "remote_progress.json").write_text(
                 json.dumps(status, indent=2)
             )
-            print(json.dumps({"uploaded": text.count("\n"), **status}), flush=True)
+            print(json.dumps({"synced": text.count("\n"), **status}), flush=True)
             subprocess.run(
                 [sys.executable, str(Path(__file__).with_name("render_report.py"))],
                 check=True,
@@ -96,6 +119,7 @@ print(json.dumps({'progress':state,
                             "tar -czf - -C "
                             + shlex.quote(REMOTE)
                             + " scores results smoke logs progress.json"
+                            + " generation queue_receipts.jsonl"
                             + " scoring_complete.json generation_complete.json",
                         ],
                         stdout=f,
