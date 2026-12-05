@@ -232,7 +232,9 @@ def frame(text, styled=False, size=None):
             codes = "1;36" if label == "GPU activity" else "1;91"
         elif any(word in label.lower() for word in ("unavailable", "unknown", "stale")):
             codes = "33"
-        elif label.startswith(("Host CPU:", "Task group", "GPU ", "logs:")):
+        elif label.startswith("Host CPU:"):
+            codes = "1;96"
+        elif label.startswith(("Task group", "GPU ", "logs:")):
             codes = "90"
         elif match := re.fullmatch(r"(Running|Queued|Succeeded|Failed)\s+(\d+)", label):
             codes = (
