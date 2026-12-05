@@ -1,6 +1,6 @@
 # Model genealogy starter
 
-Canonical repository: `https://github.com/ayangelah/model-genealogy-hackathon-2026-team02`.
+Canonical repository: `https://github.com/ayangelah/genealogy-team1`.
 Local and GPU-host checkouts must use this repository as `origin` and track `main`.
 The GPU-host checkout is `/home/team02/model-genealogy`.
 
