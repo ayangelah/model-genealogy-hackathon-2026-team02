@@ -4,9 +4,7 @@ import argparse
 import concurrent.futures
 import json
 import os
-import shutil
 import sqlite3
-import subprocess
 import time
 from pathlib import Path
 
@@ -28,10 +26,9 @@ from genealogy.task_queue import Queue
 
 def run(root, public, commit):
     os.environ["HF_HOME"] = "/home/team02/hf-cache"
-    from huggingface_hub import HfApi, snapshot_download
 
     configs = json.loads(Path(__file__).with_name("private20_configs.json").read_text())
-    root.mkdir(exist_ok=False)
+    root.mkdir(exist_ok=True)
     atomic(root / "configs.json", configs)
     queue = Queue(Path(DATABASE))
     with queue.connect() as db:
@@ -61,53 +58,28 @@ def run(root, public, commit):
     def prepare(item):
         name, c = item
         model = c["model"]
-        cache = (
-            Path("/home/team02/hf-cache/hub")
-            / ("models--" + model["repo"].replace("/", "--"))
-            / "snapshots"
-            / model["revision"]
-        )
-        # local_files_only ensures cached snapshots are reused without remote fetches.
+        cache = Path(model["snapshot_path"])
+        if cache.name != model["revision"]:
+            raise ValueError("Snapshot path is not the pinned revision")
         index = cache / "model.safetensors.index.json"
-        if index.exists():
-            weights = set(json.loads(index.read_text())["weight_map"].values())
-            ready = all((cache / f).exists() for f in weights)
-        else:
-            ready = (cache / "model.safetensors").exists()
-            if model.get("weights_only"):
-                ready = False
-        if not ready:
-            info = HfApi().model_info(
-                model["repo"], revision=model["revision"], files_metadata=True
-            )
-            total = sum(
-                s.size or 0
-                for s in (info.siblings or [])
-                if s.rfilename.endswith(".safetensors")
-            )
-            if total > 5 * 1024**3:
-                subprocess.run(["df", "-h", "/home/team02"], check=True)
-                if shutil.disk_usage("/home/team02").free - total < 500 * 1024**3:
-                    raise RuntimeError("Disk reserve would fall below 500 GiB")
-            snapshot_download(
-                model["repo"],
-                revision=model["revision"],
-                allow_patterns=[
-                    "*.json",
-                    "*.safetensors",
-                    "*.jinja",
-                    "*.model",
-                    "*.txt",
-                ],
-                ignore_patterns=["answer_key.json"],
-                max_workers=4,
-            )
+        weights = (
+            set(json.loads(index.read_text())["weight_map"].values())
+            if index.exists()
+            else {p.name for p in cache.glob("*.safetensors")}
+        )
+        if not weights or any(not (cache / f).exists() for f in weights):
+            raise RuntimeError("Pinned system-cache weights are incomplete")
         return name, c
 
     failures = {}
-    tasks = {}
+    with queue.connect() as db:
+        tasks = {
+            json.loads(t["config"])["model_name"]: t["id"]
+            for t in db.execute("select id,config from tasks")
+            if json.loads(t["config"]).get("experiment_root") == str(root)
+        }
     items = sorted(
-        configs.items(),
+        ((n, c) for n, c in configs.items() if n not in tasks),
         key=lambda x: (x[1]["gpu_count"] == 2, not x[1]["cached"], x[0]),
     )
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
