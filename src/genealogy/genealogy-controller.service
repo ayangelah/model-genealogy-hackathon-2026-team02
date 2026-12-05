@@ -4,10 +4,10 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-WorkingDirectory=/home/team02/model-genealogy
+WorkingDirectory=/home/team02/genealogy-controller
 Environment=HF_HOME=/home/team02/hf-cache
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 /home/team02/model-genealogy/src/genealogy/task_queue.py --db /home/team02/model-genealogy/task_queue.sqlite3 controller --repo /home/team02/model-genealogy --gpus 0,1,2,3,4,5,6,7 --outputs /home/team02/model-genealogy/outputs
+ExecStart=/usr/bin/python3 /home/team02/genealogy-controller/src/genealogy/task_queue.py --db /home/team02/genealogy-controller/task_queue.sqlite3 controller --repo /home/team02/genealogy-controller --gpus 0,1,2,3,4,5,6,7 --outputs /home/team02/genealogy-controller/outputs
 Restart=always
 RestartSec=5
 KillMode=mixed
