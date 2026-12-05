@@ -2,6 +2,7 @@
 
 import json
 import time
+from collections import defaultdict
 from pathlib import Path
 
 from common import DATASETS, TEACHERS, atomic, digest, module, read_rows
@@ -84,7 +85,7 @@ def finish(root, tasks, configs):
     frozen_path = results / "rankings.frozen.json"
     if frozen_path.exists():
         raise FileExistsError("Frozen results already exist; will not replace")
-    outputs = {}
+    outputs = defaultdict(list)
     source_hashes = {}
     for task in tasks:
         cfg = json.loads(task["config"])
@@ -92,7 +93,9 @@ def finish(root, tasks, configs):
         result = json.loads((Path(task["output_dir"]) / "result.json").read_text())
         assert digest(source.read_bytes()) == result["scores_sha256"]
         source_hashes[str(source)] = result["scores_sha256"]
-        outputs[cfg["dataset"], cfg["model_name"]] = source
+        scored = read_rows(source)
+        for row in scored:
+            outputs[row["dataset"], cfg["model_name"]].append(row)
     rankings = {}
     students = [
         name for name, c in configs.items() if c["model"]["repo"].startswith("henryac/")
@@ -104,9 +107,7 @@ def finish(root, tasks, configs):
         ]
         ranks = {}
         refs = {
-            name: read_rows(outputs[dataset, name])
-            for name in configs
-            if name.startswith("ref-")
+            name: outputs[dataset, name] for name in configs if name.startswith("ref-")
         }
         for name in students:
             cfg = configs[name]
@@ -118,7 +119,7 @@ def finish(root, tasks, configs):
             )
             ranks[cfg["model"]["repo"]] = paired_ranking(
                 cfg["model"]["repo"],
-                read_rows(outputs[dataset, name]),
+                outputs[dataset, name],
                 refs[ref_name],
                 pids,
             )

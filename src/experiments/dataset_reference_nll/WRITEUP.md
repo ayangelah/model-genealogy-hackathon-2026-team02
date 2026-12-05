@@ -26,3 +26,9 @@ Prompt sampling is a deterministic convenience sample: balanced BBH configuratio
 ## Generation concurrency adjustment
 
 User requested increased parallelism. Resume from completed durable responses at 128 CPU workers: 18 per teacher except Large 3 (2 workers, initially one request start per 3 seconds). Each teacher has independent shared 429 backoff, so throttling does not exhaust other teachers’ capacity. Known exhausted HTTP 429 requests are explicitly reconciled before retry; uncertain billed requests remain held. Original configuration, launch receipt, logs, and cumulative spending are preserved.
+
+## Streaming scoring
+
+Freeze each teacher × dataset group after all 200 responses are durable. A CPU sidecar batches newly ready groups across datasets into one queued task per model, with at most one outstanding task per model. The shared GPU queue retains ownership of GPU assignment. Input snapshots are immutable and hashed. Aggregation combines chunks by dataset and model and rejects missing or duplicate response pairs before freezing the 72 rankings; answer keys are read only after that freeze. Progress measures 832 model × teacher × dataset groups rather than a fixed number of tasks.
+
+The existing CPU generator continues at its pinned commit. The streaming sidecar owns downstream scoring and final evaluation; its queue receipts deliberately trigger the original generator's duplicate-submission guard after generation completes, suppressing the old all-at-once submission. The handoff and both source commits are recorded separately.

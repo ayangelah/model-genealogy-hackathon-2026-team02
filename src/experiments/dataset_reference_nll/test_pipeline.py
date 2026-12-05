@@ -1,14 +1,18 @@
 """Scientific guardrails: boundaries, pair identity, missing scores, and ties."""
 
 import copy
+import json
+import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from analyze import evaluate_ranking, paired_ranking
 from common import TEACHERS
 from concurrency import TeacherLimiter, worker_counts
 from score_dataset import encode
+from stream_scoring import completed_groups, growing_rows
 
 
 class FakeTokenizer:
@@ -23,6 +27,20 @@ class FakeTokenizer:
 
 
 class ScientificChecks(unittest.TestCase):
+    def test_stream_only_complete_groups_and_partial_record(self):
+        prompts = {"bbh": {"p1", "p2"}, "gsm8k": {"p1", "p2"}}
+        rows = [
+            dict(dataset=d, teacher="beam", prompt_id=p)
+            for d, p in [("bbh", "p1"), ("gsm8k", "p1"), ("bbh", "p2")]
+        ]
+        self.assertEqual(set(completed_groups(rows, prompts)), {("bbh", "beam")})
+        with self.assertRaises(ValueError):
+            completed_groups(rows + [rows[0]], prompts)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "responses.jsonl"
+            path.write_text("".join(json.dumps(r) + "\n" for r in rows) + '{"data')
+            self.assertEqual(growing_rows(path), rows)
+
     def test_independent_teacher_limits(self):
         counts = worker_counts(128)
         self.assertEqual(sum(counts.values()), 128)

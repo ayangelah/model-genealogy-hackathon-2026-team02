@@ -62,7 +62,7 @@ def main():
                 "Category",
                 "Prompts",
                 "Teacher responses",
-                "Scoring tasks complete",
+                "Model × teacher groups scored",
             ],
             [
                 [
@@ -70,7 +70,7 @@ def main():
                     c,
                     200,
                     f"{generation.get('by_dataset', {}).get(d, 0)} / 1600",
-                    f"{sum(t['dataset'] == d and t['status'] == 'succeeded' for t in tasks)} / 13",
+                    f"{sum(sum(group[0] == d for group in t.get('groups', [])) for t in tasks if t['status'] == 'succeeded')} / 104",
                 ]
                 for d, c in DATASETS.items()
             ],
@@ -209,7 +209,7 @@ def main():
                 ],
                 [
                     "Queue",
-                    "Shared SQLite queue only; one GPU normally, two GPUs assigned atomically by controller for each 70B model task. Artifacts in TASK_OUTPUT_DIR.",
+                    "Shared queue only. Freeze each teacher/dataset at 200 responses; batch ready groups per model while generation continues. One GPU normally, two assigned atomically for 70B. Artifacts in TASK_OUTPUT_DIR.",
                 ],
                 [
                     "Label discipline",
