@@ -138,10 +138,14 @@ print(f"loaded in {time.time() - t0:.0f}s, |dW| = {dw_norm:.4f}", flush=True)
 
 @torch.no_grad()
 def set_alpha(a):
+    # Chunked so float32 temporaries of the 31B embedding fit beside the model.
+    step = 1 << 26
     for k, p in params.items():
-        b = base_sd[canon(k)].to(p.device, torch.float32)
-        s = stud_sd[k].to(p.device, torch.float32)
-        p.copy_(torch.lerp(b, s, a).to(p.dtype))
+        pv, bv, sv = p.view(-1), base_sd[canon(k)].view(-1), stud_sd[k].view(-1)
+        for i in range(0, pv.numel(), step):
+            b = bv[i : i + step].to(p.device, torch.float32)
+            s = sv[i : i + step].to(p.device, torch.float32)
+            pv[i : i + step].copy_(torch.lerp(b, s, a))
 
 
 nll = [[] for _ in items]
