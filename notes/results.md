@@ -116,3 +116,5 @@
 | 2026-12-05 22:26:44 UTC | opt_all_math |  | 60.1520 | 9 public |
 | 2026-12-05 22:26:47 UTC | opt_all_IF |  | 62.5848 | 9 public |
 | 2026-12-05 22:26:49 UTC | opt_all_agentic |  | 61.2521 | 9 public |
+| 2026-12-05 22:27:14 UTC | pilot1_all_R_IF |  | 65.9258 | 9 public |
+| 2026-12-05 22:27:23 UTC | pilot2_flat_noevidence |  | 66.0544 | 9 public |
