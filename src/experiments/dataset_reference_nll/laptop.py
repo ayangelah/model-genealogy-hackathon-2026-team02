@@ -191,6 +191,9 @@ def main():
         while time.monotonic() < deadline:
             try:
                 if sync():
+                    subprocess.run(
+                        [sys.executable, str(SOURCE / "publish_results.py")], check=True
+                    )
                     return
             except Exception as exc:
                 print(type(exc).__name__ + ": " + str(exc), flush=True)
