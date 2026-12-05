@@ -2,7 +2,9 @@
 
 Config JSON: {"models": [{"label", "repo", "revision"}], "tokenizer_repo",
 "tokenizer_revision", "teacher_dir", "max_answer_tokens" (default 512), "topk"
-(default 50), "limit" (smoke: first N texts)}.
+(default 50), "limit" (smoke: first N texts), "capabilities" (only these probes),
+"hub_cache" (read-only hub cache for the models; the tokenizer then loads from
+"tokenizer_path", a local snapshot of the base in the team cache)}.
 Texts: every non-empty teacher answer in teacher_dir/teacher_<t>.jsonl (logprob run),
 plus the frozen tier01 corpus answers for teachers that have no file there. Each is
 rendered as (user prompt -> assistant answer) with the shared tokenizer, as in
@@ -23,6 +25,11 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"
 for key in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE"):
     os.environ.pop(key, None)
+ap = argparse.ArgumentParser()
+ap.add_argument("--config", required=True)
+c = json.loads(Path(ap.parse_args().config).read_text())
+if c.get("hub_cache"):
+    os.environ["HF_HUB_CACHE"] = c["hub_cache"]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tier01"))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
@@ -30,14 +37,11 @@ import transformers  # noqa: E402
 from corpus import TEACHERS, prompts, teacher_texts  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--config", required=True)
-c = json.loads(Path(ap.parse_args().config).read_text())
 max_ans = c.get("max_answer_tokens", 512)
 k = c.get("topk", 50)
 out = Path(os.environ["TASK_OUTPUT_DIR"])
 tok = AutoTokenizer.from_pretrained(
-    c["tokenizer_repo"], revision=c["tokenizer_revision"]
+    c.get("tokenizer_path") or c["tokenizer_repo"], revision=c["tokenizer_revision"]
 )
 probes = prompts()
 
@@ -52,7 +56,14 @@ for t in TEACHERS:
     else:
         frozen = frozen or teacher_texts()
         texts += [("frozen", t, pid, r["text"]) for pid, r in frozen[t].items()]
-texts = [x for x in texts if x[3].strip() and x[2] in probes]
+caps = c.get("capabilities")
+texts = [
+    x
+    for x in texts
+    if x[3].strip()
+    and x[2] in probes
+    and (not caps or probes[x[2]]["capability"] in caps)
+]
 
 
 def encode(prompt, answer):
