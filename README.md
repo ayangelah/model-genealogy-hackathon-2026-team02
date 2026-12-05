@@ -123,7 +123,9 @@ The compact host line shows CPU usage and system RAM usage (percent and used/tot
 GiB). GPU rows show compute utilization (GPU%), GPU memory utilization (VRAM%),
 assigned task, GitHub username, and runtime. Queue counts and recent failures are
 also shown.
-Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
+CPU, RAM, GPU, and VRAM readings are green below 10%, yellow from 10% to below
+90%, and red at 90% or above. GPU and VRAM use matching percentage formatting.
+Headings are cyan, running tasks green, failures red, and idle GPU row labels gray.
 Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
 colors. The live display fits the terminal without wrapping or scrolling.
 The controller samples GPUs and host CPU in the background and caches readings in
@@ -131,8 +133,9 @@ SQLite every two seconds. Watchers read these cached values, including `--once`;
 they never launch NVIDIA tools. System RAM is read directly from the watched host's
 `/proc/meminfo`, using total minus available memory so reclaimable cache does not
 count as used. Missing or stale controller telemetry is labeled explicitly.
-After updating controller code, restart the service when no tasks are running to
-activate telemetry publishing.
+The installed service uses `--executor systemd`: controller code updates and service
+restarts preserve running tasks. The initial upgrade from a legacy controller
+requires an idle window; see restart-safe updates below.
 GPU memory or activity without an assigned queue task can belong to other processes.
 Before assigning a task, the controller requires an idle GPU reading no older than
 five seconds: memory usage and compute utilization must each be strictly below 10%.
@@ -202,10 +205,10 @@ must stay on the GPU host's local disk; the laptop database is a separate queue.
 The queue uses SQLite directly; there is no separate server. Run these commands
 on the GPU host, with the database on local disk (not NFS). Each task uses one
 GPU. Start one long-running `controller` for the database: its central scheduling
-loop assigns queued tasks to free GPU slots, launches scripts concurrently,
+loop assigns queued tasks to free GPU slots, launches independent executors,
 collects results, and releases slots after process and checkout cleanup. It keeps
-running when the queue is empty and picks up tasks enqueued later (within `--poll`
-seconds, default 2). Task completion wakes it immediately to refill a freed slot.
+running when the queue is empty and picks up tasks and completed results on each
+poll (default 2 seconds).
 A process lock rejects a second controller for the same database. `worker` remains
 an alias for compatibility. GPU UUIDs avoid index aliases. Reservations coordinate
 this queue's tasks, not unrelated GPU processes; use only otherwise-empty GPUs.
@@ -231,7 +234,8 @@ Submodules and Git LFS downloads are not initialized automatically.
 The command is `<runner> <checked-out-script> --config <absolute-config.json>`.
 The default runner is the enqueue command's Python executable; use the explicit
 `uv run --locked python` runner above to install dependencies from the pinned
-checkout's lockfile. Tasks are trusted code and inherit the controller's environment.
+checkout's lockfile. Tasks are trusted code and inherit the controller's environment
+(excluding service-manager identity/listener variables and its GPU assignment).
 The script runs with the checkout as its working directory, its selected GPU in
 `CUDA_VISIBLE_DEVICES` (CUDA device `0` inside the task), and these variables:
 
@@ -247,29 +251,76 @@ The script runs with the checkout as its working directory, its selected GPU in
 artifacts to `TASK_OUTPUT_DIR`; files left in the temporary checkout are removed.
 `--outputs` and `--workspaces` override controller storage locations. `--once` runs
 at most one task per available GPU, waiting up to 30 seconds for initial telemetry.
-Tasks that cannot be assigned remain queued. A nonzero script exit
-marks the task failed and the controller continues to the next task. If output storage
-fails, the controller records the failure in SQLite when the database remains writable;
-logs or metadata on the failed storage may be incomplete.
+Tasks that cannot be assigned remain queued. A nonzero script exit marks the task
+failed and the controller continues to the next task. Failed artifact writes are
+reported through executor state stored separately beside the database. If that
+state storage also fails, retain the reservation for manual recovery.
 
-SIGINT/SIGTERM stop the controller and terminate active process groups before releasing
-GPU reservations. A hard kill or host crash leaves tasks `running`, deliberately
-blocking reuse of their GPUs. After verifying that the old controller **and all task
-processes** have stopped, release a stale reservation:
+### Restart-safe controller and queue updates
+
+The installed controller uses `--executor systemd`. Every task runs in an independent
+`genealogy-task-<task_id>.service`, outside the controller's cgroup. SIGINT, SIGTERM,
+and controller crashes leave those task services running. The replacement controller
+adopts existing reservations and collects their results; it never retries a started task.
+A reserved GPU stays reserved even if its utilization falls below 10%.
+
+Each claim stores a versioned executor descriptor in SQLite. Its manifest, frozen
+standard-library executor script, launch marker, lock, and atomic completion record
+live under `<database>.executors/<task_id>/`. Do not remove these files while tasks
+are running or awaiting reconciliation. Executors never open SQLite and never import
+code from the mutable controller checkout. Task scripts still run at their pinned
+Git commits. Completed results can wait safely for the controller/database to return.
+
+For subsequent updates, fetch and fast-forward the server checkout without switching
+branches, then reload the service definition if it changed and restart the controller:
 
 ```sh
-uv run python -m genealogy.task_queue recover TASK_ID --confirm-stopped
+# First installation of this architecture: wait for legacy running tasks to finish.
+cp src/genealogy/genealogy-controller.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user restart genealogy-controller.service
 ```
 
-Recovery marks the old task failed. Enqueue a new task to retry; existing outputs
-are retained. There are no automatic retries or lease expiration that could run
-a task twice while an old process still owns the GPU.
+The first upgrade from the legacy threaded controller still requires **zero running
+tasks**: its shutdown handler terminates its children. After that upgrade, queued and
+running tasks can continue across controller updates. Never roll back to the legacy
+controller while new executors are active. New migrations must remain additive and
+backward compatible with queue clients and executor protocol v1; do not replace the
+live database, drop required fields, or change status semantics during active runs.
+Short SQLite write locks delay scheduling/reconciliation, not task computation.
 
-Keep the controller running in a terminal multiplexer or a service manager on the
-GPU host. It runs in the foreground by default; no HTTP server or separate worker
-services are needed. Stop it with Ctrl-C or SIGTERM to clean up active tasks.
-A hard kill releases the controller lock, but running-task reservations remain
-until explicitly recovered, because child processes might still be alive.
+The portable default `--executor process` is intended for CPU tests or foreground
+controllers outside systemd. It survives controller signals via detached processes,
+but cannot protect tasks from a service manager killing the controller's entire
+cgroup. Use `--executor systemd` on the GPU host. Both backends retain reservations
+when an executor disappears without a valid result; unknown protocol versions also
+fail closed. A host reboot does not resume interrupted task computation.
+
+To inspect or explicitly stop one task (this is cancellation, not a controller update):
+
+```sh
+systemctl --user status genealogy-task-TASK_ID.service --no-pager
+systemctl --user stop genealogy-task-TASK_ID.service
+```
+
+A normal executor stop records failure after cleanup. If it was killed before recording
+a result, verify its service **and all task processes** have stopped, then release the
+stale reservation using the explicit server database:
+
+```sh
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 recover TASK_ID --confirm-stopped
+```
+
+Recovery marks the old task failed. Enqueue a new task to retry; existing artifacts and
+executor records are retained. There are no automatic retries or lease expiration.
+
+CPU-only restart regression tests use synthetic telemetry and temporary databases:
+
+```sh
+PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_queue_restart.py'
+# On a Linux host with user systemd, also verify independent service cgroups:
+GENEALOGY_TEST_SYSTEMD=1 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_queue_restart.py'
+```
 
 ### SQLite performance checks
 

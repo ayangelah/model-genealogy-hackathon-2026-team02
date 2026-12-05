@@ -250,11 +250,12 @@ class TaskQueueTests(unittest.TestCase):
             os.kill(pid, 0)
 
     def test_output_write_failure_is_recorded_in_database(self):
-        self.enqueue()
+        task_id = self.enqueue()
+        task = self.queue.claim("host", "0", "worker", self.outputs)
+        assert task is not None
         with patch.object(Path, "write_text", side_effect=OSError("disk full")):
-            worker(
-                self.queue, self.repo, ["0"], self.outputs, self.workspaces, 0.1, True
-            )
+            code, error = execute(task, self.repo, self.workspaces, threading.Event())
+        self.queue.finish(task_id, "worker", code, error)
         task = self.queue.tasks()[0]
         self.assertEqual(task["status"], "failed")
         self.assertNotEqual(task["returncode"], 0)
@@ -263,11 +264,12 @@ class TaskQueueTests(unittest.TestCase):
         self.assertIsNotNone(task["finished"])
 
     def test_log_open_failure_is_recorded_in_database(self):
-        self.enqueue()
+        task_id = self.enqueue()
+        task = self.queue.claim("host", "0", "worker", self.outputs)
+        assert task is not None
         with patch.object(Path, "open", side_effect=OSError("output unavailable")):
-            worker(
-                self.queue, self.repo, ["0"], self.outputs, self.workspaces, 0.1, True
-            )
+            code, error = execute(task, self.repo, self.workspaces, threading.Event())
+        self.queue.finish(task_id, "worker", code, error)
         task = self.queue.tasks()[0]
         self.assertEqual(task["status"], "failed")
         self.assertIn("Failed to save stderr", task["error"])
@@ -377,7 +379,7 @@ class TaskQueueTests(unittest.TestCase):
         with controller_lock(self.queue.database):
             pass
 
-    def test_idle_controller_accepts_later_tasks_and_cleans_up_on_shutdown(self):
+    def test_idle_controller_accepts_later_tasks_and_preserves_work_on_shutdown(self):
         script = self.repo / "task.py"
         script.write_text(
             SCRIPT.replace(
@@ -425,7 +427,7 @@ class TaskQueueTests(unittest.TestCase):
                     self.assertLess(time.monotonic(), deadline)
                     time.sleep(0.02)
                 # The same controller stays alive and accepts another submission.
-                task_id = self.enqueue({"sleep": 60})
+                task_id = self.enqueue({"sleep": 1})
                 while not (self.outputs / task_id / "artifact.json").exists():
                     self.assertIsNone(process.poll())
                     self.assertLess(time.monotonic(), deadline)
@@ -440,13 +442,20 @@ class TaskQueueTests(unittest.TestCase):
                     raise
         self.assertEqual(process.returncode, 0, log_path.read_text())
         self.assertEqual(
-            [t["status"] for t in self.queue.tasks()], ["succeeded", "failed"]
+            [t["status"] for t in self.queue.tasks()], ["succeeded", "running"]
+        )
+        with controller_lock(self.queue.database):
+            pass
+        # A replacement adopts the reservation and collects the executor's result.
+        subprocess.run(
+            [*command, "--once"], check=True, capture_output=True, timeout=10
+        )
+        self.assertEqual(
+            [t["status"] for t in self.queue.tasks()], ["succeeded", "succeeded"]
         )
         self.assertEqual(list(self.workspaces.iterdir()), [])
         metadata = json.loads((self.outputs / task_id / "run.json").read_text())
-        self.assertEqual(metadata["status"], "failed")
-        with controller_lock(self.queue.database):
-            pass
+        self.assertEqual(metadata["status"], "succeeded")
 
     def test_validation(self):
         for script in ("../task.py", "/task.py", "missing.py"):

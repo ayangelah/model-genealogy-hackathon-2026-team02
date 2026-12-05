@@ -123,6 +123,27 @@ def json_config(task):
     return json.loads(task["config"])
 
 
+def format_percent(value):
+    try:
+        value = float(value)
+        if math.isfinite(value) and 0 <= value <= 100:
+            return "0%" if value == 0 else f"{value:.1f}%"
+    except (TypeError, ValueError):
+        pass
+    return "N/A"
+
+
+def resource_color(value):
+    """Low (<10%), partial (10–90%), and near-full (>=90%) utilization."""
+    if "stale" in value:
+        return "1;93"
+    match = re.search(r"(\d+(?:\.\d+)?)%", value)
+    if not match:
+        return "90"
+    percent = float(match[1])
+    return "1;92" if percent < 10 else "1;93" if percent < 90 else "1;91"
+
+
 def render(tasks, gpus, cpu, now=None, counts=None, ram="unavailable"):
     now = time.time() if now is None else now
     counts = (
@@ -149,7 +170,7 @@ def render(tasks, gpus, cpu, now=None, counts=None, ram="unavailable"):
         ),
         "",
         "GPU activity",
-        f"{'GPU':<4} {'GPU%':>5} {'VRAM%':>6} {'Running':>10} {'GitHub':<16} Task",
+        f"{'GPU':<4} {'GPU%':>6} {'VRAM%':>6} {'Running':>10} {'GitHub':<16} Task",
     ]
     for gpu in gpus:
         assigned = [
@@ -172,11 +193,11 @@ def render(tasks, gpus, cpu, now=None, counts=None, ram="unavailable"):
                 and 0 <= used <= total
                 and total > 0
             ):
-                memory = "0%" if used == 0 else f"{100 * used / total:.1f}%"
+                memory = format_percent(100 * used / total)
         except (TypeError, ValueError):
             pass
         lines.append(
-            f"{gpu['index']:<4} {gpu['compute']:>5} "
+            f"{gpu['index']:<4} {format_percent(gpu['compute']):>6} "
             f"{memory:>6} {runtime:>10} {user:<16} {label}"
         )
     if not gpus:
@@ -253,13 +274,33 @@ def frame(text, styled=False, size=None):
             if "no queue task" in label:
                 # Unassigned GPU activity may belong to an external process.
                 metrics = label.split()
-                codes = "90" if metrics[1:3] == ["0", "0%"] else "33"
+                codes = "90" if metrics[1:3] == ["0%", "0%"] else "33"
             else:
                 codes = "32"
         elif "exit=" in label:
             codes = "91"
         line = clip_cells(line, width)
         if styled and codes:
+            # Color each resource independently, after clipping plain text so
+            # ANSI escape sequences never consume terminal columns.
+            def highlight(value):
+                return f"\033[{resource_color(value)}m{value}\033[0;{codes}m"
+
+            if label.startswith("Host CPU:"):
+                line = re.sub(
+                    r"(?:Host CPU: |RAM: )[^·]+",
+                    lambda match: highlight(match[0]),
+                    line,
+                )
+            elif re.match(r"^\d+\s", label):
+                line = re.sub(
+                    r"^(\d+\s+)(\S+)(\s+)(\S+)",
+                    lambda match: (
+                        match[1] + highlight(match[2]) + match[3] + highlight(match[4])
+                    ),
+                    line,
+                    count=1,
+                )
             line = f"\033[{codes}m{line}\033[0m"
         lines.append(line)
     if len(lines) > size.lines:

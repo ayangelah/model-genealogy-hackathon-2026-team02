@@ -15,19 +15,23 @@ import sys
 import tempfile
 import threading
 import time
-import traceback
 import uuid
 from collections.abc import Generator
-from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 if __package__:
+    from .queue_executors import Executors, executor_spec
     from .queue_telemetry import TelemetryPublisher
+    from .task_executor import execute as execute
+    from .task_executor import run_process as run_process
 else:
     # Direct script execution puts this directory on sys.path.
+    from queue_executors import Executors, executor_spec  # ty: ignore[import-not-found]
     from queue_telemetry import TelemetryPublisher  # ty: ignore[import-not-found]
+    from task_executor import execute as execute  # ty: ignore[import-not-found]
+    from task_executor import run_process as run_process  # ty: ignore[import-not-found]
 
 DEFAULT_DATABASE = Path(
     "/Users/clayjones/code/model-genealogy-hackathon-2026-team02/task_queue.sqlite3"
@@ -77,12 +81,14 @@ class Queue:
                 db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
             columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
-            if "github_user" not in columns:
+            if not {"github_user", "executor"} <= columns:
                 db.execute("BEGIN IMMEDIATE")
                 # Another process may have migrated between the read and lock.
                 columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
                 if "github_user" not in columns:
                     db.execute("ALTER TABLE tasks ADD COLUMN github_user TEXT")
+                if "executor" not in columns:
+                    db.execute("ALTER TABLE tasks ADD COLUMN executor TEXT")
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -136,7 +142,14 @@ class Queue:
             )
         return task_id
 
-    def claim(self, host: str, gpu: str, worker: str, outputs: Path) -> dict | None:
+    def claim(
+        self,
+        host: str,
+        gpu: str,
+        worker: str,
+        outputs: Path,
+        executor: dict | None = None,
+    ) -> dict | None:
         with self.connect() as db:
             # Avoid taking the writer lock for every idle GPU every poll. This is
             # only a hint: selection and reservation are rechecked atomically below.
@@ -162,13 +175,14 @@ class Queue:
                 return None
             db.execute(
                 "UPDATE tasks SET status = 'running', started = ?, host = ?, gpu = ?, "
-                "worker = ?, output_dir = ? WHERE id = ?",
+                "worker = ?, output_dir = ?, executor = ? WHERE id = ?",
                 (
                     time.time(),
                     host,
                     gpu,
                     worker,
                     str(outputs.resolve() / task["id"]),
+                    json.dumps(executor) if executor else None,
                     task["id"],
                 ),
             )
@@ -205,6 +219,15 @@ class Queue:
             if result.rowcount != 1:
                 raise ValueError("no running task with that ID")
 
+    def running(self, host: str) -> list[dict]:
+        with self.connect() as db:
+            return [
+                dict(row)
+                for row in db.execute(
+                    "SELECT * FROM tasks WHERE status = 'running' AND host = ?", (host,)
+                )
+            ]
+
     def tasks(self) -> list[dict]:
         with self.connect() as db:
             return [
@@ -218,144 +241,6 @@ def git(repo: Path, *args: str) -> str:
         text=True,
         stderr=subprocess.PIPE,
     ).strip()
-
-
-def run_process(
-    command: list[str],
-    cwd: Path,
-    env: dict[str, str],
-    stdout,
-    stderr,
-    stop: threading.Event,
-) -> int:
-    """Stop the entire process group before releasing its GPU reservation."""
-    if stop.is_set():
-        raise InterruptedError("worker is stopping")
-    process = subprocess.Popen(
-        command,
-        cwd=cwd,
-        env=env,
-        stdout=stdout,
-        stderr=stderr,
-        stdin=subprocess.DEVNULL,
-        start_new_session=True,
-    )
-    try:
-        while True:
-            if stop.is_set():
-                raise InterruptedError("worker interrupted")
-            try:
-                return process.wait(timeout=0.1)
-            except subprocess.TimeoutExpired:
-                continue
-    finally:
-        # Also remove background children of a script that has already exited.
-        try:
-            os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            pass
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        process.wait()
-
-
-def execute(task: dict, repo: Path, workspaces: Path, stop: threading.Event) -> tuple:
-    output = Path(task["output_dir"])
-    code = -1
-    error = None
-    metadata = dict(task)
-    created_output = False
-    try:
-        output.mkdir(parents=True, exist_ok=False)
-        created_output = True
-        config_path = output / "config.json"
-        config_path.write_text(task["config"] + "\n")
-        workspaces.mkdir(parents=True, exist_ok=True)
-        with (
-            (output / "stdout.log").open("w") as stdout,
-            (output / "stderr.log").open("w") as stderr,
-            tempfile.TemporaryDirectory(prefix=f"{task['id']}-", dir=workspaces) as tmp,
-        ):
-            workspace = Path(tmp)
-            checkout = workspace / "repo"
-            env = os.environ.copy()
-            # Do not import code from the caller's editable install / working tree.
-            env.pop("PYTHONPATH", None)
-            env.update(
-                CUDA_VISIBLE_DEVICES=task["gpu"],
-                TASK_ID=task["id"],
-                TASK_OUTPUT_DIR=str(output),
-                TASK_CONFIG=str(config_path),
-                TASK_COMMIT=task["commit_sha"],
-                TASK_GITHUB_USER=task.get("github_user") or "",
-            )
-            for command in (
-                [
-                    "git",
-                    "clone",
-                    "--shared",
-                    "--no-checkout",
-                    "--",
-                    str(repo),
-                    str(checkout),
-                ],
-                [
-                    "git",
-                    "-C",
-                    str(checkout),
-                    "checkout",
-                    "--detach",
-                    task["commit_sha"],
-                ],
-            ):
-                code = run_process(command, workspace, env, stdout, stderr, stop)
-                if code:
-                    raise RuntimeError(f"checkout setup failed (exit {code})")
-            if git(checkout, "rev-parse", "HEAD") != task["commit_sha"]:
-                raise RuntimeError("checkout does not match the pinned commit")
-            # Make src-layout imports prefer the checked-out source.
-            env["PYTHONPATH"] = os.pathsep.join([str(checkout / "src"), str(checkout)])
-            command = [
-                *json.loads(task["runner"]),
-                str(checkout / task["script"]),
-                "--config",
-                str(config_path),
-            ]
-            metadata.update(command=command, workspace=str(checkout))
-            (output / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")
-            code = run_process(command, checkout, env, stdout, stderr, stop)
-            if code:
-                error = f"script exited with status {code}"
-    except Exception:
-        code = code if code != 0 else -1
-        error = traceback.format_exc()
-        if created_output:
-            try:
-                with (output / "stderr.log").open("a") as stderr:
-                    stderr.write(error)
-            except OSError:
-                error += "\nFailed to save stderr:\n" + traceback.format_exc()
-    finally:
-        if created_output:
-            metadata.update(
-                returncode=code,
-                error=error,
-                finished=time.time(),
-                status="succeeded" if code == 0 else "failed",
-            )
-            try:
-                (output / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")
-            except OSError:
-                code = code if code else -1
-                error = (error or "") + "\nFailed to save run metadata:\n"
-                error += traceback.format_exc()
-    return code, error
 
 
 @contextmanager
@@ -383,34 +268,24 @@ def controller(
     workspaces: Path,
     poll: float,
     once: bool = False,
+    executor: str = "process",
 ):
-    """Centrally assign tasks and collect results; executors never query SQLite."""
+    """Schedule and reconcile durable executors; shutdown leaves tasks running."""
     if not gpus or len(set(gpus)) != len(gpus) or poll <= 0:
         raise ValueError("provide distinct GPUs and a positive poll interval")
+    if executor not in ("process", "systemd"):
+        raise ValueError("unknown executor backend")
     stop = threading.Event()
-    wakeup = threading.Event()
     controller_id = uuid.uuid4().hex
-    active: dict[str, tuple[dict, Future]] = {}
     attempted: set[str] = set()
     skipped: dict[str, str] = {}
     telemetry_deadline = time.monotonic() + 30
+    executors = Executors()
+    host = socket.gethostname()
+    spec = executor_spec(queue.database, repo, workspaces, executor)
 
     def shutdown(_signum, _frame):
         stop.set()
-        wakeup.set()
-
-    def finish(gpu: str):
-        task, future = active[gpu]
-        try:
-            code, error = future.result()
-        except Exception:
-            code, error = -1, traceback.format_exc()
-        queue.finish(task["id"], controller_id, code, error)
-        del active[gpu]
-        print(
-            f"{task['id']} -> {'succeeded' if code == 0 else 'failed'} (exit {code})",
-            flush=True,
-        )
 
     with (
         controller_lock(queue.database),
@@ -419,22 +294,35 @@ def controller(
         previous = {
             sig: signal.signal(sig, shutdown) for sig in (signal.SIGINT, signal.SIGTERM)
         }
-        pool = ThreadPoolExecutor(max_workers=len(gpus), thread_name_prefix="task")
         try:
             print(
                 f"Controller {controller_id} watching {queue.database}; "
-                f"GPUs: {', '.join(gpus)}",
+                f"GPUs: {', '.join(gpus)}; executor: {executor}",
                 flush=True,
             )
             while not stop.is_set():
-                wakeup.clear()
-                for gpu in list(active):
-                    if active[gpu][1].done():
-                        finish(gpu)
+                executors.reap()
+                running = queue.running(host)
+                for task in running:
+                    if stop.is_set():
+                        break
+                    try:
+                        result = executors.poll(task)
+                        if result is not None:
+                            code, error = result
+                            queue.finish(task["id"], task["worker"], code, error)
+                            status = "succeeded" if code == 0 else "failed"
+                            print(
+                                f"{task['id']} -> {status} (exit {code})",
+                                flush=True,
+                            )
+                    except Exception as exc:
+                        executors.notice(task, f"reconciliation blocked: {exc}")
+                reserved = {task["gpu"] for task in queue.running(host)}
                 for gpu in gpus:
                     if stop.is_set():
                         break
-                    if gpu in active or (once and gpu in attempted):
+                    if gpu in reserved or (once and gpu in attempted):
                         continue
                     reason = telemetry.gpu_unavailable_reason(gpu)
                     if reason:
@@ -444,44 +332,26 @@ def controller(
                         continue
                     skipped.pop(gpu, None)
                     attempted.add(gpu)
-                    task = queue.claim(
-                        socket.gethostname(), gpu, controller_id, outputs
-                    )
-                    if task is None:
-                        continue
-                    print(f"{task['id']} -> GPU {gpu}", flush=True)
-                    try:
-                        future = pool.submit(execute, task, repo, workspaces, stop)
-                    except Exception:
-                        queue.finish(
-                            task["id"], controller_id, -1, traceback.format_exc()
-                        )
-                        raise
-                    active[gpu] = (task, future)
-                    future.add_done_callback(lambda _future: wakeup.set())
-                if once and not active:
+                    task = queue.claim(host, gpu, controller_id, outputs, spec)
+                    if task is not None:
+                        print(f"{task['id']} -> GPU {gpu}", flush=True)
+                        # The next pass launches from the durable claim. If the
+                        # controller exits now, its replacement resumes that step.
+                if once and not queue.running(host):
                     all_busy = len(skipped) == len(gpus) and all(
                         reason.startswith("GPU in use") for reason in skipped.values()
                     )
                     if attempted or all_busy or time.monotonic() >= telemetry_deadline:
                         break
-                wakeup.wait(poll)
+                stop.wait(poll)
         finally:
-            # Keep the singleton lock until all scripts and checkouts are cleaned up.
-            stop.set()
-            pool.shutdown(wait=True)
-            cleanup_errors = []
-            try:
-                for gpu in list(active):
-                    try:
-                        finish(gpu)
-                    except Exception as exc:
-                        cleanup_errors.append(exc)
-            finally:
-                for sig, handler in previous.items():
-                    signal.signal(sig, handler)
-            if cleanup_errors:
-                raise cleanup_errors[0]
+            executors.reap()
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+            print(
+                "Controller stopped; task executors and GPU reservations preserved",
+                flush=True,
+            )
 
 
 # Compatibility for existing callers; scheduling now belongs to one controller loop.
@@ -519,6 +389,12 @@ def main():
         "--workspaces",
         type=Path,
         default=Path(tempfile.gettempdir()) / "genealogy-tasks",
+    )
+    run.add_argument(
+        "--executor",
+        choices=("process", "systemd"),
+        default="process",
+        help="Use systemd for independent production task services",
     )
     run.add_argument("--poll", type=float, default=2)
     run.add_argument("--once", action="store_true", help="Run at most one task per GPU")
@@ -570,6 +446,7 @@ def main():
             args.workspaces.resolve(),
             args.poll,
             args.once,
+            args.executor,
         )
     elif args.command == "list":
         print(json.dumps(queue.tasks(), indent=2))

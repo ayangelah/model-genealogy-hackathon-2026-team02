@@ -21,7 +21,11 @@
 - The central `genealogy-controller.service` must stay running. Check with
   `systemctl --user is-active genealogy-controller.service`; if it is inactive,
   start it with `systemctl --user start genealogy-controller.service`. Do not start
-  a second controller or restart an active controller while tasks are running.
+  a second controller. With `--executor systemd`, controller restarts preserve
+  running tasks and reservations. Before the initial upgrade from the legacy
+  controller (or when legacy tasks with `executor IS NULL` remain), wait for all
+  running tasks to finish before restarting. Never stop per-task executor services
+  merely to update the controller.
 - Commit the task script and make that commit available in the server checkout
   before enqueueing. Submit the pinned commit, script path, JSON config, and your
   GitHub username using `--commit`, `--script`, `--config`, and `--github-user`.
