@@ -1,0 +1,244 @@
+"""64-way CPU API generation, durable billing receipts, no ambiguous retries."""
+
+import argparse
+import json
+import os
+import random
+import signal
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+import requests
+from common import DATASETS, TEACHERS, append, atomic, digest, read_rows
+
+
+def generate(root, workers=64):
+    root = Path(root)
+    output = root / "generation"
+    output.mkdir(parents=True, exist_ok=True)
+    all_probes = []
+    manifests = json.loads((root / "probes/manifest.json").read_text())
+    assert {m["dataset"] for m in manifests} == set(DATASETS)
+    for manifest in manifests:
+        path = root / "probes" / (manifest["dataset"] + ".jsonl")
+        assert digest(path.read_bytes()) == manifest["sha256"]
+        probes = read_rows(path)
+        assert len(probes) == 200
+        all_probes.extend(probes)
+    done_rows = read_rows(output / "responses.jsonl")
+    done = {(r["teacher"], r["prompt_id"]) for r in done_rows}
+    assert len(done_rows) == len(done)
+    requested = {
+        (r["teacher"], r["prompt_id"]) for r in read_rows(output / "requests.jsonl")
+    }
+    if requested - done:
+        raise RuntimeError("Unreconciled requests; refusing automatic billed retries")
+    if len(done) == 12800:
+        return
+    key = os.environ["OPENROUTER_API_KEY"]
+    catalog_response = requests.get("https://openrouter.ai/api/v1/models", timeout=60)
+    catalog_response.raise_for_status()
+    catalog = catalog_response.json()
+    atomic(output / "pricing.json", catalog)
+    pricing = {r["id"]: r["pricing"] for r in catalog["data"]}
+    for teacher in TEACHERS.values():
+        assert teacher in pricing
+    jobs = [
+        (p, t, m)
+        for p in all_probes
+        for t, m in TEACHERS.items()
+        if (t, p["prompt_id"]) not in done
+    ]
+    random.Random(20261205).shuffle(jobs)
+    worst_case = sum(
+        (len(p["prompt"].encode()) + 1024) * float(pricing[m]["prompt"])
+        + 4096 * float(pricing[m]["completion"])
+        for p, _, m in jobs
+    )
+    atomic(
+        output / "generation_config.json",
+        dict(
+            workers=workers,
+            max_tokens=4096,
+            temperature=0,
+            include_reasoning=True,
+            requests=len(jobs),
+            prompt_bytes_upper_bound_cost=worst_case,
+            providers_fallback=False,
+            response_format=(
+                "reasoning text followed by final content; separately retained"
+            ),
+            scoring_response_limit=2048,
+        ),
+    )
+    spent = sum(r["usage"]["cost"] for r in done_rows)
+    lock = threading.Lock()
+    stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    pending = iter(jobs)
+    counts = {d: sum(r["dataset"] == d for r in done_rows) for d in DATASETS}
+
+    def progress():
+        atomic(
+            root / "generation_progress.json",
+            dict(
+                completed=len(done),
+                expected=12800,
+                by_dataset=counts,
+                api_cost=spent,
+                timestamp=time.time(),
+                workers=workers,
+            ),
+        )
+
+    def worker():
+        nonlocal spent
+        session = requests.Session()
+        while not stop.is_set():
+            with lock:
+                job = next(pending, None)
+                if job is None:
+                    return
+                probe, teacher, model = job
+                body = dict(
+                    model=model,
+                    messages=[{"role": "user", "content": probe["prompt"]}],
+                    max_tokens=4096,
+                    temperature=0,
+                    include_reasoning=True,
+                    provider={"allow_fallbacks": False},
+                )
+                append(
+                    output / "requests.jsonl",
+                    dict(
+                        teacher=teacher,
+                        prompt_id=probe["prompt_id"],
+                        dataset=probe["dataset"],
+                        body=body,
+                        time=time.time(),
+                    ),
+                )
+            try:
+                for attempt in range(10):
+                    response = session.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers={"Authorization": "Bearer " + key},
+                        json=body,
+                        timeout=300,
+                    )
+                    if response.status_code != 429:
+                        break
+                    with lock:
+                        append(
+                            output / "rate_limits.jsonl",
+                            dict(
+                                teacher=teacher,
+                                prompt_id=probe["prompt_id"],
+                                attempt=attempt,
+                                time=time.time(),
+                            ),
+                        )
+                    time.sleep(
+                        min(60, max(2, int(response.headers.get("Retry-After", 10))))
+                    )
+                response.raise_for_status()
+                raw = response.json()
+                with lock:
+                    append(
+                        output / "raw_responses.jsonl",
+                        dict(
+                            teacher=teacher,
+                            prompt_id=probe["prompt_id"],
+                            dataset=probe["dataset"],
+                            raw=raw,
+                        ),
+                    )
+                if raw.get("error") or not raw.get("choices"):
+                    raise ValueError(
+                        "Provider returned no usable choice; raw receipt saved"
+                    )
+                message = raw["choices"][0]["message"]
+                reasoning = message.get("reasoning") or ""
+                if not reasoning:
+                    reasoning = "\n".join(
+                        x.get("text", "")
+                        for x in message.get("reasoning_details", [])
+                        if x.get("type") == "reasoning.text"
+                    )
+                content = message.get("content") or ""
+                text = "\n".join(x for x in (reasoning, content) if x)
+                if not text or raw.get("usage", {}).get("cost") is None:
+                    raise ValueError(
+                        "Missing response or billed usage; raw receipt saved"
+                    )
+                row: dict[str, Any] = dict(
+                    probe,
+                    teacher=teacher,
+                    model=model,
+                    response=text,
+                    reasoning=reasoning,
+                    content=content,
+                    reasoning_details=message.get("reasoning_details"),
+                    response_sha256=digest(text.encode()),
+                    usage=raw["usage"],
+                    generation_id=raw["id"],
+                    finish_reason=raw["choices"][0]["finish_reason"],
+                )
+                with lock:
+                    append(output / "responses.jsonl", row)
+                    append(output / (probe["dataset"] + ".jsonl"), row)
+                    spent += row["usage"]["cost"]
+                    done.add((teacher, probe["prompt_id"]))
+                    counts[probe["dataset"]] += 1
+                    progress()
+                    if len(done) % 100 == 0:
+                        print(
+                            json.dumps(
+                                dict(completed=len(done), cost=spent, counts=counts)
+                            ),
+                            flush=True,
+                        )
+            except BaseException as exc:
+                with lock:
+                    append(
+                        output / "failures.jsonl",
+                        dict(
+                            teacher=teacher,
+                            prompt_id=probe["prompt_id"],
+                            error_type=type(exc).__name__,
+                            time=time.time(),
+                        ),
+                    )
+                stop.set()
+                raise
+
+    progress()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(worker) for _ in range(workers)]
+        for future in futures:
+            future.result()
+    if len(done) != 12800 or any(n != 1600 for n in counts.values()):
+        raise RuntimeError("Incomplete generation")
+    atomic(
+        root / "generation_complete.json",
+        dict(
+            responses=12800,
+            api_cost=spent,
+            sha256=digest((output / "responses.jsonl").read_bytes()),
+            datasets={
+                d: digest((output / (d + ".jsonl")).read_bytes()) for d in DATASETS
+            },
+        ),
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--workers", type=int, default=64)
+    args = parser.parse_args()
+    generate(args.root, args.workers)
