@@ -1,0 +1,84 @@
+"""Scientific guardrails: boundaries, pair identity, missing scores, and ties."""
+
+import copy
+import unittest
+
+from analyze import evaluate_ranking, paired_ranking
+from common import TEACHERS
+from score_dataset import encode
+
+
+class FakeTokenizer:
+    def apply_chat_template(self, messages, tokenize, add_generation_prompt):
+        prefix = "user:" + messages[0]["content"] + "<|start|>assistant"
+        if len(messages) == 1:
+            return prefix
+        return prefix + "<|channel|>final<|message|>" + messages[1]["content"]
+
+    def encode(self, text, add_special_tokens):
+        return list(text.encode())
+
+
+class ScientificChecks(unittest.TestCase):
+    def test_gptoss_boundary_and_response_limit(self):
+        tokenizer = FakeTokenizer()
+        prefix, response, total = encode(
+            tokenizer, "question", "reasoning\nanswer", True, 9
+        )
+        self.assertTrue(bytes(prefix).endswith(b"<|channel|>final<|message|>"))
+        self.assertEqual(bytes(response), b"reasoning")
+        self.assertEqual(total, 16)
+
+    def rows(self):
+        return [
+            dict(
+                teacher=t,
+                prompt_id=p,
+                input_ids_sha256="prefix",
+                response_ids_sha256="body",
+                response_sha256="text",
+                tokenizer={"repo": "x"},
+                response_tokens=10,
+                nll=2.0,
+            )
+            for t in TEACHERS
+            for p in ["p1", "p2"]
+        ]
+
+    def test_known_teacher_and_strict_pairing(self):
+        reference, student = self.rows(), self.rows()
+        for row in student:
+            if row["teacher"] == "beam":
+                row["nll"] -= 0.5
+        ranks = paired_ranking("student", student, reference, ["p1", "p2"])
+        self.assertEqual(ranks[0]["teacher"], "beam")
+        self.assertAlmostEqual(ranks[0]["mean_nll_drop"], 0.5)
+        with self.assertRaises(ValueError):
+            paired_ranking("student", student[:-1], reference, ["p1", "p2"])
+        with self.assertRaises(ValueError):
+            paired_ranking("student", student + [student[0]], reference, ["p1", "p2"])
+        bad = copy.deepcopy(student)
+        bad[0]["response_ids_sha256"] = "different"
+        with self.assertRaises(ValueError):
+            paired_ranking("student", bad, reference, ["p1", "p2"])
+
+    def test_absence_ties_and_multiple_teachers(self):
+        rows = [
+            {"teacher": t, "mean_nll_drop": 1 - i / 10} for i, t in enumerate(TEACHERS)
+        ]
+        result = evaluate_ranking(rows, {"large", "beam"}, {"large", "beam"})
+        self.assertTrue(result["category_top1_hit"])
+        self.assertEqual(result["category_auroc"], 1)
+        absent = evaluate_ranking(rows, set(), set())
+        self.assertIsNone(absent["category_top1_hit"])
+        self.assertIsNone(absent["category_auroc"])
+        for row in rows:
+            row["mean_nll_drop"] = 0
+        tied = evaluate_ranking(rows, {"large"}, {"large"})
+        self.assertFalse(tied["unique_top"])
+        self.assertIsNone(tied["category_top1_hit"])
+        self.assertEqual(tied["category_auroc"], 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
