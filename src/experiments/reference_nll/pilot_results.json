@@ -1,0 +1,3322 @@
+{
+  "receipt": [
+    {
+      "id": "820cb10bd1624cf9873c91f85f013209",
+      "name": "ref-nll-pilot-gemma31-rep",
+      "reference_config": "ref-gemma-4-31B-it.json",
+      "workload": "representative",
+      "deadline_epoch": 1796505928.744947,
+      "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/batch_pilot/gemma31-representative.jsonl"
+    },
+    {
+      "id": "695063d6de504eae9aaef54dfc93fbcd",
+      "name": "ref-nll-pilot-gemma31-lon",
+      "reference_config": "ref-gemma-4-31B-it.json",
+      "workload": "longest",
+      "deadline_epoch": 1796505928.744947,
+      "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/batch_pilot/gemma31-longest.jsonl"
+    },
+    {
+      "id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "name": "ref-nll-pilot-gemma12-rep",
+      "reference_config": "ref-gemma-4-12B-it.json",
+      "workload": "representative",
+      "deadline_epoch": 1796505928.744947,
+      "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/batch_pilot/gemma12-representative.jsonl"
+    },
+    {
+      "id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "name": "ref-nll-pilot-gemma12-lon",
+      "reference_config": "ref-gemma-4-12B-it.json",
+      "workload": "longest",
+      "deadline_epoch": 1796505928.744947,
+      "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/batch_pilot/gemma12-longest.jsonl"
+    },
+    {
+      "id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "name": "ref-nll-pilot-gptoss-rep",
+      "reference_config": "ref-gpt-oss-20b.json",
+      "workload": "representative",
+      "deadline_epoch": 1796505928.744947,
+      "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/batch_pilot/gptoss-representative.jsonl"
+    },
+    {
+      "id": "015b1bcf1f834792811fedf452e57a5d",
+      "name": "ref-nll-pilot-gptoss-lon",
+      "reference_config": "ref-gpt-oss-20b.json",
+      "workload": "longest",
+      "deadline_epoch": 1796505928.744947,
+      "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/batch_pilot/gptoss-longest.jsonl"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "820cb10bd1624cf9873c91f85f013209",
+      "status": "succeeded",
+      "started": 1796505628.9794366,
+      "finished": 1796505689.211241,
+      "gpu": "0",
+      "commit_sha": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "created": 1796505628.7488506
+    },
+    {
+      "id": "695063d6de504eae9aaef54dfc93fbcd",
+      "status": "succeeded",
+      "started": 1796505628.981083,
+      "finished": 1796505693.2284856,
+      "gpu": "1",
+      "commit_sha": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "created": 1796505628.7547557
+    },
+    {
+      "id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "status": "succeeded",
+      "started": 1796505628.983001,
+      "finished": 1796505671.1521132,
+      "gpu": "2",
+      "commit_sha": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "created": 1796505628.7592545
+    },
+    {
+      "id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "status": "succeeded",
+      "started": 1796505628.984281,
+      "finished": 1796505677.1847212,
+      "gpu": "3",
+      "commit_sha": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "created": 1796505628.7638404
+    },
+    {
+      "id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "status": "succeeded",
+      "started": 1796505628.9858766,
+      "finished": 1796505657.1247737,
+      "gpu": "4",
+      "commit_sha": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "created": 1796505628.7687669
+    },
+    {
+      "id": "015b1bcf1f834792811fedf452e57a5d",
+      "status": "succeeded",
+      "started": 1796505628.9874225,
+      "finished": 1796505671.165197,
+      "gpu": "5",
+      "commit_sha": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "created": 1796505628.7732098
+    }
+  ],
+  "measurements": [
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "representative",
+      "batch_size": 1,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "820cb10bd1624cf9873c91f85f013209",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 6.1102446599998075,
+      "repetition_seconds": [
+        6.1102446599998075
+      ],
+      "examples_per_second": 2.6185530842557956,
+      "completion_tokens_per_second": 2547.361172277591,
+      "peak_allocated_GB": 64.725645312,
+      "max_mean_nll_difference": 0.0,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "representative",
+      "batch_size": 2,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "820cb10bd1624cf9873c91f85f013209",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 3.610597863998919,
+      "repetition_seconds": [
+        3.610597863998919
+      ],
+      "examples_per_second": 4.43139906538337,
+      "completion_tokens_per_second": 4310.920403293259,
+      "peak_allocated_GB": 66.907126784,
+      "max_mean_nll_difference": 0.0039957145917979275,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "representative",
+      "batch_size": 4,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "820cb10bd1624cf9873c91f85f013209",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.058126887999606,
+      "repetition_seconds": [
+        4.058126887999606
+      ],
+      "examples_per_second": 3.942705696885433,
+      "completion_tokens_per_second": 3835.51338575136,
+      "peak_allocated_GB": 71.263796736,
+      "max_mean_nll_difference": 0.004411293888727963,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "representative",
+      "batch_size": 8,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "820cb10bd1624cf9873c91f85f013209",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 5.092878065999685,
+      "repetition_seconds": [
+        5.092878065999685
+      ],
+      "examples_per_second": 3.141642072056824,
+      "completion_tokens_per_second": 3056.2286782227793,
+      "peak_allocated_GB": 79.98133248,
+      "max_mean_nll_difference": 0.002737271322065693,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "representative",
+      "batch_size": 16,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "820cb10bd1624cf9873c91f85f013209",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "oom"
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "longest",
+      "batch_size": 1,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "695063d6de504eae9aaef54dfc93fbcd",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 8.554230787000051,
+      "repetition_seconds": [
+        8.554230787000051
+      ],
+      "examples_per_second": 1.87041949164095,
+      "completion_tokens_per_second": 3830.6191188806656,
+      "peak_allocated_GB": 64.725645312,
+      "max_mean_nll_difference": 0.0,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "longest",
+      "batch_size": 2,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "695063d6de504eae9aaef54dfc93fbcd",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 7.155163231000188,
+      "repetition_seconds": [
+        7.155163231000188
+      ],
+      "examples_per_second": 2.2361474481363346,
+      "completion_tokens_per_second": 4579.629973783213,
+      "peak_allocated_GB": 66.907126784,
+      "max_mean_nll_difference": 0.0008706059482768147,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "longest",
+      "batch_size": 4,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "695063d6de504eae9aaef54dfc93fbcd",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 7.406603936000465,
+      "repetition_seconds": [
+        7.406603936000465
+      ],
+      "examples_per_second": 2.160234317678384,
+      "completion_tokens_per_second": 4424.1598826053305,
+      "peak_allocated_GB": 71.263796736,
+      "max_mean_nll_difference": 0.0016704128918423322,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "workload": "longest",
+      "batch_size": 8,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "695063d6de504eae9aaef54dfc93fbcd",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "oom"
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "representative",
+      "batch_size": 1,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.597115685000972,
+      "repetition_seconds": [
+        4.597115685000972
+      ],
+      "examples_per_second": 3.4804431944584873,
+      "completion_tokens_per_second": 3385.8186451091474,
+      "peak_allocated_GB": 26.090241536,
+      "max_mean_nll_difference": 0.0,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "representative",
+      "batch_size": 2,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 1.810553023000466,
+      "repetition_seconds": [
+        1.810553023000466
+      ],
+      "examples_per_second": 8.837078945903857,
+      "completion_tokens_per_second": 8596.820862062095,
+      "peak_allocated_GB": 28.262927872,
+      "max_mean_nll_difference": 0.010240171381654228,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "representative",
+      "batch_size": 4,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 1.8505067650003184,
+      "repetition_seconds": [
+        1.8505067650003184
+      ],
+      "examples_per_second": 8.646280198817456,
+      "completion_tokens_per_second": 8411.209455912107,
+      "peak_allocated_GB": 32.602007552,
+      "max_mean_nll_difference": 0.015775827418143873,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "representative",
+      "batch_size": 8,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 2.2061207379992993,
+      "repetition_seconds": [
+        2.2061207379992993
+      ],
+      "examples_per_second": 7.252549565582789,
+      "completion_tokens_per_second": 7055.370874268507,
+      "peak_allocated_GB": 41.284362752,
+      "max_mean_nll_difference": 0.007854949594883642,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "representative",
+      "batch_size": 16,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "72b4abb9501779d3be1fcffbb81e2bfdd2ce76bbe63f2838b410be62220c275c",
+          "inkling"
+        ],
+        [
+          "249ad680467f44b77b1bd6ae50f1b4929106d9d8a4718166cc22ee2e997d05ee",
+          "nemotron"
+        ],
+        [
+          "298303a9a6c2b1460a534635cbf5b02dce06a691bddc850ea2310cda7e5098e0",
+          "ergo"
+        ],
+        [
+          "6ac580521e55d3d2ed27811109c68c7e3da33b33978ad52502124b76e42d17d9",
+          "large"
+        ],
+        [
+          "41fbbdea62ceb1a1d61dd7caa1d8db88012cf3d24da3b3d6fd4c2c428a18b01c",
+          "beam"
+        ],
+        [
+          "6ea588f22baa13b2b53951bd0fa0bf15d8e870ee0af889ad7d257c033531d7cc",
+          "muse"
+        ],
+        [
+          "d96414f7f4365fedeef98dacc5055f7ab4fa192b4c968d22a4b19f02e7e4d95c",
+          "beam"
+        ],
+        [
+          "97f2b8dc1c7d48018a4473704e2126360fcdb29c1583137c0bc9efed2bc4800b",
+          "large3"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large3"
+        ],
+        [
+          "dc2c6c255b88b5fc2d984afd4983b95470aac3a559b1415a6d560472a575513e",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "92f6ae31a848a0ad31e14659dac535d6332725e3284b2d6319f4a4f0c884a427",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large3"
+        ],
+        [
+          "13bf65726838ce9683d11f07a6d1060c7d6e94ba3ccc66e1bdd44de7878022b3",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        95,
+        233,
+        283,
+        345,
+        401,
+        475,
+        564,
+        683,
+        836,
+        1009,
+        1314,
+        1749,
+        2103,
+        2130,
+        2159,
+        2863
+      ],
+      "completion_tokens": 15565,
+      "task_id": "a8aa4eae103d42f8828286dfaeb1fbd1",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 3.533878497999467,
+      "repetition_seconds": [
+        3.533878497999467
+      ],
+      "examples_per_second": 4.527603314335119,
+      "completion_tokens_per_second": 4404.509099226633,
+      "peak_allocated_GB": 58.649073152,
+      "max_mean_nll_difference": 0.005950367894824282,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "longest",
+      "batch_size": 1,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.7566001750001305,
+      "repetition_seconds": [
+        4.7566001750001305
+      ],
+      "examples_per_second": 3.3637470906411764,
+      "completion_tokens_per_second": 6888.954041633129,
+      "peak_allocated_GB": 26.090241536,
+      "max_mean_nll_difference": 0.0,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "longest",
+      "batch_size": 2,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 3.316712385001665,
+      "repetition_seconds": [
+        3.316712385001665
+      ],
+      "examples_per_second": 4.824054106214569,
+      "completion_tokens_per_second": 9879.662809527437,
+      "peak_allocated_GB": 28.262927872,
+      "max_mean_nll_difference": 0.003812092356118235,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "longest",
+      "batch_size": 4,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 3.3391200519999984,
+      "repetition_seconds": [
+        3.3391200519999984
+      ],
+      "examples_per_second": 4.791681566051105,
+      "completion_tokens_per_second": 9813.363847272663,
+      "peak_allocated_GB": 32.602007552,
+      "max_mean_nll_difference": 0.003812092356118235,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "longest",
+      "batch_size": 8,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 3.3031055110004672,
+      "repetition_seconds": [
+        3.3031055110004672
+      ],
+      "examples_per_second": 4.843926404020261,
+      "completion_tokens_per_second": 9920.361275433495,
+      "peak_allocated_GB": 41.284362752,
+      "max_mean_nll_difference": 0.003812092356118235,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "workload": "longest",
+      "batch_size": 16,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2294,
+        2294,
+        2294,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2310,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863,
+        2863
+      ],
+      "completion_tokens": 32768,
+      "task_id": "61ca40d2d31f4ebbbc497217db7aa29e",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 3.7573130239998136,
+      "repetition_seconds": [
+        3.7573130239998136
+      ],
+      "examples_per_second": 4.258362265214556,
+      "completion_tokens_per_second": 8721.12591915941,
+      "peak_allocated_GB": 58.649073152,
+      "max_mean_nll_difference": 0.0023506808503614973,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "representative",
+      "batch_size": 1,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "large"
+        ],
+        [
+          "34ccccdbc1b569d5ef264c79687286e77c1bae306f65e19e0363d25cd480f2d9",
+          "inkling"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "nemotron"
+        ],
+        [
+          "fc0f1b11d05423c3aedfcc8b47a4b851ef30a30d61a8e5780706b2177cc3f87b",
+          "inkling"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large"
+        ],
+        [
+          "2b34061c8d8c674dbff91da9dabccbf250a6ae7c9c000b7c8b74b6a9997c15ec",
+          "ergo"
+        ],
+        [
+          "9648ed3e333864b2a52bb778fd321de918c7aad129664b3f5b05e302bbedc609",
+          "beam"
+        ],
+        [
+          "4447a3390fa6aacefabd1d50ed5bf7be8b73115e777bead79b6dea30d18bfa87",
+          "muse"
+        ],
+        [
+          "60d4cccf816714b3233f5941778dacd0d2661ca94bf22ab5ba674fb0782a471d",
+          "maverick"
+        ],
+        [
+          "bf435924e4d40e040821b84628817b8adea3ed8430079e7187398c4e4b897933",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "90290354abd55b2ee6b7bb752f66b72c72de3f5805d694c0f2937f422da18aff",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large"
+        ],
+        [
+          "77ba7c3620294ffe5504d215e1e9c411888e5be457f93f1831831390040341b1",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        141,
+        268,
+        314,
+        372,
+        423,
+        497,
+        583,
+        694,
+        832,
+        996,
+        1243,
+        1663,
+        2151,
+        2181,
+        2210,
+        2821
+      ],
+      "completion_tokens": 14900,
+      "task_id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 1.9185837379991426,
+      "repetition_seconds": [
+        1.9185837379991426
+      ],
+      "examples_per_second": 8.339484841399791,
+      "completion_tokens_per_second": 7766.145258553556,
+      "peak_allocated_GB": 45.05629952,
+      "max_mean_nll_difference": 0.0,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "representative",
+      "batch_size": 2,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "large"
+        ],
+        [
+          "34ccccdbc1b569d5ef264c79687286e77c1bae306f65e19e0363d25cd480f2d9",
+          "inkling"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "nemotron"
+        ],
+        [
+          "fc0f1b11d05423c3aedfcc8b47a4b851ef30a30d61a8e5780706b2177cc3f87b",
+          "inkling"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large"
+        ],
+        [
+          "2b34061c8d8c674dbff91da9dabccbf250a6ae7c9c000b7c8b74b6a9997c15ec",
+          "ergo"
+        ],
+        [
+          "9648ed3e333864b2a52bb778fd321de918c7aad129664b3f5b05e302bbedc609",
+          "beam"
+        ],
+        [
+          "4447a3390fa6aacefabd1d50ed5bf7be8b73115e777bead79b6dea30d18bfa87",
+          "muse"
+        ],
+        [
+          "60d4cccf816714b3233f5941778dacd0d2661ca94bf22ab5ba674fb0782a471d",
+          "maverick"
+        ],
+        [
+          "bf435924e4d40e040821b84628817b8adea3ed8430079e7187398c4e4b897933",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "90290354abd55b2ee6b7bb752f66b72c72de3f5805d694c0f2937f422da18aff",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large"
+        ],
+        [
+          "77ba7c3620294ffe5504d215e1e9c411888e5be457f93f1831831390040341b1",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        141,
+        268,
+        314,
+        372,
+        423,
+        497,
+        583,
+        694,
+        832,
+        996,
+        1243,
+        1663,
+        2151,
+        2181,
+        2210,
+        2821
+      ],
+      "completion_tokens": 14900,
+      "task_id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 1.823916339999414,
+      "repetition_seconds": [
+        1.823916339999414
+      ],
+      "examples_per_second": 8.772332178352622,
+      "completion_tokens_per_second": 8169.234341090879,
+      "peak_allocated_GB": 48.267031552,
+      "max_mean_nll_difference": 0.0855708170927052,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "representative",
+      "batch_size": 4,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "large"
+        ],
+        [
+          "34ccccdbc1b569d5ef264c79687286e77c1bae306f65e19e0363d25cd480f2d9",
+          "inkling"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "nemotron"
+        ],
+        [
+          "fc0f1b11d05423c3aedfcc8b47a4b851ef30a30d61a8e5780706b2177cc3f87b",
+          "inkling"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large"
+        ],
+        [
+          "2b34061c8d8c674dbff91da9dabccbf250a6ae7c9c000b7c8b74b6a9997c15ec",
+          "ergo"
+        ],
+        [
+          "9648ed3e333864b2a52bb778fd321de918c7aad129664b3f5b05e302bbedc609",
+          "beam"
+        ],
+        [
+          "4447a3390fa6aacefabd1d50ed5bf7be8b73115e777bead79b6dea30d18bfa87",
+          "muse"
+        ],
+        [
+          "60d4cccf816714b3233f5941778dacd0d2661ca94bf22ab5ba674fb0782a471d",
+          "maverick"
+        ],
+        [
+          "bf435924e4d40e040821b84628817b8adea3ed8430079e7187398c4e4b897933",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "90290354abd55b2ee6b7bb752f66b72c72de3f5805d694c0f2937f422da18aff",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large"
+        ],
+        [
+          "77ba7c3620294ffe5504d215e1e9c411888e5be457f93f1831831390040341b1",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        141,
+        268,
+        314,
+        372,
+        423,
+        497,
+        583,
+        694,
+        832,
+        996,
+        1243,
+        1663,
+        2151,
+        2181,
+        2210,
+        2821
+      ],
+      "completion_tokens": 14900,
+      "task_id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 2.1150860829984595,
+      "repetition_seconds": [
+        2.1150860829984595
+      ],
+      "examples_per_second": 7.564703927944882,
+      "completion_tokens_per_second": 7044.630532898671,
+      "peak_allocated_GB": 54.694934528,
+      "max_mean_nll_difference": 0.10669127789728972,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "representative",
+      "batch_size": 8,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "large"
+        ],
+        [
+          "34ccccdbc1b569d5ef264c79687286e77c1bae306f65e19e0363d25cd480f2d9",
+          "inkling"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "nemotron"
+        ],
+        [
+          "fc0f1b11d05423c3aedfcc8b47a4b851ef30a30d61a8e5780706b2177cc3f87b",
+          "inkling"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large"
+        ],
+        [
+          "2b34061c8d8c674dbff91da9dabccbf250a6ae7c9c000b7c8b74b6a9997c15ec",
+          "ergo"
+        ],
+        [
+          "9648ed3e333864b2a52bb778fd321de918c7aad129664b3f5b05e302bbedc609",
+          "beam"
+        ],
+        [
+          "4447a3390fa6aacefabd1d50ed5bf7be8b73115e777bead79b6dea30d18bfa87",
+          "muse"
+        ],
+        [
+          "60d4cccf816714b3233f5941778dacd0d2661ca94bf22ab5ba674fb0782a471d",
+          "maverick"
+        ],
+        [
+          "bf435924e4d40e040821b84628817b8adea3ed8430079e7187398c4e4b897933",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "90290354abd55b2ee6b7bb752f66b72c72de3f5805d694c0f2937f422da18aff",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large"
+        ],
+        [
+          "77ba7c3620294ffe5504d215e1e9c411888e5be457f93f1831831390040341b1",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        141,
+        268,
+        314,
+        372,
+        423,
+        497,
+        583,
+        694,
+        832,
+        996,
+        1243,
+        1663,
+        2151,
+        2181,
+        2210,
+        2821
+      ],
+      "completion_tokens": 14900,
+      "task_id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 2.6880445440001495,
+      "repetition_seconds": [
+        2.6880445440001495
+      ],
+      "examples_per_second": 5.952282314559409,
+      "completion_tokens_per_second": 5543.0629054334495,
+      "peak_allocated_GB": 67.546845696,
+      "max_mean_nll_difference": 0.10669127789728972,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "representative",
+      "batch_size": 16,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "e39cdfa140aa90913f9cacc15862fec3738dd1374d13befb4cb4e1b813859f94",
+          "large"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "large"
+        ],
+        [
+          "34ccccdbc1b569d5ef264c79687286e77c1bae306f65e19e0363d25cd480f2d9",
+          "inkling"
+        ],
+        [
+          "97655745dc8a1ce1e7ca91023fe62b818b74671c42c62dcf8570978ed5c8673b",
+          "nemotron"
+        ],
+        [
+          "fc0f1b11d05423c3aedfcc8b47a4b851ef30a30d61a8e5780706b2177cc3f87b",
+          "inkling"
+        ],
+        [
+          "f01164f875ae515ccad4ea0b9378d4784dc2e816797ff0bea5b6064802674ab0",
+          "large"
+        ],
+        [
+          "2b34061c8d8c674dbff91da9dabccbf250a6ae7c9c000b7c8b74b6a9997c15ec",
+          "ergo"
+        ],
+        [
+          "9648ed3e333864b2a52bb778fd321de918c7aad129664b3f5b05e302bbedc609",
+          "beam"
+        ],
+        [
+          "4447a3390fa6aacefabd1d50ed5bf7be8b73115e777bead79b6dea30d18bfa87",
+          "muse"
+        ],
+        [
+          "60d4cccf816714b3233f5941778dacd0d2661ca94bf22ab5ba674fb0782a471d",
+          "maverick"
+        ],
+        [
+          "bf435924e4d40e040821b84628817b8adea3ed8430079e7187398c4e4b897933",
+          "nemotron"
+        ],
+        [
+          "9a0700e2fbf529aa62565a5745bf58a24d4d628c848c1c8ddbae5d66319f7f08",
+          "maverick"
+        ],
+        [
+          "90290354abd55b2ee6b7bb752f66b72c72de3f5805d694c0f2937f422da18aff",
+          "beam"
+        ],
+        [
+          "f19980662a95f1d33912a6375bb4bc9f2fb402dce4547b14fb1e97ec49156e6d",
+          "large"
+        ],
+        [
+          "77ba7c3620294ffe5504d215e1e9c411888e5be457f93f1831831390040341b1",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        141,
+        268,
+        314,
+        372,
+        423,
+        497,
+        583,
+        694,
+        832,
+        996,
+        1243,
+        1663,
+        2151,
+        2181,
+        2210,
+        2821
+      ],
+      "completion_tokens": 14900,
+      "task_id": "1a933b15ffea4f7696f8fc8dd57da58d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "oom"
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "longest",
+      "batch_size": 1,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2348,
+        2348,
+        2348,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821
+      ],
+      "completion_tokens": 32768,
+      "task_id": "015b1bcf1f834792811fedf452e57a5d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.789387938999425,
+      "repetition_seconds": [
+        4.789387938999425
+      ],
+      "examples_per_second": 3.34071914904071,
+      "completion_tokens_per_second": 6841.792817235374,
+      "peak_allocated_GB": 45.049952768,
+      "max_mean_nll_difference": 0.0,
+      "agrees_with_batch1": true
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "longest",
+      "batch_size": 2,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2348,
+        2348,
+        2348,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821
+      ],
+      "completion_tokens": 32768,
+      "task_id": "015b1bcf1f834792811fedf452e57a5d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.658817508001448,
+      "repetition_seconds": [
+        4.658817508001448
+      ],
+      "examples_per_second": 3.434347873150267,
+      "completion_tokens_per_second": 7033.544444211747,
+      "peak_allocated_GB": 48.261444096,
+      "max_mean_nll_difference": 0.12130736337780945,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "longest",
+      "batch_size": 4,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2348,
+        2348,
+        2348,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821
+      ],
+      "completion_tokens": 32768,
+      "task_id": "015b1bcf1f834792811fedf452e57a5d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.755467458999192,
+      "repetition_seconds": [
+        4.755467458999192
+      ],
+      "examples_per_second": 3.3645483094878053,
+      "completion_tokens_per_second": 6890.594937831025,
+      "peak_allocated_GB": 54.688483328,
+      "max_mean_nll_difference": 0.16084974880413938,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "longest",
+      "batch_size": 8,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2348,
+        2348,
+        2348,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821
+      ],
+      "completion_tokens": 32768,
+      "task_id": "015b1bcf1f834792811fedf452e57a5d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "ok",
+      "seconds": 4.204212746999474,
+      "repetition_seconds": [
+        4.204212746999474
+      ],
+      "examples_per_second": 3.805706552652247,
+      "completion_tokens_per_second": 7794.087019831802,
+      "peak_allocated_GB": 67.539850752,
+      "max_mean_nll_difference": 0.16084974880413938,
+      "agrees_with_batch1": false
+    },
+    {
+      "production_max_token_nll_difference": 0.0,
+      "model": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "workload": "longest",
+      "batch_size": 16,
+      "examples": 16,
+      "prompt_response_keys": [
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large3"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "large"
+        ],
+        [
+          "00b8f3b42e505f30ba6a3d1bca0a553b45c914278ffc8f5a41df2478b7137070",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "beam"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "nemotron"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "muse"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "ergo"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "inkling"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large3"
+        ],
+        [
+          "3983aba899c928faad77c571f100d99155379a1a7408d1c62b28dd909cbeab3d",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "inkling"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "nemotron"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "muse"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "large3"
+        ],
+        [
+          "f9234408a70597abd77c9c9c493b911d545bf7d1e413c5e68f4d76431bf1c553",
+          "ergo"
+        ]
+      ],
+      "total_lengths": [
+        2348,
+        2348,
+        2348,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2362,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821,
+        2821
+      ],
+      "completion_tokens": 32768,
+      "task_id": "015b1bcf1f834792811fedf452e57a5d",
+      "commit": "257d460e030ccd69d682d6fee4b1b97adf68334c",
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "dtype": "bfloat16",
+      "activation_checkpointing": {
+        "backbone": false,
+        "head": false
+      },
+      "source_sha256": "c26d6cf7b90d9c22ec5a26551ae42cd8b34b2de7940dafd54703db86b61af381",
+      "status": "oom"
+    }
+  ]
+}
