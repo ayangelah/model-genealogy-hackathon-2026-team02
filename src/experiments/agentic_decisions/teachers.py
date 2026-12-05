@@ -90,6 +90,13 @@ def body(model: str, probe: dict) -> dict:
     else:
         b["messages"] = api_messages(probe["messages"])
         b["tools"] = function_tools(probe["tools"])[0]
+        if model == TEACHERS["beam"]:
+            # beam's provider refuses earlier assistant turns without reasoning, and
+            # glaive's turns have none; one space passes its check and says nothing
+            b["messages"] = [
+                dict(m, reasoning_content=" ") if m["role"] == "assistant" else m
+                for m in b["messages"]
+            ]
     return b
 
 
