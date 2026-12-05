@@ -73,6 +73,7 @@ def main():
                 f"{best['mean_rank']:.3f}",
                 label("most_wins"),
                 f"{max(r['win_count'] for r in rows):g}/200",
+                "; ".join(cell for cell in top_cells if cell != "—"),
                 ", ".join(truth["answer_key_teachers"]["math"]) or "None",
                 ", ".join(truth["any_teachers"]) or "None (not fine-tuned)",
             ]
@@ -163,6 +164,7 @@ def main():
                 "Best mean rank",
                 "Most wins pick",
                 "Win count",
+                "Top 3 by wins",
                 "Math fine-tuning teachers",
                 "Any fine-tuning teachers",
             ],
