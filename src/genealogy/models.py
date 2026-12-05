@@ -23,11 +23,17 @@ class StudentModelMetadata:
         """Load the pinned Hugging Face checkpoint through nnterp."""
         from nnterp import StandardizedTransformer
 
+        from genealogy.model_cache import find_cached_snapshot
+
         if self.weights_only:
             raise ValueError(f"{self.id} is a weights-only checkpoint.")
         kwargs.setdefault("use_kernels", False)
+        snapshot = find_cached_snapshot(self.repo_id, self.revision)
         return StandardizedTransformer(
-            self.repo_id, revision=self.revision, dispatch=dispatch, **kwargs
+            str(snapshot) if snapshot else self.repo_id,
+            revision=self.revision,
+            dispatch=dispatch,
+            **kwargs,
         )
 
 
