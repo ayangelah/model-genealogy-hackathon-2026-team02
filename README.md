@@ -143,7 +143,9 @@ The script runs with the checkout as its working directory, its selected GPU in
 artifacts to `TASK_OUTPUT_DIR`; files left in the temporary checkout are removed.
 `--outputs` and `--workspaces` override worker storage locations. `--once` runs
 at most one task per specified GPU, useful for smoke tests. A nonzero script exit
-marks the task failed and the worker continues to the next task.
+marks the task failed and the worker continues to the next task. If output storage
+fails, the worker records the failure in SQLite when the database remains writable;
+logs or metadata on the failed storage may be incomplete.
 
 SIGINT/SIGTERM stop workers and terminate active process groups before releasing
 GPU reservations. A hard kill or host crash leaves tasks `running`, deliberately

@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     returncode INTEGER,
     error TEXT
 );
+CREATE INDEX IF NOT EXISTS queued_order
+    ON tasks(created, id) WHERE status = 'queued';
 CREATE UNIQUE INDEX IF NOT EXISTS gpu_reservation
     ON tasks(host, gpu) WHERE status = 'running';
 """
@@ -193,10 +195,13 @@ def run_process(
         start_new_session=True,
     )
     try:
-        while process.poll() is None:
-            if stop.wait(0.2):
+        while True:
+            if stop.is_set():
                 raise InterruptedError("worker interrupted")
-        return process.returncode
+            try:
+                return process.wait(timeout=0.1)
+            except subprocess.TimeoutExpired:
+                continue
     finally:
         # Also remove background children of a script that has already exited.
         try:
@@ -284,8 +289,11 @@ def execute(task: dict, repo: Path, workspaces: Path, stop: threading.Event) -> 
         code = code if code != 0 else -1
         error = traceback.format_exc()
         if created_output:
-            with (output / "stderr.log").open("a") as stderr:
-                stderr.write(error)
+            try:
+                with (output / "stderr.log").open("a") as stderr:
+                    stderr.write(error)
+            except OSError:
+                error += "\nFailed to save stderr:\n" + traceback.format_exc()
     finally:
         if created_output:
             metadata.update(
@@ -294,7 +302,12 @@ def execute(task: dict, repo: Path, workspaces: Path, stop: threading.Event) -> 
                 finished=time.time(),
                 status="succeeded" if code == 0 else "failed",
             )
-            (output / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")
+            try:
+                (output / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")
+            except OSError:
+                code = code if code else -1
+                error = (error or "") + "\nFailed to save run metadata:\n"
+                error += traceback.format_exc()
     return code, error
 
 

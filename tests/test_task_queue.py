@@ -4,9 +4,11 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 from genealogy.task_queue import Queue, execute, git, run_process, worker
 
@@ -172,6 +174,114 @@ class TaskQueueTests(unittest.TestCase):
         pid = int((self.root / "process.log").read_text().strip())
         with self.assertRaises(ProcessLookupError):
             os.kill(pid, 0)
+
+    def test_output_write_failure_is_recorded_in_database(self):
+        self.enqueue()
+        with patch.object(Path, "write_text", side_effect=OSError("disk full")):
+            worker(
+                self.queue, self.repo, ["0"], self.outputs, self.workspaces, 0.1, True
+            )
+        task = self.queue.tasks()[0]
+        self.assertEqual(task["status"], "failed")
+        self.assertNotEqual(task["returncode"], 0)
+        self.assertIn("disk full", task["error"])
+        self.assertIn("Failed to save run metadata", task["error"])
+        self.assertIsNotNone(task["finished"])
+
+    def test_log_open_failure_is_recorded_in_database(self):
+        self.enqueue()
+        with patch.object(Path, "open", side_effect=OSError("output unavailable")):
+            worker(
+                self.queue, self.repo, ["0"], self.outputs, self.workspaces, 0.1, True
+            )
+        task = self.queue.tasks()[0]
+        self.assertEqual(task["status"], "failed")
+        self.assertIn("Failed to save stderr", task["error"])
+        self.assertIn("output unavailable", task["error"])
+
+    def test_queue_import_does_not_load_model_dependencies(self):
+        subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import genealogy.task_queue,sys; "
+                "assert 'nnterp' not in sys.modules; "
+                "assert 'torch' not in sys.modules",
+            ],
+            check=True,
+        )
+
+    def test_cli_worker_continues_after_failure(self):
+        base = [
+            sys.executable,
+            "-m",
+            "genealogy.task_queue",
+            "--db",
+            str(self.queue.database),
+        ]
+        config_paths = []
+        for i, code in enumerate((7, 0)):
+            path = self.root / f"config-{i}.json"
+            path.write_text(json.dumps({"exit": code}))
+            config_paths.append(str(path))
+        ids = subprocess.check_output(
+            [
+                *base,
+                "enqueue",
+                "--repo",
+                str(self.repo),
+                "--commit",
+                self.sha,
+                "--script",
+                "task.py",
+                "--config",
+                *config_paths,
+            ],
+            text=True,
+        ).splitlines()
+        process = subprocess.Popen(
+            [
+                *base,
+                "worker",
+                "--repo",
+                str(self.repo),
+                "--gpus",
+                "0",
+                "--outputs",
+                str(self.outputs),
+                "--workspaces",
+                str(self.workspaces),
+                "--poll",
+                "0.05",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            deadline = time.monotonic() + 15
+            while any(t["status"] in ("queued", "running") for t in self.queue.tasks()):
+                self.assertIsNone(process.poll())
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.02)
+        finally:
+            process.terminate()
+            try:
+                stdout, stderr = process.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate()
+                raise
+        self.assertEqual(process.returncode, 0, (stdout, stderr))
+        tasks = json.loads(subprocess.check_output([*base, "list"], text=True))
+        self.assertEqual([task["id"] for task in tasks], ids)
+        self.assertEqual([task["status"] for task in tasks], ["failed", "succeeded"])
+        for task in tasks:
+            output = self.outputs / task["id"]
+            metadata = json.loads((output / "run.json").read_text())
+            self.assertEqual(metadata["status"], task["status"])
+            self.assertEqual(metadata["returncode"], task["returncode"])
+            self.assertTrue((output / "artifact.json").exists())
 
     def test_validation(self):
         for script in ("../task.py", "/task.py", "missing.py"):
