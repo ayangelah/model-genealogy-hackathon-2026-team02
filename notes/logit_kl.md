@@ -6,15 +6,29 @@ cross-tokenizer alignment as in ULD (arXiv 2402.12030). Code:
 
 ## Result
 
-Gated baseline (const 0.22, 0.02 on the two null students) = **62.39** (`gate_plus_const_0.22`).
+Baselines: const 0.22 everywhere scores about 61.1. With the gate (0.02 on the two
+null students) it scores **62.39** (`gate_plus_const_0.22`). The gated baseline is
+the right comparison, because every file here keeps the gate.
 
 | variant | file | dry run | vs gated 0.22 |
 |---|---|---:|---:|
-| soft CE, all four capabilities (main, unselected) | `predictions/logit_kl.json` | **63.66** | +1.27 |
+| **soft CE, family contrast (recommended)** | `predictions/logit_kl_family.json` | **65.56** | +3.17 |
+| soft CE, cross contrast (first version) | `predictions/logit_kl.json` | 63.66 | +1.27 |
 | ULD sorted-probability L1 instead of CE | `predictions/logit_kl_uld.json` | 62.05 | -0.35 |
 | soft CE, agentic left at 0.22 (chosen after the per-capability runs) | `predictions/logit_kl_no_agentic.json` | 64.42 | +2.03 |
 
-Per capability: the method scores one capability, the other three stay at 0.22,
+The family contrast fixes a defect in the cross contrast. The cross contrast
+divided each (capability, teacher) column by its RMS over all 12 students and
+subtracted the mean of the other 11. Families move by very different amounts, so
+the four near-identical Apertus students (scored against a proxy base) set the
+column. In agentic, for example, inkling had the largest D for 378bfb1c but got
+the lowest z. The family contrast first z-scores D across teachers within each
+(student, capability). It then subtracts, per teacher, the mean over the other
+base families (one vote per base) and z-scores again. The map is unchanged. This
+was one extra dry run, with no parameter sweep.
+
+Per capability (these runs use the **cross** contrast, the first version; they
+were not re-run with the family contrast): the method scores one capability, the other three stay at 0.22,
 and the null-student gate is kept. Each capability's cells use only that
 capability's probes. The probability-scale normalisation and teacher contrasts
 are also computed per capability.
@@ -30,7 +44,15 @@ The gains do not add up: four single-capability gains sum to +2.6, but all four
 together give +1.3. So the score is not a plain mean over cells. The
 `no_agentic` variant was chosen after looking at public dry runs. Treat its 64.42
 as optimistic: it is a selection over four capability-level choices on nine
-public students.
+public students. The agentic loss may come from the cross-contrast defect above.
+The family contrast moves inkling to the top in agentic for both 378bfb1c and
+fc7a68f0.
+
+Overlap with method C: across the 192 public trained-student cells, the
+family-CE probabilities correlate +0.05 with `predictions/dataset_inference.json`.
+They correlate +0.63 with the same pipeline run on hard-label NLL only
+(`--measure nll`, not dry-run). So the gain over C comes mostly from the
+normalisation, and partly from the soft teacher distributions.
 
 ## Teacher logprob support
 
@@ -80,7 +102,9 @@ The remaining texts are empty answers, from reasoning models that hit max_tokens
    each teacher's text is to learn. Then I take a z-score across the 8 teachers
    within (student, capability). The probability map is one-sided:
    p = 0.22 + 0.18·clip(z − 0.5, 0, 2) − 0.03·clip(−z − 0.5, 0, 2), clipped to
-   [0.02, 0.9]. 1332faaf and f1321ca9 get 0.02; fe289b95 gets 0.22.
+   [0.02, 0.9]. 1332faaf and f1321ca9 get 0.02; fe289b95 gets 0.22. That is the
+   cross contrast in `logit_kl.json`; see Result for the family contrast
+   (`--contrast family`).
 
 ## Confound pairs
 
@@ -103,7 +127,14 @@ The remaining texts are empty answers, from reasoning models that hit max_tokens
 - Probe counts per cell are 26–50 texts. Standard errors of D are about 0.02–0.13
   nats, against teacher-to-teacher spreads of about 0.1–1.
 - The private students are included in the prediction files (the dry run
-  ignores them). de732cc1 is left out.
+  ignores them). The 31B pair, 13b7febb and 7713b7e2, is scored against the true
+  base, in a family where the method was checked on public students. The four
+  Apertus rows (62760775, 7bfc4833, 9bce30de, f4d6b90b) use the de732cc1 proxy
+  base and are unvalidated; treat them as 0.22 unless there is other evidence.
+  de732cc1 is left out.
+- Muse alignment: `features.py` finds the answer with `s.index(text)`. A short
+  muse answer that also appears verbatim in its reasoning stream would align to
+  the reasoning span. This was not checked per record.
 
 ## Cost
 

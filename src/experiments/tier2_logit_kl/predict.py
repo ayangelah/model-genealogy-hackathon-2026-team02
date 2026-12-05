@@ -42,7 +42,7 @@ ap.add_argument("--stats", type=Path, required=True)
 ap.add_argument("--prompts", type=Path, required=True)
 ap.add_argument("--out", type=Path, required=True)
 ap.add_argument("--measure", default="ce")
-ap.add_argument("--contrast", default="cross", choices=("cross", "sibling"))
+ap.add_argument("--contrast", default="cross", choices=("cross", "sibling", "family"))
 ap.add_argument("--z0", type=float, default=0.5)
 ap.add_argument("--gain", type=float, default=0.18)
 ap.add_argument(
@@ -73,8 +73,36 @@ for s, (_, b) in students.items():
             if diffs:
                 D[(s, cap, t)] = float(np.mean(diffs))
 
+
+def zrow(x):
+    ok = ~np.isnan(x)
+    z = np.zeros_like(x)
+    if ok.sum() >= 3:
+        z[ok] = (x[ok] - x[ok].mean()) / (x[ok].std() + 1e-9)
+    return z
+
+
 X = {}
-for cap in CAPS:
+if a.contrast == "family":
+    # z within (student, cap) first, so families that move by very different
+    # amounts share a scale; then remove each teacher's mean over the OTHER
+    # bases, one vote per base, so a large family can't set the column.
+    Z = {
+        (s, cap): zrow(np.array([D.get((s, cap, t), np.nan) for t in TEACHERS]))
+        for s in students
+        for cap in CAPS
+    }
+    bases = {b for _, b in students.values()}
+    for cap in CAPS:
+        fam = {
+            b: np.mean([Z[(s, cap)] for s in students if students[s][1] == b], 0)
+            for b in bases
+        }
+        for s, (_, b) in students.items():
+            ref = np.mean([fam[o] for o in bases if o != b], 0)
+            for t, v in zip(TEACHERS, Z[(s, cap)] - ref):
+                X[(s, cap, t)] = v
+for cap in CAPS if a.contrast != "family" else ():
     for t in TEACHERS:
         col = {s: D[(s, cap, t)] for s in students if (s, cap, t) in D}
         rms = np.sqrt(np.mean(np.square(list(col.values())))) + 1e-9
@@ -92,11 +120,7 @@ preds = {}
 for s, (sid, _) in students.items():
     preds[sid] = {}
     for cap in CAPS:
-        x = np.array([X.get((s, cap, t), np.nan) for t in TEACHERS])
-        ok = ~np.isnan(x)
-        z = np.zeros_like(x)
-        if ok.sum() >= 3:
-            z[ok] = (x[ok] - x[ok].mean()) / (x[ok].std() + 1e-9)
+        z = zrow(np.array([X.get((s, cap, t), np.nan) for t in TEACHERS]))
         p = PRIOR + a.gain * np.clip(z - a.z0, 0, 2) - 0.03 * np.clip(-z - a.z0, 0, 2)
         if cap not in a.caps:
             p = np.full(len(TEACHERS), PRIOR)
