@@ -9,6 +9,16 @@
   configuration, and documentation together there; put reusable shared code in
   `src/genealogy/`. Use `src/experiments/example/` as the initial example.
 
+## GPU runtime estimates and lanes
+
+- Every new task config must include a positive `estimated_runtime_seconds`, estimated
+  by the submitting agent for total GPU reservation time including startup, model
+  loading, execution, and artifact writes. Use measured similar runs when available.
+- Estimates strictly below 120 seconds use reserved GPUs 0–1 (maximum 2 GPUs).
+  Estimates of 120 seconds or more use GPUs 2–7 (maximum 6 GPUs). No lane borrowing.
+- Existing queued tasks without estimates use the long-task lane. Running tasks
+  finish undisturbed. Estimates are scheduling hints, not automatic kill deadlines.
+
 ## GPU execution: task queue only
 
 - Route every GPU job through the shared SQLite task queue, including training,

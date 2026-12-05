@@ -126,8 +126,46 @@ class TaskQueueTests(unittest.TestCase):
 
     def enqueue(self, config=None):
         return self.queue.enqueue(
-            self.repo, self.sha, "task.py", config or {}, [sys.executable]
+            self.repo,
+            self.sha,
+            "task.py",
+            {"estimated_runtime_seconds": 120, **(config or {})},
+            [sys.executable],
         )
+
+    def test_estimates_required_and_lane_capacity(self):
+        for seconds in (None, True, 0, -1, "60", float("inf"), float("nan")):
+            with self.subTest(seconds=seconds), self.assertRaises(ValueError):
+                self.enqueue({"estimated_runtime_seconds": seconds})
+        for seconds, count in ((119, 3), (120, 7)):
+            with self.assertRaises(ValueError):
+                self.enqueue({"estimated_runtime_seconds": seconds, "gpu_count": count})
+
+    def test_lanes_boundary_no_borrowing_and_legacy(self):
+        slow = self.enqueue({"estimated_runtime_seconds": 120})
+        fast = self.enqueue({"estimated_runtime_seconds": 119, "gpu_count": 2})
+
+        def claim(gpu, available):
+            return self.queue.claim(
+                "host",
+                gpu,
+                "worker",
+                self.outputs,
+                available_gpus=available,
+                fast_gpus=["0", "1"],
+            )
+
+        self.assertIsNone(claim("0", ["2", "3"]))
+        task = claim("0", ["1", "2", "3"])
+        self.assertEqual(task["id"], fast)
+        self.assertEqual(task["gpu"], "0,1")
+        self.assertEqual(claim("2", ["3"])["id"], slow)
+        self.queue.finish(fast, "worker", 0, None)
+        legacy = self.enqueue()
+        with self.queue.connect() as db:
+            db.execute("UPDATE tasks SET config='{}' WHERE id=?", (legacy,))
+        self.assertIsNone(claim("0", ["1", "3"]))
+        self.assertEqual(claim("3", ["0", "1"])["id"], legacy)
 
     def test_username_persisted_and_legacy_schema_migrates(self):
         legacy = self.root / "legacy.db"
@@ -136,12 +174,24 @@ class TaskQueueTests(unittest.TestCase):
         with sqlite3.connect(legacy) as db:
             db.executescript(SCHEMA)
         queue = Queue(legacy)
-        queue.enqueue(self.repo, self.sha, "task.py", {}, [sys.executable], "test-user")
+        queue.enqueue(
+            self.repo,
+            self.sha,
+            "task.py",
+            {"estimated_runtime_seconds": 120},
+            [sys.executable],
+            "test-user",
+        )
         self.assertEqual(queue.tasks()[0]["github_user"], "test-user")
         self.assertEqual(Queue(legacy).tasks()[0]["github_user"], "test-user")
         with self.assertRaises(ValueError):
             queue.enqueue(
-                self.repo, self.sha, "task.py", {}, [sys.executable], "bad\nuser"
+                self.repo,
+                self.sha,
+                "task.py",
+                {"estimated_runtime_seconds": 120},
+                [sys.executable],
+                "bad\nuser",
             )
 
     def test_atomic_claims_and_gpu_reservations(self):
@@ -240,7 +290,9 @@ class TaskQueueTests(unittest.TestCase):
         self.assertEqual(artifact["version"], "pinned")
         self.assertEqual(artifact["gpu"], "GPU-test")
         self.assertEqual(artifact["commit"], self.sha)
-        self.assertEqual(artifact["config"], {"value": 42})
+        self.assertEqual(
+            artifact["config"], {"value": 42, "estimated_runtime_seconds": 120}
+        )
         self.assertIn(task_id, artifact["cwd"])
         self.assertFalse(Path(artifact["cwd"]).exists())
         self.assertIn("hello from pinned commit", (output / "stdout.log").read_text())
@@ -378,7 +430,7 @@ class TaskQueueTests(unittest.TestCase):
         config_paths = []
         for i, config in enumerate(({"exit": 7}, {"oom": True}, {"exit": 0})):
             path = self.root / f"config-{i}.json"
-            path.write_text(json.dumps(config))
+            path.write_text(json.dumps({"estimated_runtime_seconds": 120, **config}))
             config_paths.append(str(path))
         ids = subprocess.check_output(
             [
@@ -543,7 +595,11 @@ class TaskQueueTests(unittest.TestCase):
                 self.queue.enqueue(self.repo, self.sha, script, {}, [sys.executable])
         with self.assertRaises(subprocess.CalledProcessError):
             self.queue.enqueue(
-                self.repo, "missing-commit", "task.py", {}, [sys.executable]
+                self.repo,
+                "missing-commit",
+                "task.py",
+                {"estimated_runtime_seconds": 120},
+                [sys.executable],
             )
 
 

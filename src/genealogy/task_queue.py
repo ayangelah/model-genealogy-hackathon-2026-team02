@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import math
 import os
 import re
 import signal
@@ -76,6 +77,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS gpu_reservation
 """
 
 
+def validate_estimate(config: dict) -> None:
+    seconds = config.get("estimated_runtime_seconds")
+    if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError("estimated_runtime_seconds must be a positive finite number")
+    capacity = 2 if seconds < 120 else 6
+    count = config.get("gpu_count", 1)
+    if type(count) is not int or not 1 <= count <= capacity:
+        raise ValueError(f"gpu_count must be between 1 and {capacity} for this lane")
+
+
+def is_fast(config: dict) -> bool:
+    seconds = config.get("estimated_runtime_seconds")
+    return type(seconds) in (int, float) and 0 < seconds < 120
+
+
 class Queue:
     def __init__(self, database: Path):
         self.database = database.resolve()
@@ -130,6 +146,7 @@ class Queue:
         runner: list[str],
         github_user: str | None = None,
     ) -> str:
+        validate_estimate(config)
         gpu_count = config.get("gpu_count", 1)
         if type(gpu_count) is not int or not 1 <= gpu_count <= 8:
             raise ValueError("gpu_count must be an integer between 1 and 8")
@@ -174,6 +191,7 @@ class Queue:
         outputs: Path,
         executor: dict | None = None,
         available_gpus: list[str] | None = None,
+        fast_gpus: list[str] | None = None,
     ) -> dict | None:
         with self.connect() as db:
             # Avoid taking the writer lock for every idle GPU every poll. This is
@@ -196,18 +214,31 @@ class Queue:
             }
             if gpu in reserved:
                 return None
-            task = db.execute(
+            pending = db.execute(
                 "SELECT * FROM tasks WHERE status = 'queued' "
                 "ORDER BY COALESCE((SELECT priority FROM experiment_priorities "
                 "WHERE experiment_root=json_extract(tasks.config, "
-                "'$.experiment_root')), 0) DESC, created, id LIMIT 1"
-            ).fetchone()
-            if task is None:
-                return None
-            count = json.loads(task["config"]).get("gpu_count", 1)
+                "'$.experiment_root')), 0) DESC, created, id"
+            ).fetchall()
             candidates = list(dict.fromkeys([gpu, *(available_gpus or [])]))
+            if fast_gpus is not None:
+                candidates = [
+                    device
+                    for device in candidates
+                    if (device in fast_gpus) == (gpu in fast_gpus)
+                ]
             free = [device for device in candidates if device not in reserved]
-            if len(free) < count:
+            task = None
+            for candidate in pending:
+                config = json.loads(candidate["config"])
+                if fast_gpus is not None and is_fast(config) != (gpu in fast_gpus):
+                    continue
+                count = config.get("gpu_count", 1)
+                if len(free) < count:
+                    return None
+                task = candidate
+                break
+            if task is None:
                 return None
             assigned = ",".join(free[:count])
             db.execute(
@@ -306,12 +337,19 @@ def controller(
     poll: float,
     once: bool = False,
     executor: str = "process",
+    fast_gpus: list[str] | None = None,
 ):
     """Schedule and reconcile durable executors; shutdown leaves tasks running."""
     if not gpus or len(set(gpus)) != len(gpus) or poll <= 0:
         raise ValueError("provide distinct GPUs and a positive poll interval")
     if executor not in ("process", "systemd"):
         raise ValueError("unknown executor backend")
+    if fast_gpus is not None and (
+        len(fast_gpus) != 2
+        or len(set(fast_gpus)) != 2
+        or not set(fast_gpus) < set(gpus)
+    ):
+        raise ValueError("fast_gpus must contain two distinct GPUs from --gpus")
     stop = threading.Event()
     controller_id = uuid.uuid4().hex
     attempted: set[str] = set()
@@ -387,6 +425,7 @@ def controller(
                         outputs,
                         spec,
                         available_gpus=available,
+                        fast_gpus=fast_gpus,
                     )
                     if task is not None:
                         reserved.update(task["gpu"].split(","))
@@ -441,6 +480,9 @@ def main():
     run.add_argument(
         "--gpus", required=True, help="Comma-separated GPU UUIDs or indices"
     )
+    run.add_argument(
+        "--fast-gpus", help="Two reserved GPUs for estimates under 120 seconds"
+    )
     run.add_argument("--outputs", type=Path, default=Path("outputs"))
     run.add_argument(
         "--workspaces",
@@ -477,6 +519,8 @@ def main():
         configs = [json.loads(path.read_text()) for path in args.config]
         if not all(isinstance(config, dict) for config in configs):
             parser.error("configs must be JSON objects")
+        for config in configs:
+            validate_estimate(config)
         # Resolve once so a moving branch cannot split a submitted batch.
         sha = git(
             args.repo,
@@ -504,6 +548,7 @@ def main():
             args.poll,
             args.once,
             args.executor,
+            args.fast_gpus.split(",") if args.fast_gpus else None,
         )
     elif args.command == "list":
         print(json.dumps(queue.tasks(), indent=2))
