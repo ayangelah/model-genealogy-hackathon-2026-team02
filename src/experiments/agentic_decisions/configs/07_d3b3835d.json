@@ -1,0 +1,17 @@
+{
+ "label": "d3b3835d",
+ "repo": "henryac/d3b3835d3dc148b9a89afae76e9b559a",
+ "revision": "751965925d9bbcbcf4e482a4ac7646e382edfab8",
+ "jobs": [
+  {
+   "mode": "native"
+  },
+  {
+   "mode": "plain",
+   "prefix": "q"
+  }
+ ],
+ "max_new_tokens": 400,
+ "gpt_oss_max_new_tokens": 1000,
+ "batch": 16
+}
