@@ -14,6 +14,7 @@ def main():
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--commit", required=True)
     p.add_argument("--github-user", required=True)
+    p.add_argument("--workers", type=int, default=32)
     args = p.parse_args()
     source = Path(__file__).resolve().parent
     root = args.root
@@ -28,7 +29,7 @@ def main():
             str(generation),
             "--generate",
             "--workers",
-            "32",
+            str(args.workers),
             "--acknowledge-interrupted",
         ],
         check=True,
