@@ -22,6 +22,10 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+DEFAULT_DATABASE = Path(
+    "/Users/clayjones/code/model-genealogy-hackathon-2026-team02/task_queue.sqlite3"
+)
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
     id TEXT PRIMARY KEY,
@@ -429,7 +433,7 @@ worker = controller
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=Path("task_queue.sqlite3"))
+    parser.add_argument("--db", type=Path, default=DEFAULT_DATABASE)
     commands = parser.add_subparsers(dest="command", required=True)
     submit = commands.add_parser("enqueue")
     submit.add_argument("--repo", type=Path, default=Path.cwd())
