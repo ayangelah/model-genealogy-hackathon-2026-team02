@@ -32,6 +32,10 @@ def main():
         p.stem: json.loads(p.read_text()) for p in (source / "configs").glob("*.json")
     }
     receipts = root / "queue_receipts.jsonl"
+    canceled_path = root / "user_canceled_tasks.json"
+    canceled = (
+        set(json.loads(canceled_path.read_text())) if canceled_path.exists() else set()
+    )
     deadline = time.monotonic() + 6 * 3600
     while time.monotonic() < deadline:
         tasks = []
@@ -47,12 +51,12 @@ def main():
         failed = {
             task["id"]: task["status"]
             for task, _ in tasks
-            if task["status"] == "failed"
+            if task["status"] == "failed" and task["id"] not in canceled
         }
         completed = {name: count(Path(cfg["output"])) for name, cfg in configs.items()}
         total = count(root / "responses.jsonl")
         complete = (root / "generation_complete.json").exists()
-        if not failed:
+        if not failed and complete:
             for name in configs:
                 if name in pending:
                     continue

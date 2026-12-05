@@ -9,7 +9,9 @@ import hashlib
 import json
 import os
 import shlex
+import signal
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -42,11 +44,13 @@ def persist(path, obj):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--env-file", type=Path, required=True)
+    p.add_argument("--env-file", type=Path)
     p.add_argument("--generate", action="store_true")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--acknowledge-interrupted", action="store_true")
     args = p.parse_args()
+    if not 1 <= args.workers <= 64:
+        raise ValueError("workers must be between 1 and 64")
     args.output.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
     prompts_path = args.output / "prompts.jsonl"
@@ -117,14 +121,20 @@ def main():
     if not args.generate:
         return
     values = {}
-    for line in args.env_file.read_text().splitlines():
+    values["OPENROUTER_API_KEY"] = os.environ.get("OPENROUTER_API_KEY", "")
+    env_lines = args.env_file.read_text().splitlines() if args.env_file else []
+    for line in env_lines:
         if "=" in line and not line.lstrip().startswith("#"):
             k, v = line.removeprefix("export ").split("=", 1)
             if k.strip() == "OPENROUTER_API_KEY":
                 values[k.strip()] = shlex.split(v)[0]
+    if not values["OPENROUTER_API_KEY"]:
+        raise ValueError("OPENROUTER_API_KEY is missing")
     headers = {"Authorization": "Bearer " + values["OPENROUTER_API_KEY"]}
     lock = threading.Lock()
     stop = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
     reserved = 0.0
     interrupted_path = args.output / "interrupted_requests.json"
     uncertain = 0.0
@@ -170,12 +180,28 @@ def main():
                     {"teacher": teacher, "prompt_id": probe["prompt_id"], "body": body},
                 )
             try:
-                r = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers=headers,
-                    json=body,
-                    timeout=240,
-                )
+                for attempt in range(5):
+                    r = requests.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers=headers,
+                        json=body,
+                        timeout=240,
+                    )
+                    if r.status_code != 429:
+                        break
+                    with lock:
+                        persist(
+                            args.output / "rate_limit_events.jsonl",
+                            {
+                                "teacher": teacher,
+                                "prompt_id": probe["prompt_id"],
+                                "attempt": attempt,
+                                "status": 429,
+                                "time": time.time(),
+                            },
+                        )
+                    delay = min(60, max(2, int(r.headers.get("Retry-After", "10"))))
+                    time.sleep(delay)
                 r.raise_for_status()
                 raw = r.json()
                 with lock:
