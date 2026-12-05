@@ -1,0 +1,3 @@
+control(pt->it)  |D|/|B| 2.98e-01  second-order share 0.300  cos(dG,G_base) +0.075  D energy in top1/8/64 sv 0.016/0.034/0.078
+d0f25b           |D|/|B| 1.67e-02  second-order share 0.026  cos(dG,G_base) -0.059  D energy in top1/8/64 sv 0.025/0.072/0.211
+378bfb           |D|/|B| 1.96e-02  second-order share 0.037  cos(dG,G_base) -0.058  D energy in top1/8/64 sv 0.036/0.089/0.227

@@ -55,14 +55,14 @@ Layout notes:
 ## Plan
 
 1. `step1.py`: change check per family (embedding blocks, late-layer
-   matrices). The two suspected untrained copies are in it.
-2. Write `predictions_rule.md` before any teacher scoring: feature (per-token
-   embedding/unembedding delta; fallback: late-layer delta through the
-   unembedding), score (Spearman vs teacher lm_head row norms, centred across
-   the 9 teachers, on one token set shared by all 9 vocabularies), nulls
-   (shuffled token maps; the untrained copies), thresholds including
-   "too weak to call".
-3. Fetch only the shared-token rows from teacher heads.
+   matrices). The two suspected untrained copies are in it. Done.
+2. `predictions_rule.md` (v2): treat the unembedding as a program over the
+   shared token axis and score each student's edit D by its cosine with each
+   teacher's "pull" K_T, the first-order direction that moves the student's
+   token geometry toward the teacher's. `geom_check.py` measured the facts it
+   rests on, without reading any teacher.
+3. Fetch the shared-token rows of the teacher heads (`rows.py`), then score
+   and call per the rule.
 
 ## Rate limits
 
