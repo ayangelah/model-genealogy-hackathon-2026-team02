@@ -24,3 +24,4 @@
 | 2026-12-05 21:32:23 UTC | mixture_component |  | 57.6070 | 9 public |
 | 2026-12-05 21:36:45 UTC | ens_mean_ABCDEF | [1.0, 1.0, 1.0, 1.0, 1.0, 1.0] | 64.0825 | 9 public |
 | 2026-12-05 21:36:46 UTC | ens_w_ABCDEF_E2 | [1.0, 1.0, 1.0, 1.0, 2.0, 1.0] | 64.0779 | 9 public |
+| 2026-12-05 21:45:48 UTC | **OFFICIAL** const 0.22, all 43 students (id 105ea86e, user-authorized) |  | 61.2234 public / 57.3668 private | 43 |
