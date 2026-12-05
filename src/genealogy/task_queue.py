@@ -1,8 +1,9 @@
-"""Direct SQLite task queue and GPU worker (standard library only)."""
+"""Direct SQLite task queue and GPU controller (standard library only)."""
 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import signal
@@ -16,6 +17,7 @@ import time
 import traceback
 import uuid
 from collections.abc import Generator
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -311,52 +313,118 @@ def execute(task: dict, repo: Path, workspaces: Path, stop: threading.Event) -> 
     return code, error
 
 
-def worker(
+@contextmanager
+def controller_lock(database: Path) -> Generator[None]:
+    """One controller per database; kernel releases the lock on process exit."""
+    lock_path = str(database) + ".controller.lock"
+    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError(
+                f"a controller is already running for {database}"
+            ) from exc
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def controller(
     queue: Queue,
     repo: Path,
     gpus: list[str],
     outputs: Path,
     workspaces: Path,
     poll: float,
-    once: bool,
+    once: bool = False,
 ):
+    """Centrally assign tasks and collect results; executors never query SQLite."""
+    if not gpus or len(set(gpus)) != len(gpus) or poll <= 0:
+        raise ValueError("provide distinct GPUs and a positive poll interval")
     stop = threading.Event()
-    worker_id = uuid.uuid4().hex
-    failures: list[Exception] = []
+    wakeup = threading.Event()
+    controller_id = uuid.uuid4().hex
+    active: dict[str, tuple[dict, Future]] = {}
+    attempted: set[str] = set()
 
     def shutdown(_signum, _frame):
         stop.set()
+        wakeup.set()
 
-    def consume(gpu: str):
+    def finish(gpu: str):
+        task, future = active[gpu]
         try:
-            while not stop.is_set():
-                task = queue.claim(socket.gethostname(), gpu, worker_id, outputs)
-                if task:
-                    print(f"{task['id']} -> GPU {gpu}", flush=True)
-                    code, error = execute(task, repo, workspaces, stop)
-                    queue.finish(task["id"], worker_id, code, error)
-                if once:
-                    break
-                if task is None:
-                    stop.wait(poll)
-        except Exception as exc:
-            failures.append(exc)
-            stop.set()
+            code, error = future.result()
+        except Exception:
+            code, error = -1, traceback.format_exc()
+        queue.finish(task["id"], controller_id, code, error)
+        del active[gpu]
+        print(
+            f"{task['id']} -> {'succeeded' if code == 0 else 'failed'} (exit {code})",
+            flush=True,
+        )
 
-    previous = {
-        sig: signal.signal(sig, shutdown) for sig in (signal.SIGINT, signal.SIGTERM)
-    }
-    try:
-        threads = [threading.Thread(target=consume, args=(gpu,)) for gpu in gpus]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join()
-    finally:
-        for sig, handler in previous.items():
-            signal.signal(sig, handler)
-    if failures:
-        raise failures[0]
+    with controller_lock(queue.database):
+        previous = {
+            sig: signal.signal(sig, shutdown) for sig in (signal.SIGINT, signal.SIGTERM)
+        }
+        pool = ThreadPoolExecutor(max_workers=len(gpus), thread_name_prefix="task")
+        try:
+            print(
+                f"Controller {controller_id} watching {queue.database}; "
+                f"GPUs: {', '.join(gpus)}",
+                flush=True,
+            )
+            while not stop.is_set():
+                wakeup.clear()
+                for gpu in list(active):
+                    if active[gpu][1].done():
+                        finish(gpu)
+                for gpu in gpus:
+                    if stop.is_set():
+                        break
+                    if gpu in active or (once and gpu in attempted):
+                        continue
+                    attempted.add(gpu)
+                    task = queue.claim(
+                        socket.gethostname(), gpu, controller_id, outputs
+                    )
+                    if task is None:
+                        continue
+                    print(f"{task['id']} -> GPU {gpu}", flush=True)
+                    try:
+                        future = pool.submit(execute, task, repo, workspaces, stop)
+                    except Exception:
+                        queue.finish(
+                            task["id"], controller_id, -1, traceback.format_exc()
+                        )
+                        raise
+                    active[gpu] = (task, future)
+                    future.add_done_callback(lambda _future: wakeup.set())
+                if once and not active:
+                    break
+                wakeup.wait(poll)
+        finally:
+            # Keep the singleton lock until all scripts and checkouts are cleaned up.
+            stop.set()
+            pool.shutdown(wait=True)
+            cleanup_errors = []
+            try:
+                for gpu in list(active):
+                    try:
+                        finish(gpu)
+                    except Exception as exc:
+                        cleanup_errors.append(exc)
+            finally:
+                for sig, handler in previous.items():
+                    signal.signal(sig, handler)
+            if cleanup_errors:
+                raise cleanup_errors[0]
+
+
+# Compatibility for existing callers; scheduling now belongs to one controller loop.
+worker = controller
 
 
 def main():
@@ -373,7 +441,9 @@ def main():
         default=json.dumps([sys.executable]),
         help='JSON argv prefix, e.g. ["uv", "run", "--locked", "python"]',
     )
-    run = commands.add_parser("worker")
+    run = commands.add_parser(
+        "controller", aliases=["worker"], help="Continuously assign and supervise tasks"
+    )
     run.add_argument("--repo", type=Path, default=Path.cwd())
     run.add_argument(
         "--gpus", required=True, help="Comma-separated GPU UUIDs or indices"
@@ -416,11 +486,11 @@ def main():
         )
         for config in configs:
             print(queue.enqueue(args.repo, sha, args.script, config, runner))
-    elif args.command == "worker":
+    elif args.command in ("controller", "worker"):
         gpus = [gpu.strip() for gpu in args.gpus.split(",")]
         if not all(gpus) or len(set(gpus)) != len(gpus) or args.poll <= 0:
             parser.error("provide distinct GPUs and a positive poll interval")
-        worker(
+        controller(
             queue,
             args.repo.resolve(),
             gpus,

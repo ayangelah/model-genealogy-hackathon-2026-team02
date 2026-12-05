@@ -10,7 +10,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
-from genealogy.task_queue import Queue, execute, git, run_process, worker
+from genealogy.task_queue import (
+    Queue,
+    controller_lock,
+    execute,
+    git,
+    run_process,
+    worker,
+)
 
 SCRIPT = """import argparse, json, os
 from pathlib import Path
@@ -282,6 +289,85 @@ class TaskQueueTests(unittest.TestCase):
             self.assertEqual(metadata["status"], task["status"])
             self.assertEqual(metadata["returncode"], task["returncode"])
             self.assertTrue((output / "artifact.json").exists())
+
+    def test_controller_lock_excludes_duplicates_and_releases(self):
+        with controller_lock(self.queue.database):
+            with self.assertRaisesRegex(RuntimeError, "already running"):
+                with controller_lock(self.queue.database):
+                    self.fail("duplicate controller acquired lock")
+        with controller_lock(self.queue.database):
+            pass
+
+    def test_idle_controller_accepts_later_tasks_and_cleans_up_on_shutdown(self):
+        script = self.repo / "task.py"
+        script.write_text(
+            SCRIPT.replace(
+                "raise SystemExit",
+                "__import__('time').sleep(c.get('sleep', 0))\nraise SystemExit",
+            )
+        )
+        git(self.repo, "commit", "-qam", "support sleep")
+        self.sha = git(self.repo, "rev-parse", "HEAD")
+        command = [
+            sys.executable,
+            "-m",
+            "genealogy.task_queue",
+            "--db",
+            str(self.queue.database),
+            "controller",
+            "--repo",
+            str(self.repo),
+            "--gpus",
+            "0",
+            "--outputs",
+            str(self.outputs),
+            "--workspaces",
+            str(self.workspaces),
+            "--poll",
+            "0.05",
+        ]
+        log_path = self.root / "controller.log"
+        with log_path.open("w") as log:
+            process = subprocess.Popen(command, stdout=log, stderr=log)
+            try:
+                deadline = time.monotonic() + 15
+                while "watching" not in log_path.read_text():
+                    self.assertIsNone(process.poll())
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(0.02)
+                duplicate = subprocess.run(
+                    command, capture_output=True, text=True, timeout=5
+                )
+                self.assertNotEqual(duplicate.returncode, 0)
+                self.assertIn("already running", duplicate.stderr)
+                self.enqueue()
+                while self.queue.tasks()[0]["status"] != "succeeded":
+                    self.assertIsNone(process.poll())
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(0.02)
+                # The same controller stays alive and accepts another submission.
+                task_id = self.enqueue({"sleep": 60})
+                while not (self.outputs / task_id / "artifact.json").exists():
+                    self.assertIsNone(process.poll())
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(0.02)
+            finally:
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    raise
+        self.assertEqual(process.returncode, 0, log_path.read_text())
+        self.assertEqual(
+            [t["status"] for t in self.queue.tasks()], ["succeeded", "failed"]
+        )
+        self.assertEqual(list(self.workspaces.iterdir()), [])
+        metadata = json.loads((self.outputs / task_id / "run.json").read_text())
+        self.assertEqual(metadata["status"], "failed")
+        with controller_lock(self.queue.database):
+            pass
 
     def test_validation(self):
         for script in ("../task.py", "/task.py", "missing.py"):
