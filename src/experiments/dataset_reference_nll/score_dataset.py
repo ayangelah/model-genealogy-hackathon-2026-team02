@@ -133,7 +133,7 @@ def main():
             else AutoModelForCausalLM
         )
         model = cls.from_pretrained(
-            target["repo"],
+            target.get("snapshot_path", target["repo"]),
             revision=target["revision"],
             torch_dtype=torch.bfloat16,
             device_map="auto",

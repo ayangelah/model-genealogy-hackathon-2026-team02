@@ -111,3 +111,11 @@ win-share probabilities are not calibrated independent teacher-presence estimate
 
 Full posterior parameters, counts, probabilities, targets, input hashes, and scores:
 `results/dirichlet_alpha2.json`. Report: `reports/dirichlet_alpha2.html`.
+
+Cache correction: all 34 pinned private snapshots already exist under
+`/var/cache/genealogy-hackathon/hub`, with every indexed weight shard present.
+Redundant CPU downloads were stopped. Remaining tasks load those snapshots
+read-only by absolute path; HF_HOME stays `/home/team02/hf-cache` for references
+and tokenizers. No weights were copied, moved, or deleted. Existing GPU jobs and
+completed scores are preserved; resumption discovers submitted models in SQLite
+and queues only models not already submitted.
