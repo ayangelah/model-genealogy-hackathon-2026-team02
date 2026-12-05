@@ -42,3 +42,10 @@ The report opens with student-by-dataset summary tables showing the current lead
 ## Failure isolation
 
 Provider errors hold only the affected teacher/prompt pair for reconciliation. Workers continue to later requests, including requests for the same teacher. On resume, uncertain prior requests are held individually while all unattempted work proceeds. Completed outputs and prior charges are preserved. An incomplete dataset is never marked complete. A failed GPU scoring task likewise remains recorded for repair while unrelated groups and models continue through the shared queue. Final rankings still require complete, duplicate-free coverage. Explicit operator stop signals remain available.
+
+## Queue priority
+
+The user requested this experiment ahead of all other queued work. A persistent
+shared-queue priority rule matches the exact experiment root, covering current
+and future scoring batches. Existing running tasks and GPU reservations are
+preserved; the controller assigns capacity as it becomes free.

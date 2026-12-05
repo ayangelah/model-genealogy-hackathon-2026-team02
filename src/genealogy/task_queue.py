@@ -38,6 +38,12 @@ DEFAULT_DATABASE = Path(
 )
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS experiment_priorities (
+    experiment_root TEXT PRIMARY KEY,
+    priority INTEGER NOT NULL,
+    approval TEXT NOT NULL,
+    updated REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS host_telemetry (
     host TEXT PRIMARY KEY,
     payload TEXT NOT NULL
@@ -99,6 +105,21 @@ class Queue:
                 yield db
         finally:
             db.close()
+
+    def set_experiment_priority(
+        self, experiment_root: str, priority: int, approval: str
+    ):
+        """Explicit operator ordering rule; covers present and future queued tasks."""
+        if not experiment_root or type(priority) is not int or not approval.strip():
+            raise ValueError("Experiment, integer priority, and approval are required")
+        with self.connect() as db:
+            db.execute(
+                "INSERT INTO experiment_priorities VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(experiment_root) DO UPDATE SET "
+                "priority=excluded.priority, approval=excluded.approval, "
+                "updated=excluded.updated",
+                (experiment_root, priority, approval, time.time()),
+            )
 
     def enqueue(
         self,
@@ -177,7 +198,9 @@ class Queue:
                 return None
             task = db.execute(
                 "SELECT * FROM tasks WHERE status = 'queued' "
-                "ORDER BY created, id LIMIT 1"
+                "ORDER BY COALESCE((SELECT priority FROM experiment_priorities "
+                "WHERE experiment_root=json_extract(tasks.config, "
+                "'$.experiment_root')), 0) DESC, created, id LIMIT 1"
             ).fetchone()
             if task is None:
                 return None
