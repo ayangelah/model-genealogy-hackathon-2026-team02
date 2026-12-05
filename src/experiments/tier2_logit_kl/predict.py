@@ -1,7 +1,8 @@
 """Map features.py stats to predictions/logit_kl*.json (CPU, local).
 
 usage: predict.py --stats stats.jsonl --prompts prompts_all.jsonl --out F
-       [--measure ce|ce_unc|uld|nll] [--contrast cross|sibling] [--show]
+       [--measure ce|ce_unc|uld|nll] [--contrast cross|sibling] [--caps CAP ...]
+       [--show]
 
 D[s, cap, t] = mean over probes of (div(teacher || base) - div(teacher || student)),
 pid-paired; div is `measure` for the teachers with logprobs and nll (teacher-forced
@@ -44,7 +45,9 @@ ap.add_argument("--measure", default="ce")
 ap.add_argument("--contrast", default="cross", choices=("cross", "sibling"))
 ap.add_argument("--z0", type=float, default=0.5)
 ap.add_argument("--gain", type=float, default=0.18)
-ap.add_argument("--only-cap", choices=CAPS, help="other capabilities get the prior")
+ap.add_argument(
+    "--caps", nargs="+", choices=CAPS, default=CAPS, help="others get the prior"
+)
 ap.add_argument("--show", action="store_true")
 a = ap.parse_args()
 
@@ -95,7 +98,7 @@ for s, (sid, _) in students.items():
         if ok.sum() >= 3:
             z[ok] = (x[ok] - x[ok].mean()) / (x[ok].std() + 1e-9)
         p = PRIOR + a.gain * np.clip(z - a.z0, 0, 2) - 0.03 * np.clip(-z - a.z0, 0, 2)
-        if a.only_cap and cap != a.only_cap:
+        if cap not in a.caps:
             p = np.full(len(TEACHERS), PRIOR)
         preds[sid][cap] = {t: float(np.clip(v, LO, HI)) for t, v in zip(TEACHERS, p)}
         if a.show:
@@ -118,7 +121,7 @@ a.out.write_text(
                 contrast=a.contrast,
                 z0=a.z0,
                 gain=a.gain,
-                only_cap=a.only_cap,
+                caps=a.caps,
             ),
             students=preds,
         ),

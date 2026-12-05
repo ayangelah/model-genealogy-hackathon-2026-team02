@@ -1,0 +1,115 @@
+# Method G: logit-level divergence to teacher top-k (`logit_kl`)
+
+After Shi et al. (KD detection for open-weights models, arXiv 2510.02302), with
+cross-tokenizer alignment as in ULD (arXiv 2402.12030). Code:
+`src/experiments/tier2_logit_kl/`.
+
+## Result
+
+Gated baseline (const 0.22, 0.02 on the two null students) = **62.39** (`gate_plus_const_0.22`).
+
+| variant | file | dry run | vs gated 0.22 |
+|---|---|---:|---:|
+| soft CE, all four capabilities (main, unselected) | `predictions/logit_kl.json` | **63.66** | +1.27 |
+| ULD sorted-probability L1 instead of CE | `predictions/logit_kl_uld.json` | 62.05 | -0.35 |
+| soft CE, agentic left at 0.22 (chosen after the per-capability runs) | `predictions/logit_kl_no_agentic.json` | 64.42 | +2.03 |
+
+Per capability: the method scores one capability, the other three stay at 0.22,
+and the null-student gate is kept. Each capability's cells use only that
+capability's probes. The probability-scale normalisation and teacher contrasts
+are also computed per capability.
+
+| capability | file | dry run | vs gated 0.22 |
+|---|---|---:|---:|
+| reasoning | `predictions/logit_kl_only_reasoning.json` | 63.00 | +0.61 |
+| math | `predictions/logit_kl_only_math.json` | 63.72 | +1.32 |
+| IF | `predictions/logit_kl_only_IF.json` | 63.95 | +1.55 |
+| agentic | `predictions/logit_kl_only_agentic.json` | 61.56 | -0.84 |
+
+The gains do not add up: four single-capability gains sum to +2.6, but all four
+together give +1.3. So the score is not a plain mean over cells. The
+`no_agentic` variant was chosen after looking at public dry runs. Treat its 64.42
+as optimistic: it is a selection over four capability-level choices on nine
+public students.
+
+## Teacher logprob support
+
+Checked on OpenRouter with `provider.require_parameters=true`.
+
+| teacher | per-token top-k logprobs | max k | provider seen | usable texts of 200 |
+|---|---|---:|---|---:|
+| large (mistral-large-4-0) | no: Mistral returns 400 "Logprobs are not enabled for this model" (k = 20, 5, 1, or no k) | 0 | Mistral | 0 |
+| large3 (mistral-large-2512) | no: 404, no endpoint supports logprobs (k = 20, 5, 1, or no k) | 0 | none | 0 |
+| beam | yes | 20 | Nebius | 181 |
+| inkling | yes | 20 | Together | 177 |
+| muse | yes; the stream includes reasoning/control tokens, so the answer is located by string search | 20 | Nebius | 156 |
+| ergo | yes; the Wafer provider drops the first token(s), so the answer is aligned by its start | 20 | Wafer, PrimaLabs, Pareto | 171 |
+| maverick | yes | 20 | Parasail | 200 |
+| nemotron | yes | 20 | KT | 170 |
+
+The remaining texts are empty answers, from reasoning models that hit max_tokens
+1500 (13–30 per teacher), or streams that could not be aligned.
+
+## Method
+
+1. **Teacher responses.** For the 6 teachers that support logprobs, I collected
+   responses with top-20 logprobs on all 200 frozen probes: user message only,
+   temperature 0, max_tokens 1500. I skipped the planned stratified subset and
+   pre-run cost estimate because the 16-call support check showed the full set
+   would cost about $2. For large and large3, I used the frozen tier01 corpus
+   answers.
+2. **GPU scoring.** Each model was teacher-forced on prompt plus teacher answer
+   (assistant turn), and I saved the top-50 next-token ids and log-probs at each
+   answer position (`score_topk.py`, max 512 answer tokens). Models: the 3 bases;
+   public students 378bfb1c, d0f25bd6, fc7a68f0, d3b3835d, 397bf05a and
+   5ea7dcfd; 1332faaf as a null control (its D is exactly 0, so scoring is
+   deterministic); private students 13b7febb and 7713b7e2 (Gemma-31B base),
+   and 62760775, 7bfc4833, 9bce30de and f4d6b90b against de732cc1 as the
+   Apertus base proxy.
+3. **Alignment (`features.py`).** A position counts when a teacher token and a
+   model token start at the same character of the answer, which held for 90–98%
+   of teacher tokens. At each such position, CE = −Σ pT(s) log qM(s) over the
+   teacher's renormalised top-20 strings. The model probability is matched by
+   exact decoded string, with a floor of 1e-5. Large and large3 have no teacher
+   distribution, so they use the hard-label limit, NLL of the teacher text.
+   That part is tier01 method C.
+4. **Score (`predict.py`).** D = div(T‖base) − div(T‖student), paired by probe.
+   Each (capability, teacher) column is divided by its RMS over the 12 trained
+   students. From each value I subtract the mean of the other trained students
+   for that (capability, teacher), across all families. That removes how easy
+   each teacher's text is to learn. Then I take a z-score across the 8 teachers
+   within (student, capability). The probability map is one-sided:
+   p = 0.22 + 0.18·clip(z − 0.5, 0, 2) − 0.03·clip(−z − 0.5, 0, 2), clipped to
+   [0.02, 0.9]. 1332faaf and f1321ca9 get 0.02; fe289b95 gets 0.22.
+
+## Confound pairs
+
+- Logits do not separate large from large3, since neither has teacher
+  logprobs. Both are scored by NLL only, which overlaps with method C. In the
+  main file, 13 (student, capability) cells boost exactly one of the pair and 7
+  boost both.
+- Maverick and muse both have teacher logprobs. 20 cells boost exactly one
+  of them and 2 boost both. The soft signal does separate them, but nothing here
+  shows the separation is correct.
+
+## Caveats
+
+- The two Gemma-12B students get nearly identical D profiles, with maverick on
+  top in reasoning, math and IF. That is the same pattern tier01 flagged as
+  possible shared Gemma-12B drift. The four Apertus students are also nearly
+  identical (inkling and ergo on top). Either the family shares a teacher, or
+  de732cc1 is not a clean base proxy. The cross-family contrast cannot tell
+  these apart.
+- Probe counts per cell are 26–50 texts. Standard errors of D are about 0.02–0.13
+  nats, against teacher-to-teacher spreads of about 0.1–1.
+- The private students are included in the prediction files (the dry run
+  ignores them). de732cc1 is left out.
+
+## Cost
+
+- OpenRouter: **$1.66** total (support check $0.002, plus 1,200 calls). Ledger:
+  `outputs/tier2_logit_kl/spend.json` (gitignored, laptop).
+- GPU: 5 queue tasks, 30.5 GPU-minutes (about 0.5 GPU-hours). Task IDs 51433ecf,
+  ac95924e, ea29d629, c4f6a8b4, ba752869 (outputs in
+  `/home/team02/model-genealogy/outputs/<id>/`). Teacher files and stats:
+  `/home/team02/ethan-weight-fingerprint/outputs/tier2/logit_kl/`.
