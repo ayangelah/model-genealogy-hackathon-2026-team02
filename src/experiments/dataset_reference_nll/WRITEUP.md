@@ -35,6 +35,8 @@ The existing CPU generator continues at its pinned commit. The streaming sidecar
 
 ## Live partial report
 
+The report opens with student-by-dataset summary tables showing the current leading teacher, NLL drop, and complete-teacher coverage, including explicit ties and pending comparisons.
+
 `reports/partial_results.html` is a separate laptop-rendered report refreshed by the existing watcher. It shows matched student/reference NLL differences and counts for each student, dataset, and teacher. Only complete 200-prompt cells enter provisional teacher rankings and heatmaps; incomplete means are marked because scoring proceeds by sequence length. Missing teachers remain explicit. Read-only snapshots exclude failed tasks and validate pair identity, duplicates, and completed score hashes. No answer keys are read, and final-result artifacts are not modified. The report displays its last successful snapshot time and reloads every minute while visible in the browser.
 
 ## Failure isolation

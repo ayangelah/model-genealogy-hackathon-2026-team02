@@ -64,6 +64,47 @@ def render(state):
         ),
         section_id="partial-status",
     )
+    for label, datasets, section in (
+        (
+            "By student · reasoning and math",
+            ["bbh", "strategyqa", "gsm8k", "omi2"],
+            "student-reasoning-math",
+        ),
+        (
+            "By student · instruction following and agentic",
+            ["ifeval", "tuluif", "glaive", "toolbench"],
+            "student-if-agentic",
+        ),
+    ):
+        rows = []
+        for student in students:
+            values = []
+            for dataset in datasets:
+                ready = [
+                    lookup[dataset, student, teacher]
+                    for teacher in TEACHERS
+                    if lookup[dataset, student, teacher]["complete"]
+                ]
+                coverage = f"{len(ready)}/8 teachers"
+                if len(ready) < 2:
+                    values.append(f"Pending · {coverage}")
+                    continue
+                best = max(c["mean_nll_drop"] for c in ready)
+                leaders = [
+                    c["teacher"]
+                    for c in ready
+                    if abs(c["mean_nll_drop"] - best) <= 1e-8
+                ]
+                values.append(f"{' = '.join(leaders)} · {best:+.3f} · {coverage}")
+            rows.append([student[:8]] + values)
+        body += g.toggle_section(
+            label,
+            "<p>Leading teacher · NLL drop · complete teacher coverage. Leaders compare only available teachers; ties are shown explicitly.</p>"
+            + '<div style="overflow-x:auto">'
+            + table(["Student"] + [NAMES[d] for d in datasets], rows)
+            + "</div>",
+            section_id=section,
+        )
     charts = []
     for dataset in DATASETS:
         charts.append(
