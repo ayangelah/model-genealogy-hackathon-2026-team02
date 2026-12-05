@@ -1,0 +1,61 @@
+{
+  "fetched_at": "2026-12-05T20:03:50.017167+00:00",
+  "public_students": [
+    "henryac/1332faafd21c4f19a6ed208fd74dd9dd",
+    "henryac/378bfb1c096146f58c5224584dffc505",
+    "henryac/397bf05a05d141c2a3460640ebe2f226",
+    "henryac/5ea7dcfd35dc4b9d82f3d8a801486928",
+    "henryac/d0f25bd646a345d3823c4b1b238c7103",
+    "henryac/d3b3835d3dc148b9a89afae76e9b559a",
+    "henryac/f1321ca9de0140ae86ae18a27c821e39",
+    "henryac/fc7a68f0c333419bad1899a077b74179",
+    "henryac/fe289b95ac2a4133860f62031ced63dd"
+  ],
+  "runs": {
+    "zero": {
+      "public_score": 50.0,
+      "private_score": null,
+      "public_student_scores": {
+        "henryac/f1321ca9de0140ae86ae18a27c821e39": 100.0,
+        "henryac/fc7a68f0c333419bad1899a077b74179": 71.89500925119054,
+        "henryac/d3b3835d3dc148b9a89afae76e9b559a": 71.82958185707233,
+        "henryac/1332faafd21c4f19a6ed208fd74dd9dd": 100.0,
+        "henryac/d0f25bd646a345d3823c4b1b238c7103": 46.6272147910345,
+        "henryac/378bfb1c096146f58c5224584dffc505": 46.6272147910345,
+        "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 47.89539605604269,
+        "henryac/397bf05a05d141c2a3460640ebe2f226": 47.89539605604269,
+        "henryac/fe289b95ac2a4133860f62031ced63dd": 47.89539605604269
+      }
+    },
+    "sparse_prior": {
+      "public_score": 58.9852954415422,
+      "private_score": null,
+      "public_student_scores": {
+        "henryac/f1321ca9de0140ae86ae18a27c821e39": 96.56795081277964,
+        "henryac/fc7a68f0c333419bad1899a077b74179": 75.3270584384109,
+        "henryac/d3b3835d3dc148b9a89afae76e9b559a": 75.26163104429268,
+        "henryac/1332faafd21c4f19a6ed208fd74dd9dd": 96.56795081277964,
+        "henryac/d0f25bd646a345d3823c4b1b238c7103": 49.44504958252403,
+        "henryac/378bfb1c096146f58c5224584dffc505": 49.44504958252403,
+        "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 51.91630006817766,
+        "henryac/397bf05a05d141c2a3460640ebe2f226": 51.91630006817766,
+        "henryac/fe289b95ac2a4133860f62031ced63dd": 51.91630006817766
+      }
+    },
+    "half": {
+      "public_score": 48.83253549128494,
+      "private_score": null,
+      "public_student_scores": {
+        "henryac/f1321ca9de0140ae86ae18a27c821e39": 48.906149601445314,
+        "henryac/fc7a68f0c333419bad1899a077b74179": 48.76173699772263,
+        "henryac/d3b3835d3dc148b9a89afae76e9b559a": 48.747169343721396,
+        "henryac/1332faafd21c4f19a6ed208fd74dd9dd": 48.906149601445314,
+        "henryac/d0f25bd646a345d3823c4b1b238c7103": 48.728650906721604,
+        "henryac/378bfb1c096146f58c5224584dffc505": 48.728650906721604,
+        "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 48.85059429044592,
+        "henryac/397bf05a05d141c2a3460640ebe2f226": 48.85059429044592,
+        "henryac/fe289b95ac2a4133860f62031ced63dd": 48.85059429044592
+      }
+    }
+  }
+}

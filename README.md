@@ -1,5 +1,13 @@
 # Model genealogy starter
 
+Canonical repository: `https://github.com/ayangelah/genealogy-team1`.
+Local and GPU-host checkouts must use this repository as `origin` and track `main`.
+The GPU-host checkout is `/home/team02/model-genealogy`.
+
+**Watch the server task queue and all eight GPUs:** run
+`python3 scripts/watch_task_queue.py` from your local repository root.
+Press Ctrl-C to exit. See [GPU task queue](#gpu-task-queue) for options.
+
 Workspace for the Constellation Model Genealogy Hackathon. Use
 [WRITEUP.md](WRITEUP.md) to record your method and results.
 
@@ -19,7 +27,6 @@ for the official roster, allowed teachers, and submission deadline.
 | `ergo` | Ergo |
 | `maverick` | Llama 4 Maverick |
 | `large3` | Mistral Large 3 |
-| `llama405` | Llama 3.1 405B Instruct |
 | `nemotron` | NVIDIA Nemotron 3 Ultra |
 
 Public `answer_key.json` files are available on each public checkpoint's
@@ -100,6 +107,44 @@ uv run --locked python -m unittest discover -s tests
 
 ## GPU task queue
 
+Watch the server queue and all eight GPUs from your laptop (Python standard library only):
+
+```sh
+python3 scripts/watch_task_queue.py
+# One snapshot:
+python3 scripts/watch_task_queue.py --once
+```
+
+The script uses the SSH connection in the local `.env`; no `rr` command is needed.
+It reads the server database without modifying it or restarting the controller.
+Use `--interval 5` to change the refresh interval, or `--db PATH` for another server
+queue. On the server itself, use `--local --db /home/team02/model-genealogy/task_queue.sqlite3`.
+The display includes host CPU usage, GPU compute utilization, memory used/total,
+assigned task, GitHub username, runtime, queue counts, and recent failures.
+Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
+Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
+colors. The live display fits the terminal without wrapping or scrolling.
+GPU memory or activity without an assigned queue task can belong to other processes.
+
+New CLI submissions require `--github-user YOUR_GITHUB_USERNAME` (or `GITHUB_USER`).
+This is a self-reported submitter label, not authentication. The updated enqueue
+command adds the username column to existing databases automatically; old tasks
+show `unknown`. An already-running controller can continue using the added column.
+
+Runnable example configs live in `src/experiments/queue_example/`. After pulling
+this commit on the GPU host, submit both with:
+
+```sh
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 enqueue \
+  --github-user YOUR_GITHUB_USERNAME --commit HEAD \
+  --script src/experiments/queue_example/main.py \
+  --config src/experiments/queue_example/a.json src/experiments/queue_example/b.json \
+  --runner '["python3"]'
+```
+
+These examples write `result.json` to the task output directory; they do not load a model.
+
+
 **The controller should always be running on the GPU host. If it is not running,
 start it before submitting work.** The installed service restarts automatically;
 user lingering keeps it running after logout and starts it at boot.
@@ -125,14 +170,15 @@ systemctl --user enable --now genealogy-controller.service
 ```
 
 The service uses GPUs `0,1,2,3,4,5,6,7`, the repository at
-`/home/team02/genealogy-controller`, and the persistent, Git-ignored database
-`/home/team02/genealogy-controller/task_queue.sqlite3`. Enqueue and inspect server jobs
+`/home/team02/model-genealogy`, and the persistent, Git-ignored database
+`/home/team02/model-genealogy/task_queue.sqlite3`. Enqueue and inspect server jobs
 with that same explicit database path (the code's default path is on the laptop):
 
 ```sh
-uv run python -m genealogy.task_queue --db /home/team02/genealogy-controller/task_queue.sqlite3 list
-uv run python -m genealogy.task_queue --db /home/team02/genealogy-controller/task_queue.sqlite3 enqueue \
-  --commit HEAD --script src/experiments/example/run.py --config config.json
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 list
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 enqueue \
+  --github-user YOUR_GITHUB_USERNAME \
+  --commit HEAD --script src/experiments/your_experiment/main.py --config config.json
 ```
 
 Do not launch a second foreground controller alongside the service. The database
@@ -151,7 +197,7 @@ this queue's tasks, not unrelated GPU processes; use only otherwise-empty GPUs.
 
 ```sh
 # One task per JSON config; the script must exist in the specified commit.
-uv run python -m genealogy.task_queue enqueue --commit HEAD \
+uv run python -m genealogy.task_queue enqueue --github-user YOUR_GITHUB_USERNAME --commit HEAD \
   --script experiments/train.py --config configs/a.json configs/b.json \
   --runner '["uv", "run", "--locked", "python"]'
 

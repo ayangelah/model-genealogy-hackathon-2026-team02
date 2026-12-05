@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,12 @@ Path(os.environ['TASK_OUTPUT_DIR'], 'artifact.json').write_text(json.dumps({
     'cwd': os.getcwd(), 'commit': os.environ['TASK_COMMIT']}))
 print('hello from pinned commit')
 print('error stream', file=__import__('sys').stderr)
+if c.get('oom'):
+    # Simulate the uncaught CUDA exception at the subprocess boundary, without
+    # allocating GPU memory or importing torch in this standard-library test.
+    class OutOfMemoryError(RuntimeError):
+        pass
+    raise OutOfMemoryError('CUDA out of memory. Tried to allocate 1.00 GiB')
 raise SystemExit(c.get('exit', 0))
 """
 
@@ -56,6 +63,21 @@ class TaskQueueTests(unittest.TestCase):
         return self.queue.enqueue(
             self.repo, self.sha, "task.py", config or {}, [sys.executable]
         )
+
+    def test_username_persisted_and_legacy_schema_migrates(self):
+        legacy = self.root / "legacy.db"
+        from genealogy.task_queue import SCHEMA
+
+        with sqlite3.connect(legacy) as db:
+            db.executescript(SCHEMA)
+        queue = Queue(legacy)
+        queue.enqueue(self.repo, self.sha, "task.py", {}, [sys.executable], "test-user")
+        self.assertEqual(queue.tasks()[0]["github_user"], "test-user")
+        self.assertEqual(Queue(legacy).tasks()[0]["github_user"], "test-user")
+        with self.assertRaises(ValueError):
+            queue.enqueue(
+                self.repo, self.sha, "task.py", {}, [sys.executable], "bad\nuser"
+            )
 
     def test_atomic_claims_and_gpu_reservations(self):
         for _ in range(12):
@@ -227,14 +249,16 @@ class TaskQueueTests(unittest.TestCase):
             str(self.queue.database),
         ]
         config_paths = []
-        for i, code in enumerate((7, 0)):
+        for i, config in enumerate(({"exit": 7}, {"oom": True}, {"exit": 0})):
             path = self.root / f"config-{i}.json"
-            path.write_text(json.dumps({"exit": code}))
+            path.write_text(json.dumps(config))
             config_paths.append(str(path))
         ids = subprocess.check_output(
             [
                 *base,
                 "enqueue",
+                "--github-user",
+                "test-user",
                 "--repo",
                 str(self.repo),
                 "--commit",
@@ -282,7 +306,17 @@ class TaskQueueTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0, (stdout, stderr))
         tasks = json.loads(subprocess.check_output([*base, "list"], text=True))
         self.assertEqual([task["id"] for task in tasks], ids)
-        self.assertEqual([task["status"] for task in tasks], ["failed", "succeeded"])
+        self.assertEqual(
+            [task["status"] for task in tasks], ["failed", "failed", "succeeded"]
+        )
+        self.assertEqual(len({task["gpu"] for task in tasks}), 1)
+        oom_output = self.outputs / ids[1]
+        self.assertIn(
+            "OutOfMemoryError: CUDA out of memory",
+            (oom_output / "stderr.log").read_text(),
+        )
+        self.assertNotEqual(tasks[1]["returncode"], 0)
+        self.assertEqual(list(self.workspaces.iterdir()), [])
         for task in tasks:
             output = self.outputs / task["id"]
             metadata = json.loads((output / "run.json").read_text())

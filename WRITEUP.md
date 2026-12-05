@@ -1,19 +1,53 @@
-# Team and method
+# Team02 results
 
-Team members:
+![Public baseline scores](src/experiments/manifest_baseline/scores.svg)
 
-Describe your idea and how you implemented it.
+| Forecast for every allowed teacher and capability | Public score / 100 |
+| --- | ---: |
+| Probability 0 | 50.000000 |
+| Probability 0.125 | **58.985295** |
+| Probability 0.5 | 48.832535 |
 
-## Reproduce
+Same nine public students in every dry run. These are constant-prior controls,
+not inferred teacher assignments. No private evaluation or official submission.
+Server aggregate scores are reported directly, not averaged from per-student scores.
 
-- Code commit and exact command:
-- Model IDs and commit revisions:
-- Probe data, transformations, and any other data or APIs used:
-- Random seeds (if applicable):
-- Hardware, runtime, and approximate cost:
+## Methods & Config
 
-## Results and limitations
+| Item | Setting / evidence |
+| --- | --- |
+| Manifest | https://llmgenealogy.com/v1/challenge; fetched 2026-12-05 20:03:50 UTC |
+| Guide | https://llmgenealogy.com/guide; read published application bundle because browser host was unavailable |
+| Roster | 42 students: 9 public, 33 private; all IDs present in local metadata |
+| Allowed teachers | large, beam, inkling, muse, ergo, maverick, large3, nemotron |
+| Roster correction | Removed stale llama405 from shared allowed-teacher metadata and README |
+| Capabilities | reasoning, math, IF, agentic |
+| Hypothesis | Sparse constant priors provide a stronger starting control than zero or 0.5 |
+| Evaluation | Three public-only POST requests with dry_run=true; identical full public roster |
+| Labels / leakage | No answer keys, teacher outputs, or student weights read in this experiment; best baseline selected on this public development set |
+| Forecast semantics | Teacher-wide probability applies to all capabilities; independent probabilities do not imply exactly one teacher |
+| Model loads / seeds | None; deterministic constant predictions |
+| Hardware / runtime / cost | Local CPU API client; under one second for three dry runs; no GPU or OpenRouter calls |
+| Assigned node check | Eight GPUs at 0 MiB and 0% utilization; controller active; queue empty |
+| OpenRouter budget check | $0 spent, $500 remaining at check; no key needed for these controls |
+| Deadline | 2026-12-06 02:30 UTC / December 5, 18:30 Pacific |
+| Cooldown schedule | 1,800 seconds; 300 seconds from 02:00 UTC / 18:00 Pacific |
+| Official submission | Requires all 42 students and explicit user approval; none sent |
+| Existing independent work | Weight-fingerprint experiment remains separate; no answer keys opened, preserving its blind evaluation |
 
-Report scores on your labeled development examples and describe the evaluation
-you used. Include what failed and any overlap between training, reference, and
-evaluation data.
+Implementation: `src/experiments/manifest_baseline/main.py`. Public score receipts
+and full public student IDs: `src/experiments/manifest_baseline/results.json`.
+Full manifest and submitted dry-run payloads: ignored
+`outputs/manifest_baseline/2026-12-05-initial/`.
+
+```sh
+uv sync --locked --python 3.11
+GENEALOGY_SERVER_URL=https://llmgenealogy.com uv run --env-file .env --locked python \
+  src/experiments/manifest_baseline/main.py \
+  --output outputs/manifest_baseline/NEW-RUN
+```
+
+The runner fetches the authoritative roster for each run, records local teacher
+drift, and has no official-submission option. It stops on HTTP errors and reports
+Retry-After without automatically retrying. Secrets remain in the ignored `.env`.
+No claim of private-set performance or capability-specific identification yet.

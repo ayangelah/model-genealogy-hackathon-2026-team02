@@ -6,6 +6,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import signal
 import socket
 import sqlite3
@@ -58,6 +59,10 @@ class Queue:
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
             db.executescript(SCHEMA)
+            db.execute("BEGIN IMMEDIATE")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
+            if "github_user" not in columns:
+                db.execute("ALTER TABLE tasks ADD COLUMN github_user TEXT")
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection]:
@@ -76,7 +81,12 @@ class Queue:
         script: str,
         config: dict[str, Any],
         runner: list[str],
+        github_user: str | None = None,
     ) -> str:
+        if github_user is not None and not re.fullmatch(
+            r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", github_user
+        ):
+            raise ValueError("github_user must be a GitHub username without @")
         if not runner or not all(isinstance(arg, str) and arg for arg in runner):
             raise ValueError("runner must be a nonempty JSON array of strings")
         script_path = Path(script)
@@ -92,8 +102,8 @@ class Queue:
         task_id = uuid.uuid4().hex
         with self.connect() as db:
             db.execute(
-                "INSERT INTO tasks(id, commit_sha, script, config, runner, created) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO tasks(id, commit_sha, script, config, runner, created, "
+                "github_user) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
                     task_id,
                     sha,
@@ -101,6 +111,7 @@ class Queue:
                     json.dumps(config),
                     json.dumps(runner),
                     time.time(),
+                    github_user,
                 ),
             )
         return task_id
@@ -253,6 +264,7 @@ def execute(task: dict, repo: Path, workspaces: Path, stop: threading.Event) -> 
                 TASK_OUTPUT_DIR=str(output),
                 TASK_CONFIG=str(config_path),
                 TASK_COMMIT=task["commit_sha"],
+                TASK_GITHUB_USER=task.get("github_user") or "",
             )
             for command in (
                 [
@@ -439,6 +451,11 @@ def main():
     submit.add_argument("--repo", type=Path, default=Path.cwd())
     submit.add_argument("--commit", required=True)
     submit.add_argument("--script", required=True)
+    submit.add_argument(
+        "--github-user",
+        default=os.environ.get("GITHUB_USER"),
+        help="Submitter GitHub username (or set GITHUB_USER)",
+    )
     submit.add_argument("--config", type=Path, required=True, nargs="+")
     submit.add_argument(
         "--runner",
@@ -474,6 +491,8 @@ def main():
     args = parser.parse_args()
     queue = Queue(args.db)
     if args.command == "enqueue":
+        if not args.github_user:
+            parser.error("enqueue requires --github-user or GITHUB_USER")
         runner = json.loads(args.runner)
         if not isinstance(runner, list):
             parser.error("--runner must be a JSON array")
@@ -489,7 +508,11 @@ def main():
             f"{args.commit}^{{commit}}",
         )
         for config in configs:
-            print(queue.enqueue(args.repo, sha, args.script, config, runner))
+            print(
+                queue.enqueue(
+                    args.repo, sha, args.script, config, runner, args.github_user
+                )
+            )
     elif args.command in ("controller", "worker"):
         gpus = [gpu.strip() for gpu in args.gpus.split(",")]
         if not all(gpus) or len(set(gpus)) != len(gpus) or args.poll <= 0:
