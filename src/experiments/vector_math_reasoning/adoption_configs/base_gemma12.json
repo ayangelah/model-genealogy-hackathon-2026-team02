@@ -1,0 +1,9 @@
+{
+ "label": "base_gemma12",
+ "repo": "google/gemma-4-12B-it",
+ "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+ "cache": "team",
+ "questions_path": "/home/team02/model-genealogy/vector_math/results/reasoning/adoption/questions.jsonl",
+ "out_dir": "/home/team02/model-genealogy/vector_math/results/reasoning/adoption/scores",
+ "batch": 8
+}

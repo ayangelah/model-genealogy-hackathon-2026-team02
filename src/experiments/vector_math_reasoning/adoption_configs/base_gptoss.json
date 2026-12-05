@@ -1,0 +1,9 @@
+{
+ "label": "base_gptoss",
+ "repo": "openai/gpt-oss-20b",
+ "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+ "cache": "team",
+ "questions_path": "/home/team02/model-genealogy/vector_math/results/reasoning/adoption/questions.jsonl",
+ "out_dir": "/home/team02/model-genealogy/vector_math/results/reasoning/adoption/scores",
+ "batch": 8
+}
