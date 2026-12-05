@@ -245,7 +245,9 @@ def main():
             [[c, sum(r["counts"])] + r["counts"] for c, r in categories.items()],
         )
         body += g.toggle_section(
-            "Student " + student, content, section_id="student-" + student
+            f"Student {student} · Brier {result['by_student'][student]:.6f} · {100 * result['by_student'][student] / total_error:.1f}% of total error",
+            content,
+            section_id="student-" + student,
         )
     body += g.chart_grid(charts)
     method_rows = [[k, v] for k, v in result["definitions"].items()]
