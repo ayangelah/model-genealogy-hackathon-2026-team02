@@ -56,6 +56,7 @@ def main():
                 label("most_wins"),
                 f"{max(r['win_count'] for r in rows):g}/200",
                 ", ".join(truth["answer_key_teachers"]["math"]) or "None",
+                ", ".join(truth["any_teachers"]) or "None (not fine-tuned)",
             ]
         )
         capabilities = [
@@ -144,11 +145,13 @@ def main():
                 "Best mean rank",
                 "Most wins pick",
                 "Win count",
-                "Math key",
+                "Math fine-tuning teachers",
+                "Any fine-tuning teachers",
             ],
             student_summary,
         ),
         section_id="predictions",
+        description="Fine-tuning teachers come from the answer key. Any includes every capability; None identifies the untouched controls.",
     )
     body += "".join(sections)
     body += g.toggle_section(
