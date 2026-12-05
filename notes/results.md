@@ -20,3 +20,5 @@
 | 2026-12-05 21:19:03 UTC | discriminator |  | 63.4328 | 9 public |
 | 2026-12-05 21:20:31 UTC | ens_mean_ABCDE | [1.0, 1.0, 1.0, 1.0, 1.0] | 63.8878 | 9 public |
 | 2026-12-05 21:20:31 UTC | ens_w_E2 | [1.0, 1.0, 1.0, 1.0, 2.0] | 63.8817 | 9 public |
+| 2026-12-05 21:32:15 UTC | mixture |  | 63.1986 | 9 public |
+| 2026-12-05 21:32:23 UTC | mixture_component |  | 57.6070 | 9 public |
