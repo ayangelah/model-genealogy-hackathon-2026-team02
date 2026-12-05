@@ -138,13 +138,16 @@ def main():
                     r["wins"],
                     r["tied_wins"],
                 ]
-                for r in data["rankings"]
+                for r in sorted(
+                    data["rankings"],
+                    key=lambda r: (-r["wins"], -r["mean_nll_drop"], r["teacher"]),
+                )
             ]
             content += g.toggle_section(
                 caption,
                 table(
                     [
-                        "Rank",
+                        "NLL rank",
                         "Teacher",
                         "Mean NLL improvement ↑",
                         "Mean student NLL ↓",
@@ -204,7 +207,7 @@ def main():
             [
                 [
                     "Ranking",
-                    "Descending mean(reference NLL − student NLL), preserving the reference-based scoring method. Raw student NLL is also shown.",
+                    "Tables sort by outright wins descending, breaking ties by mean NLL improvement descending. NLL rank retains the original mean(reference NLL − student NLL) ranking. Raw student NLL is also shown.",
                 ],
                 [
                     "Win",
