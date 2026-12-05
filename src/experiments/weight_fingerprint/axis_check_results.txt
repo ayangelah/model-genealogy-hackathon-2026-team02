@@ -1,0 +1,24 @@
+== gptoss: cos(contrast, common) -0.046  |con|/|common| 0.041
+  common         ergo:+0.1218 maverick:+0.1084 large:+0.0726 large3:+0.0340 nemotron:+0.0311 beam:+0.0194 muse:-0.0155 inkling:-0.1557
+  contrast       inkling:+0.0113 muse:+0.0066 beam:+0.0038 large:+0.0016 nemotron:+0.0010 large3:+0.0009 maverick:-0.0043 ergo:-0.0059
+  contrast-perp  muse:+0.0058 large:+0.0049 beam:+0.0047 inkling:+0.0042 large3:+0.0025 nemotron:+0.0025 maverick:+0.0007 ergo:-0.0004
+  a              ergo:+0.1217 maverick:+0.1083 large:+0.0728 large3:+0.0341 nemotron:+0.0312 beam:+0.0196 muse:-0.0153 inkling:-0.1554
+  b              ergo:+0.1217 maverick:+0.1082 large:+0.0724 large3:+0.0339 nemotron:+0.0310 beam:+0.0192 muse:-0.0158 inkling:-0.1558
+  pull-cos eig share [0.506 0.167 0.118 0.069]  min offdiag -0.343
+  edit energy in top 5/50 hidden columns: 0.026/0.068 of 2880
+== g12: cos(contrast, common) -0.163  |con|/|common| 0.831
+  common         nemotron:+0.0047 large3:-0.0017 ergo:-0.0029 large:-0.0096 beam:-0.0102 maverick:-0.0137 muse:-0.0256 inkling:-0.0325
+  contrast       inkling:+0.0009 ergo:+0.0001 beam:-0.0003 muse:-0.0004 large:-0.0006 maverick:-0.0006 large3:-0.0009 nemotron:-0.0023
+  contrast-perp  ergo:-0.0004 large3:-0.0012 nemotron:-0.0015 beam:-0.0020 large:-0.0022 maverick:-0.0029 inkling:-0.0044 muse:-0.0046
+  a              nemotron:+0.0023 large3:-0.0021 ergo:-0.0024 large:-0.0084 beam:-0.0088 maverick:-0.0119 muse:-0.0218 inkling:-0.0266
+  b              nemotron:+0.0047 large3:-0.0007 ergo:-0.0021 large:-0.0065 beam:-0.0071 maverick:-0.0094 muse:-0.0180 inkling:-0.0237
+  pull-cos eig share [0.644 0.137 0.093 0.04 ]  min offdiag 0.198
+  edit energy in top 5/50 hidden columns: 0.108/0.673 of 3840
+== g31: cos(contrast, common) -0.689  |con|/|common| 0.856
+  common         nemotron:+0.0177 large3:+0.0161 maverick:+0.0082 ergo:+0.0077 large:+0.0074 beam:+0.0047 muse:+0.0007 inkling:-0.0140
+  contrast       inkling:+0.0040 muse:-0.0028 beam:-0.0030 ergo:-0.0032 large:-0.0045 maverick:-0.0049 nemotron:-0.0077 large3:-0.0085
+  contrast-perp  nemotron:+0.0061 large3:+0.0036 ergo:+0.0030 maverick:+0.0011 large:+0.0008 beam:+0.0004 muse:-0.0032 inkling:-0.0077
+  a              nemotron:+0.0148 large3:+0.0119 ergo:+0.0067 maverick:+0.0054 large:+0.0048 beam:+0.0029 muse:-0.0023 inkling:-0.0142
+  b              nemotron:+0.0142 large3:+0.0137 maverick:+0.0073 large:+0.0066 ergo:+0.0061 beam:+0.0042 muse:+0.0018 inkling:-0.0102
+  pull-cos eig share [0.642 0.136 0.106 0.036]  min offdiag 0.137
+  edit energy in top 5/50 hidden columns: 0.165/0.802 of 5376
