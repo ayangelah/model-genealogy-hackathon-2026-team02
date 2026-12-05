@@ -1,0 +1,907 @@
+{
+  "analysis": "Post-hoc; keys previously seen; scoring and generation unchanged",
+  "input_pairs_sha256": "42b0b9d5f8209abcda103c52a987b69ed5e4f575c7826055f6ed0acc2f3ff35a",
+  "prompt_ranks_sha256": "2f11919ca908d730a01018dc52b9f066c9b9a7a3a4bdc89cfe2c624ae5b5679b",
+  "tie_policy": "Exact-score midranks; split top-1 credit across tied leaders; no unique prediction for aggregate ties",
+  "comparison": {
+    "mean_nll_drop": {
+      "distilled_students": 7,
+      "any_hits": 2,
+      "math_hits": 1,
+      "ties": 0
+    },
+    "mean_rank": {
+      "distilled_students": 7,
+      "any_hits": 4,
+      "math_hits": 3,
+      "ties": 0
+    },
+    "most_wins": {
+      "distilled_students": 7,
+      "any_hits": 4,
+      "math_hits": 3,
+      "ties": 0
+    }
+  },
+  "students": {
+    "henryac/f1321ca9de0140ae86ae18a27c821e39": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam",
+          "ergo",
+          "inkling",
+          "large",
+          "large3",
+          "maverick",
+          "muse",
+          "nemotron"
+        ],
+        "mean_rank": [
+          "beam",
+          "ergo",
+          "inkling",
+          "large",
+          "large3",
+          "maverick",
+          "muse",
+          "nemotron"
+        ],
+        "most_wins": [
+          "beam",
+          "ergo",
+          "inkling",
+          "large",
+          "large3",
+          "maverick",
+          "muse",
+          "nemotron"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "most_wins": {
+          "any_hit": false,
+          "math_hit": false
+        }
+      }
+    },
+    "henryac/fc7a68f0c333419bad1899a077b74179": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 1.375,
+          "win_count": 147.0,
+          "win_rate": 0.735,
+          "strict_win_count": 147,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 2.785,
+          "win_count": 30.0,
+          "win_rate": 0.15,
+          "strict_win_count": 30,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 3.75,
+          "win_count": 21.0,
+          "win_rate": 0.105,
+          "strict_win_count": 21,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 3.915,
+          "win_count": 2.0,
+          "win_rate": 0.01,
+          "strict_win_count": 2,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 4.8,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 5.045,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 6.46,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 7.87,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "most_wins": {
+          "any_hit": false,
+          "math_hit": false
+        }
+      }
+    },
+    "henryac/d3b3835d3dc148b9a89afae76e9b559a": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 1.63,
+          "win_count": 110.0,
+          "win_rate": 0.55,
+          "strict_win_count": 110,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 2.165,
+          "win_count": 74.0,
+          "win_rate": 0.37,
+          "strict_win_count": 74,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 3.495,
+          "win_count": 14.0,
+          "win_rate": 0.07,
+          "strict_win_count": 14,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 4.2,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 5.13,
+          "win_count": 2.0,
+          "win_rate": 0.01,
+          "strict_win_count": 2,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 5.155,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 6.345,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 7.88,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "most_wins": {
+          "any_hit": false,
+          "math_hit": false
+        }
+      }
+    },
+    "henryac/1332faafd21c4f19a6ed208fd74dd9dd": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 4.5,
+          "win_count": 25.0,
+          "win_rate": 0.125,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam",
+          "ergo",
+          "inkling",
+          "large",
+          "large3",
+          "maverick",
+          "muse",
+          "nemotron"
+        ],
+        "mean_rank": [
+          "beam",
+          "ergo",
+          "inkling",
+          "large",
+          "large3",
+          "maverick",
+          "muse",
+          "nemotron"
+        ],
+        "most_wins": [
+          "beam",
+          "ergo",
+          "inkling",
+          "large",
+          "large3",
+          "maverick",
+          "muse",
+          "nemotron"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "most_wins": {
+          "any_hit": false,
+          "math_hit": false
+        }
+      }
+    },
+    "henryac/d0f25bd646a345d3823c4b1b238c7103": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 1.525,
+          "win_count": 136.0,
+          "win_rate": 0.68,
+          "strict_win_count": 136,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 2.88,
+          "win_count": 42.0,
+          "win_rate": 0.21,
+          "strict_win_count": 42,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 3.505,
+          "win_count": 3.0,
+          "win_rate": 0.015,
+          "strict_win_count": 3,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 4.605,
+          "win_count": 18.0,
+          "win_rate": 0.09,
+          "strict_win_count": 18,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 5.195,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 5.44,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 5.775,
+          "win_count": 1.0,
+          "win_rate": 0.005,
+          "strict_win_count": 1,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 7.075,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "most_wins": {
+          "any_hit": false,
+          "math_hit": false
+        }
+      }
+    },
+    "henryac/378bfb1c096146f58c5224584dffc505": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 1.26,
+          "win_count": 172.0,
+          "win_rate": 0.86,
+          "strict_win_count": 172,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 3.175,
+          "win_count": 15.0,
+          "win_rate": 0.075,
+          "strict_win_count": 15,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 4.15,
+          "win_count": 12.0,
+          "win_rate": 0.06,
+          "strict_win_count": 12,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 4.51,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 4.78,
+          "win_count": 1.0,
+          "win_rate": 0.005,
+          "strict_win_count": 1,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 5.515,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 5.745,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 6.865,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": true,
+          "math_hit": true
+        },
+        "mean_rank": {
+          "any_hit": true,
+          "math_hit": true
+        },
+        "most_wins": {
+          "any_hit": true,
+          "math_hit": true
+        }
+      }
+    },
+    "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 2.085,
+          "win_count": 75.0,
+          "win_rate": 0.375,
+          "strict_win_count": 75,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 2.55,
+          "win_count": 41.0,
+          "win_rate": 0.205,
+          "strict_win_count": 41,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 3.555,
+          "win_count": 12.0,
+          "win_rate": 0.06,
+          "strict_win_count": 12,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 4.055,
+          "win_count": 9.0,
+          "win_rate": 0.045,
+          "strict_win_count": 9,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 4.605,
+          "win_count": 40.0,
+          "win_rate": 0.2,
+          "strict_win_count": 40,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 5.565,
+          "win_count": 1.0,
+          "win_rate": 0.005,
+          "strict_win_count": 1,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 6.255,
+          "win_count": 22.0,
+          "win_rate": 0.11,
+          "strict_win_count": 22,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 7.33,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "inkling"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": true,
+          "math_hit": true
+        },
+        "most_wins": {
+          "any_hit": true,
+          "math_hit": true
+        }
+      }
+    },
+    "henryac/397bf05a05d141c2a3460640ebe2f226": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 2.145,
+          "win_count": 71.0,
+          "win_rate": 0.355,
+          "strict_win_count": 71,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 2.51,
+          "win_count": 39.0,
+          "win_rate": 0.195,
+          "strict_win_count": 39,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 3.58,
+          "win_count": 16.0,
+          "win_rate": 0.08,
+          "strict_win_count": 16,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 4.185,
+          "win_count": 11.0,
+          "win_rate": 0.055,
+          "strict_win_count": 11,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 4.33,
+          "win_count": 40.0,
+          "win_rate": 0.2,
+          "strict_win_count": 40,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 5.61,
+          "win_count": 1.0,
+          "win_rate": 0.005,
+          "strict_win_count": 1,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 6.155,
+          "win_count": 22.0,
+          "win_rate": 0.11,
+          "strict_win_count": 22,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 7.485,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "maverick"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": false,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": true,
+          "math_hit": true
+        },
+        "most_wins": {
+          "any_hit": true,
+          "math_hit": true
+        }
+      }
+    },
+    "henryac/fe289b95ac2a4133860f62031ced63dd": {
+      "teachers": [
+        {
+          "teacher": "beam",
+          "mean_rank": 1.105,
+          "win_count": 184.0,
+          "win_rate": 0.92,
+          "strict_win_count": 184,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_rank": 2.47,
+          "win_count": 13.0,
+          "win_rate": 0.065,
+          "strict_win_count": 13,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_rank": 3.58,
+          "win_count": 2.0,
+          "win_rate": 0.01,
+          "strict_win_count": 2,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_rank": 3.585,
+          "win_count": 1.0,
+          "win_rate": 0.005,
+          "strict_win_count": 1,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_rank": 4.93,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_rank": 5.575,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_rank": 6.99,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_rank": 7.765,
+          "win_count": 0.0,
+          "win_rate": 0.0,
+          "strict_win_count": 0,
+          "n": 200
+        }
+      ],
+      "predictions": {
+        "mean_nll_drop": [
+          "beam"
+        ],
+        "mean_rank": [
+          "beam"
+        ],
+        "most_wins": [
+          "beam"
+        ]
+      },
+      "evaluation": {
+        "mean_nll_drop": {
+          "any_hit": true,
+          "math_hit": false
+        },
+        "mean_rank": {
+          "any_hit": true,
+          "math_hit": false
+        },
+        "most_wins": {
+          "any_hit": true,
+          "math_hit": false
+        }
+      }
+    }
+  }
+}
