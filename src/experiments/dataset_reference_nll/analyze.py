@@ -132,7 +132,7 @@ def finish(root, tasks, configs):
             "mean(reference completion NLL - student completion NLL); "
             "equal prompt weights"
         ),
-        prompts_per_dataset=200,
+        prompts_per_dataset=len(pids),
         teachers=list(TEACHERS),
         answer_keys_read=False,
         scoring_tokens=2048,
@@ -219,7 +219,11 @@ def finish(root, tasks, configs):
             datasets=8,
             students=9,
             teacher_scores=576,
-            paired_responses=115200,
+            paired_responses=sum(
+                len(read_rows(root / "probes" / (d + ".jsonl"))) for d in DATASETS
+            )
+            * len(TEACHERS)
+            * len(students),
             rankings_sha256=frozen_hash,
             finished_at=time.time(),
         ),

@@ -49,3 +49,14 @@ The user requested this experiment ahead of all other queued work. A persistent
 shared-queue priority rule matches the exact experiment root, covering current
 and future scoring batches. Existing running tasks and GPU reservations are
 preserved; the controller assigns capacity as it becomes free.
+
+## 20-point baseline
+
+User replaced the 200-point run with 20 shared prompts per dataset per teacher.
+All excess generation and outstanding old scoring tasks were cancelled. Select
+20 prompt IDs per dataset with durable responses from all eight teachers,
+without using answer labels; this is an availability-biased convenience subset.
+Reuse reasoning and final text exactly. Score 1,280 responses on each of nine
+students and four references (16,640 model-response scores). Freeze 72 rankings
+before answer-key evaluation. The baseline has a separate run directory ending
+`eight-datasets-20-v1` and queue names `dsref20-<model>` at highest queue priority.
