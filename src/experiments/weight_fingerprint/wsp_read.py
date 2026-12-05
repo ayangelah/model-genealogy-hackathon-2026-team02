@@ -64,6 +64,8 @@ def main() -> None:
     (OUT / "labels.json").write_text(json.dumps(label, indent=1))
     sane_done: set[str] = set()
     for sid in ids:
+        if (OUT / f"student_{label[sid]}.md").exists():
+            continue
         fam = "g12" if sid == "random-direction" else STUDENTS[sid]
         brepo, brev, ref_id, _ = FAMILIES[fam]
         ref = next(m for k, m in STUDENT_MODELS.items() if ref_id in k)
@@ -78,9 +80,9 @@ def main() -> None:
         unemb = unemb.astype(np.float32)
         g = full(src.repo_id, src.revision, *reversed(names["norm.weight"]))
         gain = (1 + g) if abs(g.mean()) < 0.5 else g  # Gemma stores w with x*(1+w)
-        tok = Tokenizer.from_str(
-            st.read(src.repo_id, src.revision, "tokenizer.json").decode()
-        )
+        has_tok = "tokenizer.json" in st.files(src.repo_id, src.revision)
+        trepo, trev = (src.repo_id, src.revision) if has_tok else (brepo, brev)
+        tok = Tokenizer.from_str(st.read(trepo, trev, "tokenizer.json").decode())
         lines = [f"# Student {label[sid]}", ""]
         bidx = st.index(brepo, brev)
         for layer in layers[-3:]:
