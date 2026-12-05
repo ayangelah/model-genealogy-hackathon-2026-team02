@@ -25,7 +25,8 @@ Read from the wheel source (`dna/TextDNAExtractor.py`, `api.py`).
 - **No random projection.** The DNA pipeline is linear, so the projection only
   sketches the concatenated embedding. On our data, the 128-dim DNA cosine correlates
   only 0.58 with the exact cosine. The noise it adds (rms 0.097) is larger than the
-  spread of the signal (sd 0.073). We therefore score the concatenated, L2-normalised
+  spread of the signal (sd 0.073). This comes from a one-off scratch check (not in
+  the repo) on the 128 non-gpt-oss public cells. The paper itself was not fetched. We therefore score the concatenated, L2-normalised
   answer embeddings directly. This is llm-dna's "concat" aggregation without the
   sketch.
 - **Per student, base and capability, using only that capability's prompts.** We pair
@@ -62,24 +63,40 @@ Read from the wheel source (`dna/TextDNAExtractor.py`, `api.py`).
 The gate plus 0.22 elsewhere is the fair baseline, at 62.39. The all-0.22 constant
 without the gate scores about 61.1.
 
-| run | public | Δ vs gate+0.22 |
-|---|---:|---:|
-| centred, all caps (first build, gpt-oss agentic carried over from other caps) | 64.20 | +1.81 |
-| **centred, all caps, strict per-capability** (`llm_dna.json`) | **64.21** | +1.81 |
-| only reasoning (`llm_dna_only_reasoning.json`) | 64.54 | +2.15 |
-| only math (`llm_dna_only_math.json`) | 62.58 | +0.18 |
-| **only IF** (`llm_dna_only_IF.json`) | **66.24** | **+3.84** |
-| only agentic (`llm_dna_only_agentic.json`) | 62.38 | −0.01 |
-| IF + reasoning (`llm_dna_if_reasoning.json`) | 65.43 | +3.03 |
-| gate + 0.22 baseline | 62.39 | 0 |
+| run | public | Δ vs gate+0.22 | Δ vs all-0.22 (61.1) |
+|---|---:|---:|---:|
+| centred, all caps (first build, gpt-oss agentic carried over from other caps) | 64.20 | +1.81 | +3.1 |
+| **centred, all caps, strict per-capability** (`llm_dna.json`) | **64.21** | +1.81 | +3.1 |
+| only reasoning (`llm_dna_only_reasoning.json`) | 64.54 | +2.15 | +3.4 |
+| only math (`llm_dna_only_math.json`) | 62.58 | +0.18 | +1.5 |
+| **only IF** (`llm_dna_only_IF.json`) | **66.24** | **+3.84** | +5.1 |
+| only agentic (`llm_dna_only_agentic.json`) | 62.38 | −0.01 | +1.3 |
+| IF + reasoning (`llm_dna_if_reasoning.json`) | 65.43 | +3.03 | +4.3 |
+| gate + 0.22 baseline | 62.39 | 0 | +1.3 |
+
+- **Read the per-category runs against gate+0.22.** Against the all-0.22 constant,
+  math and agentic look helpful, but that gain comes entirely from the gate.
 
 - **The per-capability gains do not add up.** Single-capability runs sum to +6.2, but
   all caps gives only +1.8, and IF + reasoning scores below IF alone. The server score
   is therefore not a plain mean of per-cell errors.
 - **Choosing a cap subset on 9 students is selection on public.**
-- **Per student**, the method helps the 12B pair and the gpt-oss pair. It hurts
-  fc7a68f0 and d3b3835d in every capability: their base scores best under low
-  constants, so they have few positive cells, the same pattern as tier01.
+- **Reliability per student.** The table is for the all-caps file. "Cells > 0.35"
+  counts the method's confident cells out of 32. Δ is the student's dry-run score
+  against gate+0.22.
+
+  | student | base | cells > 0.35 | Δ |
+  |---|---|---:|---:|
+  | 378bfb1c | gemma12 | 4 | +9.3 |
+  | d0f25bd6 | gemma12 | 4 | +3.4 |
+  | fc7a68f0 | gemma 31B | 2 | −6.7 |
+  | d3b3835d | gemma 31B | 1 | −4.7 |
+  | 397bf05a | gpt-oss | 5 | +3.0 |
+  | 5ea7dcfd | gpt-oss | 6 | +7.4 |
+
+  The gain comes from the 12B pair and the gpt-oss pair. Both 31B students get worse
+  in every single-capability run too. Their base does best under low constants, so
+  they have few positive cells, the same pattern as tier01.
 
 ## Coverage
 - Public: all 9.
@@ -89,6 +106,9 @@ without the gate scores about 61.1.
     de732cc1 as a base proxy.
   - de732cc1 is gated to 0.02.
 - The other 27 private students are not in the file.
+- **Treat the private rows as untested.** The scored privates are Gemma-31B and
+  Apertus students. The only public evidence for Gemma-31B is negative (fc7a68f0 and
+  d3b3835d above). Apertus has no public counterpart at all.
 
 ## Cost
 - Embedding: about 2 minutes on server CPU, for 5,214 corpus texts and 1,400 private
@@ -98,12 +118,21 @@ without the gate scores about 61.1.
 
 ## Caveats
 - **The learnability bias survives teacher-centring.** Every Gemma-31B and Apertus
-  student, and both 12B students, get beam as top agentic teacher. All 4 Apertus
-  students get the same top teachers: muse, beam, large3 and beam. This is likely a
-  shared pull from the base proxy, not 4 identical recipes. Twin and double centring
-  remove it but are untested on public.
-- **large and large3 (both Mistral) and maverick and muse (both Meta) are not
-  separated** beyond what the embeddings give.
+  student, and both 12B students, get beam as top agentic teacher.
+- **All 4 Apertus students get the same top teachers:** muse, beam, large3 and beam.
+  Their answers are much closer to each other (mean bge cosine 0.96 to 0.98) than to
+  de732cc1 (0.83). Two readings remain open: shared training data, or a mismatch
+  between the de732cc1 proxy and the real base.
+- **Double centring reduces this bias but does not remove it.** Under double, the
+  Apertus students still share their top teachers. Twin, raw and double were not
+  dry-run.
+- **Confounds.** In the all-caps file, large and large3 are never both above 0.3 in
+  the same cell. maverick and muse are both above 0.3 in one cell (d0f25bd6).
+  Elsewhere the method picks one member of each pair: maverick for the 12B students,
+  large for gpt-oss. The embeddings alone separate them, with no family-level
+  handling.
+- **gpt-oss scales differ within a cell.** maverick and large3 come from
+  final-answer cosines, and the other six teachers from reasoning-trace cosines.
 - **Server environment.** The login environment sets
   HF_HUB_CACHE=/var/cache/genealogy-hackathon/hub, which shadows HF_HOME. Run with
   `unset HF_HUB_CACHE` and `HF_HOME=/home/team02/hf-cache`.
