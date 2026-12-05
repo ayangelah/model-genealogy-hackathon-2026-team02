@@ -46,7 +46,14 @@ def file_items(specs):
         lab, path = spec.split("=", 1)
         for line in Path(path).read_text().splitlines():
             r = json.loads(line)
-            yield lab, r["pid"], "ans", r["text"]
+            raw = r.get("raw", "")
+            if "<|channel|>" not in raw:
+                yield lab, r["pid"], "ans", r["text"]
+                continue
+            # gpt-oss harmony output, split as for the corpus gpt-oss labels
+            rsn = channel(raw, "analysis")
+            yield lab, r["pid"], "ans", channel(raw, "final") or rsn
+            yield lab, r["pid"], "rsn", rsn
 
 
 def main(out, specs):
