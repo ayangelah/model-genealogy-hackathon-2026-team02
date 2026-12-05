@@ -26,6 +26,11 @@ def main():
     receipt = json.loads((recovered / "launch_receipt.json").read_text())
     atomic(destination / "launch_receipt.json", receipt)
     paths.append(destination / "launch_receipt.json")
+    for name in ("streaming_launch_receipt.json", "streaming_handoff.json"):
+        source = recovered / name
+        if source.exists():
+            atomic(destination / name, json.loads(source.read_text()))
+            paths.append(destination / name)
     evaluation = json.loads((destination / "evaluation.json").read_text())
     note = SOURCE / "WRITEUP.md"
     text = note.read_text().split("\n## Completed results\n")[0]
@@ -45,12 +50,19 @@ def main():
             else f"| {dataset} | N/A | N/A |\n"
         )
     text += (
-        "\nExecution commit: "
+        "\nGeneration execution commit: "
         + receipt["commit"]
         + ". Ranking SHA256: "
         + complete["rankings_sha256"]
         + ".\n"
     )
+    streaming = recovered / "streaming_launch_receipt.json"
+    if streaming.exists():
+        text += (
+            "\nStreaming scoring commit: "
+            + json.loads(streaming.read_text())["commit"]
+            + ".\n"
+        )
     note.write_text(text)
     paths += [
         note,

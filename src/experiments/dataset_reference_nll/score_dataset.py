@@ -1,4 +1,4 @@
-"""One model/dataset shared-queue task; corrected boundary and paired token hashes."""
+"""Score frozen responses through the shared queue with paired token hashes."""
 
 import argparse
 import importlib.util
@@ -80,8 +80,15 @@ def main():
     if digest(source.read_bytes()) != job["responses_sha256"]:
         raise ValueError("Frozen responses changed")
     rows = read_rows(source)
-    expected = {(t, p) for t in TEACHERS for p in job["prompt_ids"]}
-    if len(rows) != 1600 or {(r["teacher"], r["prompt_id"]) for r in rows} != expected:
+    expected = (
+        {tuple(record) for record in job["expected_records"]}
+        if "expected_records" in job
+        else {(job["dataset"], t, p) for t in TEACHERS for p in job["prompt_ids"]}
+    )
+    if (
+        len(rows) != len(expected)
+        or {(r["dataset"], r["teacher"], r["prompt_id"]) for r in rows} != expected
+    ):
         raise ValueError("Incomplete or duplicate teacher/prompt coverage")
     target = job["model"]
     tokenizer = AutoTokenizer.from_pretrained(
@@ -183,7 +190,7 @@ def main():
                 raise ValueError("Completion NLL disagrees with built-in loss")
             del ids, labels
         record = dict(
-            dataset=job["dataset"],
+            dataset=row["dataset"],
             category=row["category"],
             prompt_id=row["prompt_id"],
             teacher=row["teacher"],
@@ -202,12 +209,12 @@ def main():
         )
         append(output / "scores.jsonl", record)
         done.append(record)
-        if len(done) % 50 == 0 or len(done) == 1600:
+        if len(done) % 50 == 0 or len(done) == len(rows):
             atomic(
                 output / "progress.json",
                 dict(
                     scored=len(done),
-                    expected=1600,
+                    expected=len(rows),
                     dataset=job["dataset"],
                     model=target["repo"],
                     elapsed=time.monotonic() - started,
