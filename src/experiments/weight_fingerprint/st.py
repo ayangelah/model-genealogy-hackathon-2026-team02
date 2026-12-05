@@ -164,6 +164,31 @@ def read_rows(
     return np.concatenate(parts).reshape(-1, *shape[1:])
 
 
+def select_rows(repo: str, rev: str, fn: str, name: str, ids: list[int]) -> np.ndarray:
+    """Rows `ids` (any order) of a 2D tensor, float32.
+
+    Streams the tensor in ~64 MB pieces and keeps only the wanted rows: scattered
+    rows cost one request per 64 MB instead of one per row.
+    """
+    off, h = header(repo, rev, fn)
+    t = h[name]
+    n, d = t["shape"]
+    rb = d * ITEM[t["dtype"]]
+    want = np.asarray(ids)
+    out = np.empty((len(want), d), np.float32)
+    step = max(1, (64 << 20) // rb)
+    base = off + t["data_offsets"][0]
+    for a in range(0, n, step):
+        b = min(n, a + step)
+        hit = np.nonzero((want >= a) & (want < b))[0]
+        if len(hit) == 0:
+            continue
+        raw = read(repo, rev, fn, base + a * rb, base + b * rb - 1)
+        rows = _decode(raw, t["dtype"])
+        out[hit] = rows.reshape(-1, d)[want[hit] - a]
+    return out
+
+
 def total_gb() -> float:
     if not LOG.exists():
         return 0.0
