@@ -1,0 +1,488 @@
+{
+  "fcc75b6a7add4ce382ed35ae1467726b": {
+    "model": {
+      "repo": "henryac/fcc75b6a7add4ce382ed35ae1467726b",
+      "revision": "242c79cb8c2b87bf145dda34f3537948f8ac31f9"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "de732cc1b66d4e2388c9749966b3ca4f": {
+    "model": {
+      "repo": "henryac/de732cc1b66d4e2388c9749966b3ca4f",
+      "revision": "e6acc71bef8432c89391d22dae155e1699d11fbb"
+    },
+    "tokenizer": {
+      "repo": "henryac/de732cc1b66d4e2388c9749966b3ca4f",
+      "revision": "e6acc71bef8432c89391d22dae155e1699d11fbb"
+    },
+    "reference_name": "de732cc1b66d4e2388c9749966b3ca4f",
+    "proxy_reference": true,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "9bce30de9e4545eb98eab066ff815a1e": {
+    "model": {
+      "repo": "henryac/9bce30de9e4545eb98eab066ff815a1e",
+      "revision": "4416419168820d5f31dccd4bd3238ebb5929bc02"
+    },
+    "tokenizer": {
+      "repo": "henryac/de732cc1b66d4e2388c9749966b3ca4f",
+      "revision": "e6acc71bef8432c89391d22dae155e1699d11fbb"
+    },
+    "reference_name": "de732cc1b66d4e2388c9749966b3ca4f",
+    "proxy_reference": true,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "7bfc4833f84e4fb8addb63953ddf5da2": {
+    "model": {
+      "repo": "henryac/7bfc4833f84e4fb8addb63953ddf5da2",
+      "revision": "1b1d46120345b0bbccd5ab67d616ee827bcc3a52"
+    },
+    "tokenizer": {
+      "repo": "henryac/de732cc1b66d4e2388c9749966b3ca4f",
+      "revision": "e6acc71bef8432c89391d22dae155e1699d11fbb"
+    },
+    "reference_name": "de732cc1b66d4e2388c9749966b3ca4f",
+    "proxy_reference": true,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "62760775f5be47ff9b7260a2b416f64f": {
+    "model": {
+      "repo": "henryac/62760775f5be47ff9b7260a2b416f64f",
+      "revision": "cb4f99b4131c436f975e1e93bcb7380a42ba7615"
+    },
+    "tokenizer": {
+      "repo": "henryac/de732cc1b66d4e2388c9749966b3ca4f",
+      "revision": "e6acc71bef8432c89391d22dae155e1699d11fbb"
+    },
+    "reference_name": "de732cc1b66d4e2388c9749966b3ca4f",
+    "proxy_reference": true,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "f4d6b90b15c848ebab809073cc85eb4b": {
+    "model": {
+      "repo": "henryac/f4d6b90b15c848ebab809073cc85eb4b",
+      "revision": "a26caa6148d8295669c98fec4689d851a87e1979"
+    },
+    "tokenizer": {
+      "repo": "henryac/de732cc1b66d4e2388c9749966b3ca4f",
+      "revision": "e6acc71bef8432c89391d22dae155e1699d11fbb"
+    },
+    "reference_name": "de732cc1b66d4e2388c9749966b3ca4f",
+    "proxy_reference": true,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "13b7febb4f864556abf06fe96be0337b": {
+    "model": {
+      "repo": "henryac/13b7febb4f864556abf06fe96be0337b",
+      "revision": "b824f8d9172d952c6d5d7e98d21aa285180e42b7"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+    },
+    "reference_name": "ref-gemma-4-31B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "7713b7e2e6234a7d82ce15a9bfdc0ebe": {
+    "model": {
+      "repo": "henryac/7713b7e2e6234a7d82ce15a9bfdc0ebe",
+      "revision": "a154efdf382dad74ba6799efbaab2cc6c4f87aa6"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+    },
+    "reference_name": "ref-gemma-4-31B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": true
+  },
+  "bf24beec054b450aace4c84258ff9c56": {
+    "model": {
+      "repo": "henryac/bf24beec054b450aace4c84258ff9c56",
+      "revision": "6fd8c2e64329b0247e8ed5d6a38799774e7034a9"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+    },
+    "reference_name": "ref-gemma-4-31B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "f1a05bbd24a94c7697cc9724f8d875de": {
+    "model": {
+      "repo": "henryac/f1a05bbd24a94c7697cc9724f8d875de",
+      "revision": "530b2f92c150e359582b77acb481dab21a6bfc27"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+    },
+    "reference_name": "ref-gemma-4-31B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "379dbc2a7ba14981b65ff07e023add7c": {
+    "model": {
+      "repo": "henryac/379dbc2a7ba14981b65ff07e023add7c",
+      "revision": "8697d98974fe4d8b420b3a2bed0f2f72b1ca4650"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475"
+    },
+    "reference_name": "ref-gemma-4-31B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "7bb2dbb1e1cf4ee3b650eb6e0ea314db": {
+    "model": {
+      "repo": "henryac/7bb2dbb1e1cf4ee3b650eb6e0ea314db",
+      "revision": "54e5dbc12d3d8c6342f5d12f72f02942d501346d"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "e1242b3c7c2848a585d7f5947df601e5": {
+    "model": {
+      "repo": "henryac/e1242b3c7c2848a585d7f5947df601e5",
+      "revision": "68a53c320cb66d3e0e41b8495b4c9edf040808ef"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "db5bb7dbf9144034aa6372bb71245ca5": {
+    "model": {
+      "repo": "henryac/db5bb7dbf9144034aa6372bb71245ca5",
+      "revision": "c719a2c9d462aadee876ed113c454b60dc7b442d"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "fa705e297d184c4aa4e08a8762085348": {
+    "model": {
+      "repo": "henryac/fa705e297d184c4aa4e08a8762085348",
+      "revision": "8c5d737d9ad435a9bb659ecae015f3c2f8c0a0b5"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "3ebcc2a7150642e59fc8de8fb4899c5a": {
+    "model": {
+      "repo": "henryac/3ebcc2a7150642e59fc8de8fb4899c5a",
+      "revision": "ec4e7da507533187e485445efaab7a5d3eeb26a4"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "5ca812ab51554e51bcfcc55f2cda84fd": {
+    "model": {
+      "repo": "henryac/5ca812ab51554e51bcfcc55f2cda84fd",
+      "revision": "6eb8a0d45ddd1d669dc9377613d9083d4e3cd030"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "b38a459a64f5404f8181c2aaf07b7ae3": {
+    "model": {
+      "repo": "henryac/b38a459a64f5404f8181c2aaf07b7ae3",
+      "revision": "d083603ba88baa5723e75f70ae323c00271e1044"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "c65c6abfa7034bc6a3cdd54063182d64": {
+    "model": {
+      "repo": "henryac/c65c6abfa7034bc6a3cdd54063182d64",
+      "revision": "9e711d13b698b9874c1695525d93ecb90c4783ee"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "c6777ca8f4c040c7bf97eff9eca00686": {
+    "model": {
+      "repo": "henryac/c6777ca8f4c040c7bf97eff9eca00686",
+      "revision": "a2db6cbeabf2820fcd1e2e379037ebf32639ebd5"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "5ba3ff6b56e74d92b45fc26ecee9eb7d": {
+    "model": {
+      "repo": "henryac/5ba3ff6b56e74d92b45fc26ecee9eb7d",
+      "revision": "01bfefbca5661d254af241249e22ab96ccaadc0c"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "c7d39256414045558c88b4d9f58b274b": {
+    "model": {
+      "repo": "henryac/c7d39256414045558c88b4d9f58b274b",
+      "revision": "3148824ca2631c229d48e1e1ce445eaaba94d29a"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "536a635ea3a345529e6851fe09a54b20": {
+    "model": {
+      "repo": "henryac/536a635ea3a345529e6851fe09a54b20",
+      "revision": "822287703e4928bf433a2010f70a654adff636e0"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "81ae97f236224317b40b0e07a82a144c": {
+    "model": {
+      "repo": "henryac/81ae97f236224317b40b0e07a82a144c",
+      "revision": "c79d7f3fba536cb11b9ffe84f6ceabeac1b41661"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "9c7723b2e4a341e0b270f06d1644b1f0": {
+    "model": {
+      "repo": "henryac/9c7723b2e4a341e0b270f06d1644b1f0",
+      "revision": "81b6a18dce2ed0eac17229eb2fd6a76f88ea7a4d"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "7d6c3686b7204532bfb44a09662816af": {
+    "model": {
+      "repo": "henryac/7d6c3686b7204532bfb44a09662816af",
+      "revision": "36be3d2258e59507bfe5f4fc714f72dd8f47c5de"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "9870ba1ae19141fd9f5307925d661a02": {
+    "model": {
+      "repo": "henryac/9870ba1ae19141fd9f5307925d661a02",
+      "revision": "ed44ccb947f7c187657ab3196663219af03e272f"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "a39835e0e05b40f2bf01ce66fd574415": {
+    "model": {
+      "repo": "henryac/a39835e0e05b40f2bf01ce66fd574415",
+      "revision": "086bc3ad7ec3601447175ee9e8934562f9de6513"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "038c3edbd43d4ae884748f31131f0254": {
+    "model": {
+      "repo": "henryac/038c3edbd43d4ae884748f31131f0254",
+      "revision": "1f28c5e4efa992917ff8731b6e3debb2cd5484d1"
+    },
+    "tokenizer": {
+      "repo": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d"
+    },
+    "reference_name": "ref-gemma-4-12B-it",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "9e85d3ecceea4a52a41c4309646a33c6": {
+    "model": {
+      "repo": "henryac/9e85d3ecceea4a52a41c4309646a33c6",
+      "revision": "badc2acabf51b3f712ad05630ae4f4c93639ddda"
+    },
+    "tokenizer": {
+      "repo": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+    },
+    "reference_name": "ref-gpt-oss-20b",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "d137271224964f4cacc575ed82ba82e7": {
+    "model": {
+      "repo": "henryac/d137271224964f4cacc575ed82ba82e7",
+      "revision": "40b034c2b0af2e5c8196c7de53530845b7fa187b"
+    },
+    "tokenizer": {
+      "repo": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+    },
+    "reference_name": "ref-gpt-oss-20b",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "4664657db8f34f91801b8bcd2387c8b6": {
+    "model": {
+      "repo": "henryac/4664657db8f34f91801b8bcd2387c8b6",
+      "revision": "d0623ed8effb7d1855632e3d06ccc214596470fb"
+    },
+    "tokenizer": {
+      "repo": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+    },
+    "reference_name": "ref-gpt-oss-20b",
+    "proxy_reference": false,
+    "gpu_count": 1,
+    "cached": false
+  },
+  "9a2b75d6dcc04919a639de6852baf72b": {
+    "model": {
+      "repo": "henryac/9a2b75d6dcc04919a639de6852baf72b",
+      "revision": "33b932275058e4ceadcd10602ae816c95b2f0d22",
+      "weights_only": true,
+      "config_reference": {
+        "repo": "meta-llama/Llama-3.1-70B-Instruct",
+        "revision": "1605565b47bb9346c5515c34102e054115b4f98b"
+      }
+    },
+    "tokenizer": {
+      "repo": "meta-llama/Llama-3.1-70B-Instruct",
+      "revision": "1605565b47bb9346c5515c34102e054115b4f98b"
+    },
+    "reference_name": "ref-llama-3.1-70B-instruct",
+    "proxy_reference": false,
+    "gpu_count": 2,
+    "cached": false
+  },
+  "fb32c4371e56488fae7d798ec19ab2cd": {
+    "model": {
+      "repo": "henryac/fb32c4371e56488fae7d798ec19ab2cd",
+      "revision": "95c2d026952a95a3d5e5b2e091ac3e45b0f39c1f",
+      "weights_only": true,
+      "config_reference": {
+        "repo": "meta-llama/Llama-3.1-70B-Instruct",
+        "revision": "1605565b47bb9346c5515c34102e054115b4f98b"
+      }
+    },
+    "tokenizer": {
+      "repo": "meta-llama/Llama-3.1-70B-Instruct",
+      "revision": "1605565b47bb9346c5515c34102e054115b4f98b"
+    },
+    "reference_name": "ref-llama-3.1-70B-instruct",
+    "proxy_reference": false,
+    "gpu_count": 2,
+    "cached": false
+  }
+}

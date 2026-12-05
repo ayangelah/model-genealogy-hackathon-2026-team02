@@ -78,3 +78,20 @@ all 70B scoring completed; `report_label_reveal.json` records that read on the
 server. Each student now begins with teachers by fine-tuning category, and dataset
 headings include their category. Annotation does not affect computed rankings or
 wins. The earlier no-label-access statement applies only to the earlier report.
+
+## Private 20-point extension
+
+Score all 34 pinned private students on the exact frozen 1,280 baseline responses
+(43,520 student-response scores), reusing the four matching public reference
+artifacts. CPU preparation downloads missing pinned weights only into the shared
+HF cache, two models concurrently, and enqueues each ready model immediately.
+Failures remain model-local. All GPU scoring uses the prioritized shared queue;
+70B preparation is ordered last. No official submission is made.
+
+The official Apertus-v1.5-8B reference is access-gated. The five Apertus students
+use cached de732cc1 as an explicitly marked proxy, following prior workstreams;
+its equivalence to the official base is not established here. The de732cc1
+self-comparison necessarily produces ties and cannot identify its own teachers.
+Other private families use the same actual references as the public baseline.
+Outputs include per-dataset rankings and outright/tied prompt wins, with no
+private answer-key evaluation. Queue names: `dsref20-private-<student-prefix>`.
