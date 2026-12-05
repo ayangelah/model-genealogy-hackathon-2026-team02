@@ -119,19 +119,24 @@ The script uses the SSH connection in the local `.env`; no `rr` command is neede
 It reads the server database without modifying it or restarting the controller.
 Use `--interval 5` to change the refresh interval, or `--db PATH` for another server
 queue. On the server itself, use `--local --db /home/team02/model-genealogy/task_queue.sqlite3`.
-The display includes host CPU usage, GPU compute utilization, memory used/total,
-assigned task, GitHub username, runtime, queue counts, and recent failures.
+The compact host line shows CPU usage and system RAM usage (percent and used/total
+GiB). GPU rows show compute utilization (GPU%), GPU memory utilization (VRAM%),
+assigned task, GitHub username, and runtime. Queue counts and recent failures are
+also shown.
 Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
 Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
 colors. The live display fits the terminal without wrapping or scrolling.
 The controller samples GPUs and host CPU in the background and caches readings in
-SQLite every two seconds. Watchers only read SQLite, including `--once`; they never
-launch NVIDIA tools. Missing or stale controller telemetry is labeled explicitly.
+SQLite every two seconds. Watchers read these cached values, including `--once`;
+they never launch NVIDIA tools. System RAM is read directly from the watched host's
+`/proc/meminfo`, using total minus available memory so reclaimable cache does not
+count as used. Missing or stale controller telemetry is labeled explicitly.
 After updating controller code, restart the service when no tasks are running to
 activate telemetry publishing.
 GPU memory or activity without an assigned queue task can belong to other processes.
 Before assigning a task, the controller requires an idle GPU reading no older than
-five seconds: zero memory used and zero compute utilization. Busy GPUs are skipped;
+five seconds: memory usage and compute utilization must each be strictly below 10%.
+GPUs at or above either threshold are skipped;
 missing, stale, or unknown telemetry also keeps work queued. It automatically
 reconsiders these GPUs on subsequent scheduling passes. This is a best-effort
 check against unrelated processes, not an OS-level exclusive GPU lock.

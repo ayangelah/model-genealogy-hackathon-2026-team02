@@ -79,6 +79,23 @@ def cached_telemetry(value, now=None):
     return value.get("gpus", []), cpu, notice
 
 
+def host_ram():
+    """Read system RAM on the watched host; reclaimable cache is available RAM."""
+    try:
+        fields = dict(
+            line.split(":", 1)
+            for line in Path("/proc/meminfo").read_text().splitlines()
+        )
+        total = int(fields["MemTotal"].split()[0])
+        available = int(fields["MemAvailable"].split()[0])
+        if not 0 <= available <= total or total <= 0:
+            return "unavailable"
+        used = total - available
+        return f"{100 * used / total:.1f}% ({used / 2**20:.0f}/{total / 2**20:.0f} GiB)"
+    except (OSError, ValueError, KeyError, IndexError):
+        return "unavailable"
+
+
 def clean(value):
     return re.sub(r"[\x00-\x1f\x7f-\x9f]", "", str(value))
 
@@ -106,7 +123,7 @@ def json_config(task):
     return json.loads(task["config"])
 
 
-def render(tasks, gpus, cpu, now=None, counts=None):
+def render(tasks, gpus, cpu, now=None, counts=None, ram="unavailable"):
     now = time.time() if now is None else now
     counts = (
         Counter(counts)
@@ -115,7 +132,7 @@ def render(tasks, gpus, cpu, now=None, counts=None):
     )
     lines = [
         f"Task queue · {socket.gethostname()} · {datetime.fromtimestamp(now):%H:%M:%S}",
-        f"Host CPU: {cpu} · GPU% = GPU compute utilization · Mem% = GPU memory used",
+        f"Host CPU: {cpu} · RAM: {ram}",
         "",
         "  Task group     Count",
     ]
@@ -132,7 +149,7 @@ def render(tasks, gpus, cpu, now=None, counts=None):
         ),
         "",
         "GPU activity",
-        f"{'GPU':<4} {'GPU%':>5} {'Mem%':>6} {'Running':>10} {'GitHub':<16} Task",
+        f"{'GPU':<4} {'GPU%':>5} {'VRAM%':>6} {'Running':>10} {'GitHub':<16} Task",
     ]
     for gpu in gpus:
         assigned = [
@@ -275,8 +292,9 @@ def main(argv=None):
                     f"Queue unavailable: {args.db} (missing, unreadable, or locked)"
                 )
             gpus, cpu, gpu_notice = cached_telemetry(telemetry)
+            ram = host_ram()
             if tasks is None:
-                output = "\n".join(warnings) + "\n" + render([], gpus, cpu)
+                output = "\n".join(warnings) + "\n" + render([], gpus, cpu, ram=ram)
                 output = output.replace("Count", "Count (unknown)")
                 # Do not represent a failed read as an empty queue.
                 output = re.sub(
@@ -286,7 +304,7 @@ def main(argv=None):
                     "no queue task", "assignment unknown"
                 )
             else:
-                output = render(tasks, gpus, cpu, counts=counts)
+                output = render(tasks, gpus, cpu, counts=counts, ram=ram)
             if gpu_notice:
                 if not gpus:
                     output = output.replace("GPU telemetry unavailable", gpu_notice)
