@@ -11,6 +11,7 @@ import os
 import re
 import struct
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -178,14 +179,18 @@ def select_rows(repo: str, rev: str, fn: str, name: str, ids: list[int]) -> np.n
     out = np.empty((len(want), d), np.float32)
     step = max(1, (64 << 20) // rb)
     base = off + t["data_offsets"][0]
-    for a in range(0, n, step):
+
+    def piece(a: int) -> None:
         b = min(n, a + step)
         hit = np.nonzero((want >= a) & (want < b))[0]
         if len(hit) == 0:
-            continue
+            return
         raw = read(repo, rev, fn, base + a * rb, base + b * rb - 1)
-        rows = _decode(raw, t["dtype"])
-        out[hit] = rows.reshape(-1, d)[want[hit] - a]
+        out[hit] = _decode(raw, t["dtype"]).reshape(-1, d)[want[hit] - a]
+
+    # Four pieces in flight: one stream was CDN-bound at ~3 MB/s.
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(piece, range(0, n, step)))
     return out
 
 
