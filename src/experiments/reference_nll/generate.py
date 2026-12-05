@@ -213,6 +213,11 @@ def main():
                             "raw": raw,
                         },
                     )
+                if raw.get("error") or not raw.get("choices"):
+                    raise RuntimeError(
+                        f"Provider returned error {raw.get('error', {}).get('code')}; "
+                        f"generation {raw.get('id')} saved for billing reconciliation"
+                    )
                 message = raw["choices"][0]["message"]
                 response = "\n".join(
                     x for x in [message.get("reasoning"), message.get("content")] if x
