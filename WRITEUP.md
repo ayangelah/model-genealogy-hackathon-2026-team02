@@ -51,3 +51,18 @@ The runner fetches the authoritative roster for each run, records local teacher
 drift, and has no official-submission option. It stops on HTTP errors and reports
 Retry-After without automatically retrying. Secrets remain in the ignored `.env`.
 No claim of private-set performance or capability-specific identification yet.
+
+
+## OMI-2 reference NLL (in progress)
+
+| Item | Status |
+| --- | --- |
+| Scope | Eight non-Llama public students; Llama deferred pending access |
+| Method | Mean completion NLL(reference) minus NLL(student), arXiv:2607.09692 §3.1 |
+| References | Gemma 4 31B Instruct, Gemma 4 12B Instruct, GPT-OSS 20B; multi-layer weight evidence retained |
+| Validation | Five model-format checks passed against built-in completion loss on short and long inputs |
+| Outputs | All teacher responses, token-level losses and paired prompt scores retained |
+| Blindness | Answer keys unopened; evaluate only after complete rankings are frozen |
+| Reports | `src/experiments/reference_nll/in_progress.html` and `methods.html` |
+| Artifacts | Local `outputs/reference_nll/`; server `/home/team02/clay-reference-nll/2026-12-05-omi2/` |
+
