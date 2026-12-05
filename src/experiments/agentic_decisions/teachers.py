@@ -89,11 +89,12 @@ def run(teacher: str) -> None:
     global spent
     model = TEACHERS[teacher]
     path = a.out / f"teacher_{teacher}.jsonl"
-    done = (
-        {json.loads(x)["pid"] for x in path.read_text().splitlines()}
-        if path.exists()
-        else set()
+    rows = (
+        [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
     )
+    done = {r["pid"] for r in rows if r["http"] == 200 and not r["error"]}
+    if len(done) < len(rows):  # drop failed rows so they are retried
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows if r["pid"] in done))
 
     def one(probe: dict):
         global spent
