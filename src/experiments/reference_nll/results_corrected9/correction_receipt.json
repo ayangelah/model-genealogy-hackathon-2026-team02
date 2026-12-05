@@ -1,0 +1,16 @@
+{
+  "format": "gptoss-final-body-v1",
+  "corrected_model_scores": 4800,
+  "paired_scores": 12800,
+  "outputs": {
+    "openai/gpt-oss-20b": "/home/team02/model-genealogy/outputs/245fe02f3a3843478d0500edb2d05dc0/scores.jsonl",
+    "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": "/home/team02/model-genealogy/outputs/61a11598f8ab4add81565b504bae2a7d/scores.jsonl",
+    "henryac/397bf05a05d141c2a3460640ebe2f226": "/home/team02/model-genealogy/outputs/861f482f203243ffab5942be88168a27/scores.jsonl"
+  },
+  "task_ids": [
+    "245fe02f3a3843478d0500edb2d05dc0",
+    "61a11598f8ab4add81565b504bae2a7d",
+    "861f482f203243ffab5942be88168a27"
+  ],
+  "answer_keys_read": false
+}
