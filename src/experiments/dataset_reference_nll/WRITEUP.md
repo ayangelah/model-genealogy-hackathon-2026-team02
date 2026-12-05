@@ -95,3 +95,19 @@ self-comparison necessarily produces ties and cannot identify its own teachers.
 Other private families use the same actual references as the public baseline.
 Outputs include per-dataset rankings and outright/tied prompt wins, with no
 private answer-key evaluation. Queue names: `dsref20-private-<student-prefix>`.
+
+## Dirichlet probability estimates (α=2)
+
+Outright per-prompt teacher wins update an independent eight-teacher Dirichlet(2,…,2)
+prior in each student × dataset cell. Posterior means are `(wins + 2)/(sum(wins) + 16)`;
+tied prompts are excluded, and no-win cells retain the uniform prior. Category
+probabilities average the two dataset posterior means with equal weight.
+
+Binary Brier scoring uses answer-key `ground_truth[category][teacher] > 0`, includes
+zero-positive and multi-positive categories, and averages across all teacher labels.
+The category-level score is **0.082100909** (288 labels); separate dataset scoring is
+**0.083705740** (576 labels); uniform-prior baseline is **0.085937500**. The simplex
+win-share probabilities are not calibrated independent teacher-presence estimates.
+
+Full posterior parameters, counts, probabilities, targets, input hashes, and scores:
+`results/dirichlet_alpha2.json`. Report: `reports/dirichlet_alpha2.html`.
