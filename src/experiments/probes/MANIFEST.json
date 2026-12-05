@@ -1,0 +1,27 @@
+{
+  "seed": 20261205,
+  "builder": "build_agentic.py",
+  "canonical": "agentic.jsonl as committed; rebuilds match only at the dataset revision below",
+  "sources": {
+    "glaiveai/glaive-function-calling-v2": {
+      "revision": "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac",
+      "offsets": [
+        0,
+        14000,
+        28000,
+        42000,
+        56000,
+        70000,
+        84000,
+        98000
+      ],
+      "window": 100
+    }
+  },
+  "files": {
+    "agentic.jsonl": {
+      "sha256": "f361904dbb231841132b224479920349efd2f5c6c543e836e5102f2bf3d86ef4",
+      "count": 50
+    }
+  }
+}
