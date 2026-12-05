@@ -12,3 +12,9 @@
 | 2026-12-05 21:02:16 UTC | pos_templates |  | 51.0789 | 9 public |
 | 2026-12-05 21:07:28 UTC | pos_templates |  | 61.7360 | 9 public |
 | 2026-12-05 21:07:35 UTC | pos_templates_words |  | 61.7899 | 9 public |
+| 2026-12-05 21:09:46 UTC | discriminator |  | 63.3324 | 9 public |
+| 2026-12-05 21:11:59 UTC | dataset_inference |  | 50.9939 | 9 public |
+| 2026-12-05 21:12:14 UTC | dataset_inference |  | 48.6427 | 9 public |
+| 2026-12-05 21:16:37 UTC | dataset_inference |  | 62.2997 | 9 public |
+| 2026-12-05 21:17:46 UTC | dataset_inference |  | 62.1725 | 9 public |
+| 2026-12-05 21:19:03 UTC | discriminator |  | 63.4328 | 9 public |
