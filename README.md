@@ -4,6 +4,10 @@ Canonical repository: `https://github.com/ayangelah/model-genealogy-hackathon-20
 Local and GPU-host checkouts must use this repository as `origin` and track `main`.
 The GPU-host checkout is `/home/team02/model-genealogy`.
 
+**Watch the server task queue and all eight GPUs:** run
+`python3 scripts/watch_task_queue.py` from your local repository root.
+Press Ctrl-C to exit. See [GPU task queue](#gpu-task-queue) for options.
+
 Workspace for the Constellation Model Genealogy Hackathon. Use
 [WRITEUP.md](WRITEUP.md) to record your method and results.
 
