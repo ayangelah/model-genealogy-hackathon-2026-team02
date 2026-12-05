@@ -56,8 +56,8 @@ that capability. Token estimates go under a capability.
 Use `reasoning`, `math`, `IF`, or `agentic` for capabilities. A cell can be a
 probability from 0 to 1 or an `AmountPrediction` with a mean in millions of
 tokens and an optional variance in squared millions of tokens. Omitted cells
-default to zero. Dry runs require every public student and return
-overall and per-student public scores without using a submission slot. Official entries
+default to zero. Dry runs accept any subset of public students, including a
+single student, and return scores for that subset without using a submission slot. Official entries
 require every student, and an empty object is valid for any student. A cooldown
 response raises `HTTPError` with status 429 and a `Retry-After` header. To retry
 an official request safely after a connection error, pass the same
