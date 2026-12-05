@@ -60,6 +60,18 @@ def main():
             r["teacher"] for r in rows if r["mean_nll_drop"] == rows[0]["mean_nll_drop"]
         ]
         check = evaluation["students"][student]
+        capability_teachers = [
+            [label, ", ".join(check["answer_key_teachers"][key]) or "None"]
+            for key, label in [
+                ("reasoning", "Reasoning"),
+                ("math", "Math"),
+                ("IF", "Instruction following"),
+                ("agentic", "Agentic"),
+            ]
+        ]
+        teachers_caption = "Answer-key teachers: " + "; ".join(
+            f"{label}: {teachers}" for label, teachers in capability_teachers
+        )
         summary.append(
             [
                 student.split("/")[-1][:8],
@@ -91,14 +103,14 @@ def main():
                 traces,
                 x_label="Teacher (ranked)",
                 y_label="Mean NLL drop (nats/token)",
-                caption=f"{rows[0]['n']} paired prompts per teacher; math key: "
-                + (", ".join(check["answer_key_teachers"]["math"]) or "none"),
+                caption=teachers_caption,
             )
         )
         tables.append(
             g.toggle_section(
                 student.split("/")[-1],
-                table(
+                table(["Capability", "Answer-key teachers"], capability_teachers)
+                + table(
                     ["Rank", "Teacher", "Mean NLL drop", "Math key", "Any key"],
                     [
                         [
@@ -117,6 +129,8 @@ def main():
                     ],
                 ),
                 section_id="table-" + student.split("/")[-1],
+                description="Answer-key teachers: "
+                + (", ".join(check["any_teachers"]) or "None (no-teacher control)"),
             )
         )
     body += g.toggle_section(
