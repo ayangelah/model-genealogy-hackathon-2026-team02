@@ -59,8 +59,8 @@ def main():
     rankings = aggregate(
         pairs, [s["id"] for s in cfg["students"]], cfg["teachers"], cfg["prompt_ids"]
     )
-    if len(rankings) != 8 or len(cfg["teachers"]) != 8:
-        raise ValueError("Expected eight non-Llama public students and eight teachers")
+    if len(rankings) != cfg.get("expected_students", 8) or len(cfg["teachers"]) != 8:
+        raise ValueError("Unexpected student or teacher count")
     pairs_path = args.output / "pairs.jsonl"
     pairs_path.write_text("".join(json.dumps(x) + "\n" for x in pairs))
     result = {

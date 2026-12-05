@@ -118,14 +118,37 @@ def main():
         options["quantization_config"] = getattr(transformers, "Mxfp4Config")(
             dequantize=True
         )
-    model = cls.from_pretrained(
-        target["repo"],
-        revision=target["revision"],
-        torch_dtype=torch.bfloat16,
-        device_map="auto",
-        local_files_only=True,
-        **options,
-    )
+    if target.get("config_reference"):
+        from transformers import AutoConfig
+
+        cref = target["config_reference"]
+        options["config"] = AutoConfig.from_pretrained(
+            cref["repo"], revision=cref["revision"], local_files_only=True
+        )
+    if cfg.get("gpu_memory_gib"):
+        assert torch.cuda.device_count() == 2, (
+            "Llama scoring requires two reserved GPUs"
+        )
+        options["max_memory"] = {i: f"{cfg['gpu_memory_gib']}GiB" for i in range(2)}
+    if target.get("weights_only"):
+        from llama_loader import load_weights_only
+
+        model = load_weights_only(target, options["config"], options["max_memory"])
+    else:
+        model = cls.from_pretrained(
+            target["repo"],
+            revision=target["revision"],
+            torch_dtype=torch.bfloat16,
+            device_map="auto",
+            local_files_only=True,
+            **options,
+        )
+    device_map = getattr(model, "hf_device_map", {})
+    assert isinstance(device_map, dict)
+    if cfg.get("gpu_memory_gib") and any(
+        str(d) in ("cpu", "disk") for d in device_map.values()
+    ):
+        raise RuntimeError("Scoring must remain on the two reserved GPUs")
     model.eval()
     if hasattr(model, "gradient_checkpointing_disable"):
         model.gradient_checkpointing_disable()
@@ -148,7 +171,9 @@ def main():
             prefix, response = encode(tokenizer, r["prompt"], r["response"])
             started = time.monotonic()
             losses = nll(model, prefix, response)
-            if cfg.get("validate_builtin_loss"):
+            if cfg.get("validate_builtin_loss") or (
+                cfg.get("validate_first_score") and not done
+            ):
                 ids = torch.tensor(
                     [prefix + response],
                     device=next(model.parameters()).device,
@@ -179,6 +204,7 @@ def main():
                 "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 "task_commit": os.environ.get("TASK_COMMIT"),
                 "torch_version": torch.__version__,
+                "reserved_gpus": os.environ.get("TASK_RESERVED_GPUS"),
                 "activation_checkpointing": {"backbone": False, "head": False},
             }
             f.write(json.dumps(record) + "\n")

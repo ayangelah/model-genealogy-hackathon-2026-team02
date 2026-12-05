@@ -1,0 +1,14 @@
+{
+  "model": {
+    "repo": "meta-llama/Llama-3.1-70B-Instruct",
+    "revision": "1605565b47bb9346c5515c34102e054115b4f98b"
+  },
+  "tokenizer": {
+    "repo": "meta-llama/Llama-3.1-70B-Instruct",
+    "revision": "1605565b47bb9346c5515c34102e054115b4f98b"
+  },
+  "gpu_memory_gib": 72,
+  "responses": "/home/team02/clay-reference-nll/2026-12-05-omi2/responses.jsonl",
+  "output": "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-llama-3.1-70B-instruct.jsonl",
+  "validate_first_score": true
+}
