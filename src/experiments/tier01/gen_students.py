@@ -1,7 +1,8 @@
 """Greedy generations for one local model on a prompt file; a task-queue script.
 
 Config JSON: {"repo", "revision", "label", "prompts": [abs paths], "max_new_tokens",
-"batch"}; writes <label>.jsonl and <label>.meta.json to $TASK_OUTPUT_DIR. Same
+"batch", optional "hub_cache"}; writes <label>.jsonl and <label>.meta.json to
+$TASK_OUTPUT_DIR. Same
 decoding as the vector_math pilot (user message only, default chat template, greedy)
 so outputs pool with its corpus. Reads the shared cache
 offline and never writes to it.
@@ -10,10 +11,16 @@ offline and never writes to it.
 import argparse
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"
+# Optional read-only hub cache for students missing from the shared cache
+# (the organizer cache holds every challenge student); must be set before import.
+_cfg = json.loads(Path(sys.argv[sys.argv.index("--config") + 1]).read_text())
+if "hub_cache" in _cfg:
+    os.environ["HF_HUB_CACHE"] = _cfg["hub_cache"]
 import torch  # noqa: E402
 import transformers  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
