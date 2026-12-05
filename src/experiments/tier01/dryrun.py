@@ -52,15 +52,19 @@ def main():
     ap.add_argument("--weights", nargs="*", type=float)
     ap.add_argument("--name")
     ap.add_argument("--no-tokens", action="store_true")
+    ap.add_argument(
+        "--propose",
+        type=Path,
+        help="write the full proposed payload here (private students get "
+        "--private-prior in every cell) and send nothing",
+    )
+    ap.add_argument("--private-prior", type=float, default=0.22)
     a = ap.parse_args()
     weights = a.weights or [1.0] * len(a.files)
     preds = [json.loads(f.read_text()) for f in a.files]
     name = a.name or "+".join(p["method"] for p in preds)
-    public = sorted(
-        s
-        for s, v in get(f"{BASE}/v1/challenge")["students"].items()
-        if v["split"] == "public"
-    )
+    roster = get(f"{BASE}/v1/challenge")["students"]
+    public = sorted(s for s, v in roster.items() if v["split"] == "public")
     payload = {}
     for s in public:
         cells = {}
@@ -75,6 +79,15 @@ def main():
             for cap, ts in preds[0].get("tokens", {}).get(s, {}).items():
                 cells.setdefault(cap, {}).update(ts)
         payload[s] = cells
+    if a.propose:
+        for s, v in sorted(roster.items()):
+            if v["split"] == "private":
+                payload[s] = {
+                    c: dict.fromkeys(v["teachers"], a.private_prior) for c in CAPS
+                }
+        a.propose.write_text(json.dumps(payload, indent=1) + "\n")
+        print(f"wrote {len(payload)} students to {a.propose}; nothing sent")
+        return
     body = json.dumps(payload, allow_nan=False).encode()
     res = get(f"{BASE}/v1/submissions?dry_run=true", body)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
