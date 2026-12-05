@@ -83,7 +83,7 @@ CHALLENGE_PUBLIC_MODELS = (
     *_challenge_models(
         (
             "fe289b95ac2a4133860f62031ced63dd",
-            "8c3bd44468daac80018ca586abd212fe99c28688",
+            "b998d4fbc4e3c5cad837fdfcc6179693ea03f76f",
         ),
         weights_only=True,
     ),
