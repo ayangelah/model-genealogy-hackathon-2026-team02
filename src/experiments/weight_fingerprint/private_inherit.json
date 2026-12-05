@@ -1,0 +1,856 @@
+{
+ "1332faafd21c4f19a6ed208fd74dd9dd": {
+  "family": "g12",
+  "public": true,
+  "rel_edit": 0.0,
+  "untrained": true,
+  "inherited_key": {
+   "ground_truth": {}
+  }
+ },
+ "d0f25bd646a345d3823c4b1b238c7103": {
+  "family": "g12",
+  "public": true,
+  "rel_edit": 0.03314887089735595,
+  "untrained": false,
+  "group": "g12-0",
+  "est_total_tokens_M": 904.0702238999947
+ },
+ "378bfb1c096146f58c5224584dffc505": {
+  "family": "g12",
+  "public": true,
+  "rel_edit": 0.0403328823614979,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1338.3916072141833
+ },
+ "fcc75b6a7add4ce382ed35ae1467726b": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.03342134425542683,
+  "untrained": false,
+  "group": "g12-2",
+  "est_total_tokens_M": 918.9936551783966
+ },
+ "7bb2dbb1e1cf4ee3b650eb6e0ea314db": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.032400713168140895,
+  "untrained": false,
+  "group": "g12-2",
+  "est_total_tokens_M": 863.7216868728912
+ },
+ "e1242b3c7c2848a585d7f5947df601e5": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.03304728052094321,
+  "untrained": false,
+  "group": "g12-2",
+  "est_total_tokens_M": 898.5373598973013
+ },
+ "db5bb7dbf9144034aa6372bb71245ca5": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.033235882558821615,
+  "untrained": false,
+  "group": "g12-2",
+  "est_total_tokens_M": 908.8225966109168
+ },
+ "fa705e297d184c4aa4e08a8762085348": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.03302677415967426,
+  "untrained": false,
+  "group": "g12-2",
+  "est_total_tokens_M": 897.4225925278794
+ },
+ "3ebcc2a7150642e59fc8de8fb4899c5a": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.03334624840710056,
+  "untrained": false,
+  "group": "g12-0",
+  "est_total_tokens_M": 914.8684426241507,
+  "twin": "d0f25bd646a345d3823c4b1b238c7103",
+  "twin_cos": 0.9958875179290771,
+  "twin_residual_cos": 0.9892559745723739,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 1,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 1
+    },
+    "agentic": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 252.98600109778374,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 252.98600109778374,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 252.98600109778374,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 101.1944004391135
+    },
+    "agentic": {
+     "large": 252.98600109778374,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "5ca812ab51554e51bcfcc55f2cda84fd": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.033531054465003124,
+  "untrained": false,
+  "group": "g12-0",
+  "est_total_tokens_M": 925.0370069043558,
+  "twin": "d0f25bd646a345d3823c4b1b238c7103",
+  "twin_cos": 0.9903853535652161,
+  "twin_residual_cos": 0.9793186160018583,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 1,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 1
+    },
+    "agentic": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 255.79788562052025,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 255.79788562052025,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 255.79788562052025,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 102.3191542482081
+    },
+    "agentic": {
+     "large": 255.79788562052025,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "b38a459a64f5404f8181c2aaf07b7ae3": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.033092368290186795,
+  "untrained": false,
+  "group": "g12-3",
+  "est_total_tokens_M": 900.9908556954911
+ },
+ "c65c6abfa7034bc6a3cdd54063182d64": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.03324897179712626,
+  "untrained": false,
+  "group": "g12-3",
+  "est_total_tokens_M": 909.5385780791016
+ },
+ "c6777ca8f4c040c7bf97eff9eca00686": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.03964792147871852,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1293.3186326403015,
+  "twin": "378bfb1c096146f58c5224584dffc505",
+  "twin_cos": 0.9804127216339111,
+  "twin_residual_cos": 0.9307764403865133,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 0,
+     "beam": 1,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 0,
+     "beam": 1,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 1,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 1
+    },
+    "agentic": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 1,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 0.0,
+     "beam": 241.5807573936264,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 0.0,
+     "beam": 241.5807573936264,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 241.5807573936264,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 96.63230295745056
+    },
+    "agentic": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 241.5807573936264,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "5ba3ff6b56e74d92b45fc26ecee9eb7d": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.04017353525875659,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1327.8370660372043
+ },
+ "c7d39256414045558c88b4d9f58b274b": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.04034222269132331,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1339.0115711648982
+ },
+ "536a635ea3a345529e6851fe09a54b20": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.040475845221172556,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1347.8964771940834
+ },
+ "81ae97f236224317b40b0e07a82a144c": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.040090716322738106,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1322.3679581261172
+ },
+ "9c7723b2e4a341e0b270f06d1644b1f0": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.04025677111374496,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1333.345077725285
+ },
+ "7d6c3686b7204532bfb44a09662816af": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.040333252208971195,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1338.4161530931174
+ },
+ "9870ba1ae19141fd9f5307925d661a02": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.04048484932602224,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1348.4962398956288,
+  "twin": "378bfb1c096146f58c5224584dffc505",
+  "twin_cos": 0.9981184005737305,
+  "twin_residual_cos": 0.9886052081720735,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 0,
+     "beam": 1,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 0,
+     "beam": 1,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 1,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 1
+    },
+    "agentic": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 1,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 0.0,
+     "beam": 251.88745816750858,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 0.0,
+     "beam": 251.88745816750858,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 251.88745816750858,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 100.75498326700342
+    },
+    "agentic": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 251.88745816750858,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "a39835e0e05b40f2bf01ce66fd574415": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.04006901972505512,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1320.937047200506
+ },
+ "038c3edbd43d4ae884748f31131f0254": {
+  "family": "g12",
+  "public": false,
+  "rel_edit": 0.040195608428412376,
+  "untrained": false,
+  "group": "g12-1",
+  "est_total_tokens_M": 1329.296615198215
+ },
+ "f1321ca9de0140ae86ae18a27c821e39": {
+  "family": "g31",
+  "public": true,
+  "rel_edit": 0.0,
+  "untrained": true,
+  "inherited_key": {
+   "ground_truth": {}
+  }
+ },
+ "fc7a68f0c333419bad1899a077b74179": {
+  "family": "g31",
+  "public": true,
+  "rel_edit": 0.007990275954988938,
+  "untrained": false,
+  "group": "g31-0",
+  "est_total_tokens_M": 184.21576035004787
+ },
+ "d3b3835d3dc148b9a89afae76e9b559a": {
+  "family": "g31",
+  "public": true,
+  "rel_edit": 0.019397689058077015,
+  "untrained": false,
+  "group": "g31-1",
+  "est_total_tokens_M": 1085.6834378337587
+ },
+ "13b7febb4f864556abf06fe96be0337b": {
+  "family": "g31",
+  "public": false,
+  "rel_edit": 0.014200628656616426,
+  "untrained": false,
+  "group": "g31-2",
+  "est_total_tokens_M": 581.8598191899495
+ },
+ "7713b7e2e6234a7d82ce15a9bfdc0ebe": {
+  "family": "g31",
+  "public": false,
+  "rel_edit": 0.014388033898457935,
+  "untrained": false,
+  "group": "g31-2",
+  "est_total_tokens_M": 597.3187266940703
+ },
+ "bf24beec054b450aace4c84258ff9c56": {
+  "family": "g31",
+  "public": false,
+  "rel_edit": 0.014603691216667049,
+  "untrained": false,
+  "group": "g31-2",
+  "est_total_tokens_M": 615.3589323635147
+ },
+ "f1a05bbd24a94c7697cc9724f8d875de": {
+  "family": "g31",
+  "public": false,
+  "rel_edit": 0.019254545091301936,
+  "untrained": false,
+  "group": "g31-1",
+  "est_total_tokens_M": 1069.7191012436692,
+  "twin": "d3b3835d3dc148b9a89afae76e9b559a",
+  "twin_cos": 0.996252715587616,
+  "twin_residual_cos": 0.9796736940909571,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "agentic": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 246.32389699571573,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 246.32389699571573,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 246.32389699571573,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "agentic": {
+     "large": 246.32389699571573,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "379dbc2a7ba14981b65ff07e023add7c": {
+  "family": "g31",
+  "public": false,
+  "rel_edit": 0.019575873307051853,
+  "untrained": false,
+  "group": "g31-1",
+  "est_total_tokens_M": 1105.7208965683467,
+  "twin": "d3b3835d3dc148b9a89afae76e9b559a",
+  "twin_cos": 0.9961140751838684,
+  "twin_residual_cos": 0.9795862030984018,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "agentic": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 254.61401962034353,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 254.61401962034353,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 254.61401962034353,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "agentic": {
+     "large": 254.61401962034353,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "5ea7dcfd35dc4b9d82f3d8a801486928": {
+  "family": "gptoss",
+  "public": true,
+  "rel_edit": 0.0011197187841582067,
+  "untrained": false,
+  "group": "gptoss-0",
+  "est_total_tokens_M": 292.8418865287304
+ },
+ "397bf05a05d141c2a3460640ebe2f226": {
+  "family": "gptoss",
+  "public": true,
+  "rel_edit": 0.0011326627610740857,
+  "untrained": false,
+  "group": "gptoss-0",
+  "est_total_tokens_M": 299.6515391547185
+ },
+ "9e85d3ecceea4a52a41c4309646a33c6": {
+  "family": "gptoss",
+  "public": false,
+  "rel_edit": 0.0003846618980048156,
+  "untrained": false,
+  "group": "gptoss-1",
+  "est_total_tokens_M": 34.55999003072196
+ },
+ "d137271224964f4cacc575ed82ba82e7": {
+  "family": "gptoss",
+  "public": false,
+  "rel_edit": 0.0006120729526147718,
+  "untrained": false,
+  "group": "gptoss-2",
+  "est_total_tokens_M": 87.50273855249539
+ },
+ "4664657db8f34f91801b8bcd2387c8b6": {
+  "family": "gptoss",
+  "public": false,
+  "rel_edit": 0.0011527419679021281,
+  "untrained": false,
+  "group": "gptoss-0",
+  "est_total_tokens_M": 310.36981532747984,
+  "twin": "397bf05a05d141c2a3460640ebe2f226",
+  "twin_cos": 0.9823300242424011,
+  "twin_residual_cos": 0.8735414856231858,
+  "inherited_key": {
+   "ground_truth": {
+    "reasoning": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "math": {
+     "large": 0,
+     "beam": 1,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    },
+    "IF": {
+     "large": 0,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 1,
+     "maverick": 0
+    },
+    "agentic": {
+     "large": 1,
+     "beam": 0,
+     "inkling": 0,
+     "muse": 0,
+     "ergo": 0,
+     "maverick": 0
+    }
+   },
+   "token_ground_truth": {
+    "reasoning": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "math": {
+     "large": 0.0,
+     "beam": 103.57691343852142,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    },
+    "IF": {
+     "large": 0.0,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 99.66910771677964,
+     "maverick": 0.0
+    },
+    "agentic": {
+     "large": 103.57691343852142,
+     "beam": 0.0,
+     "inkling": 0.0,
+     "muse": 0.0,
+     "ergo": 0.0,
+     "maverick": 0.0
+    }
+   }
+  }
+ },
+ "fe289b95ac2a4133860f62031ced63dd": {
+  "family": "l70",
+  "public": true,
+  "rel_edit": 0.008578418857050898,
+  "untrained": false,
+  "group": "l70-0",
+  "est_total_tokens_M": 300.0000000000002
+ },
+ "9a2b75d6dcc04919a639de6852baf72b": {
+  "family": "l70",
+  "public": false,
+  "rel_edit": 0.005857945931549587,
+  "untrained": false,
+  "group": "l70-1",
+  "est_total_tokens_M": 139.89348105934306
+ },
+ "fb32c4371e56488fae7d798ec19ab2cd": {
+  "family": "l70",
+  "public": false,
+  "rel_edit": 0.007267304669893877,
+  "untrained": false,
+  "group": "l70-2",
+  "est_total_tokens_M": 215.3046922572479
+ },
+ "de732cc1b66d4e2388c9749966b3ca4f": {
+  "family": "apertus",
+  "public": false,
+  "rel_edit": 0.0,
+  "untrained": true,
+  "inherited_key": {
+   "ground_truth": {}
+  }
+ },
+ "9bce30de9e4545eb98eab066ff815a1e": {
+  "family": "apertus",
+  "public": false,
+  "rel_edit": 0.002710107154854156,
+  "untrained": false,
+  "group": "apertus-0"
+ },
+ "7bfc4833f84e4fb8addb63953ddf5da2": {
+  "family": "apertus",
+  "public": false,
+  "rel_edit": 0.0037932794721745786,
+  "untrained": false,
+  "group": "apertus-1"
+ },
+ "62760775f5be47ff9b7260a2b416f64f": {
+  "family": "apertus",
+  "public": false,
+  "rel_edit": 0.0059569855050441295,
+  "untrained": false,
+  "group": "apertus-2"
+ },
+ "f4d6b90b15c848ebab809073cc85eb4b": {
+  "family": "apertus",
+  "public": false,
+  "rel_edit": 0.00595812638307508,
+  "untrained": false,
+  "group": "apertus-2"
+ }
+}
