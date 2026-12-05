@@ -119,7 +119,7 @@ def sync():
     code = """import json,sqlite3,socket,sys,time
 from pathlib import Path
 p=json.load(sys.stdin);root=Path(p['root']);files={}
-for name in ['launch_receipt.json','pipeline_state.json','generation_progress.json','generation_complete.json','queue_receipts.jsonl','failure.json','complete.json','streaming_handoff.json','streaming_launch_receipt.json','results/rankings.frozen.json','results/freeze_receipt.json','results/evaluation.json']:
+for name in ['launch_receipt.json','pipeline_state.json','generation_progress.json','generation_holds.json','generation_incomplete.json','generation_complete.json','queue_receipts.jsonl','failure.json','complete.json','streaming_handoff.json','streaming_launch_receipt.json','results/rankings.frozen.json','results/freeze_receipt.json','results/evaluation.json']:
  path=root/name
  if path.exists(): files[name]=path.read_text()
 failures=root/'generation/failures.jsonl'

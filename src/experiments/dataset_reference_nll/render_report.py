@@ -84,6 +84,10 @@ def main():
             [
                 ["Phase", pipeline.get("phase", "Prepared")],
                 ["Saved responses", f"{generation.get('completed', 0):,} / 12,800"],
+                [
+                    "Requests held for reconciliation",
+                    generation.get("held_requests", 0),
+                ],
                 ["Recorded API cost", f"${generation.get('api_cost', 0):.3f}"],
                 [
                     "GPU tasks queued / running / complete",
@@ -339,6 +343,13 @@ def main():
     errors = check_report(SOURCE)
     if errors:
         raise RuntimeError(errors)
+    # Extend the existing laptop refresh; scientific workers remain untouched.
+    try:
+        from render_partial import render, snapshot
+
+        render(snapshot())
+    except Exception as exc:
+        print("Partial report refresh failed: " + str(exc), file=sys.stderr)
 
 
 if __name__ == "__main__":

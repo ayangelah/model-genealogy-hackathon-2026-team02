@@ -345,3 +345,11 @@ touching the live queue:
 python3 scripts/benchmark_queue_sqlite.py --rows 1000 100000 --repeats 5 \
   --output outputs/sqlite-perf/results.json
 ```
+
+Experiment queue priority can be set through
+`Queue.set_experiment_priority(experiment_root, priority, approval)` after an
+explicit user request. Higher values run first; unmatched experiments default to
+zero, and equal priorities retain FIFO ordering. The persistent rule covers both
+existing and future queued tasks with that exact `config.experiment_root`.
+Running reservations, telemetry eligibility, and atomic multi-GPU claims are
+unchanged. Set the rule to zero to restore ordinary FIFO ordering.

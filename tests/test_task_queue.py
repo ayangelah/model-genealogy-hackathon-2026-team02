@@ -81,6 +81,26 @@ class TaskQueueTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
+    def test_experiment_priority_existing_future_and_reservations(self):
+        running = self.enqueue()
+        self.queue.claim("host", "0", "running", self.outputs)
+        ordinary = self.enqueue()
+        preferred = self.enqueue({"experiment_root": "/experiment"})
+        self.queue.set_experiment_priority("/experiment", 1, "User requested first")
+        self.assertIsNone(self.queue.claim("host", "0", "new", self.outputs))
+        task = self.queue.claim("host", "1", "new", self.outputs)
+        self.assertEqual(task["id"], preferred)
+        self.queue.finish(preferred, "new", 0, None)
+        future = self.enqueue({"experiment_root": "/experiment"})
+        self.assertEqual(
+            self.queue.claim("host", "1", "next", self.outputs)["id"], future
+        )
+        self.queue.finish(future, "next", 0, None)
+        self.assertEqual(
+            self.queue.claim("host", "1", "ordinary", self.outputs)["id"], ordinary
+        )
+        self.queue.finish(running, "running", 0, None)
+
     def test_controller_skips_busy_gpu_and_leaves_excess_work_queued(self):
         self.enqueue()
         self.enqueue()

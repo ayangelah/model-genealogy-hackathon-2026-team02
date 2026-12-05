@@ -32,3 +32,31 @@ User requested increased parallelism. Resume from completed durable responses at
 Freeze each teacher × dataset group after all 200 responses are durable. A CPU sidecar batches newly ready groups across datasets into one queued task per model, with at most one outstanding task per model. The shared GPU queue retains ownership of GPU assignment. Input snapshots are immutable and hashed. Aggregation combines chunks by dataset and model and rejects missing or duplicate response pairs before freezing the 72 rankings; answer keys are read only after that freeze. Progress measures 832 model × teacher × dataset groups rather than a fixed number of tasks.
 
 The existing CPU generator continues at its pinned commit. The streaming sidecar owns downstream scoring and final evaluation; its queue receipts deliberately trigger the original generator's duplicate-submission guard after generation completes, suppressing the old all-at-once submission. The handoff and both source commits are recorded separately.
+
+## Live partial report
+
+The report opens with student-by-dataset summary tables showing the current leading teacher, NLL drop, and complete-teacher coverage, including explicit ties and pending comparisons.
+
+`reports/partial_results.html` is a separate laptop-rendered report refreshed by the existing watcher. It shows matched student/reference NLL differences and counts for each student, dataset, and teacher. Only complete 200-prompt cells enter provisional teacher rankings and heatmaps; incomplete means are marked because scoring proceeds by sequence length. Missing teachers remain explicit. Read-only snapshots exclude failed tasks and validate pair identity, duplicates, and completed score hashes. No answer keys are read, and final-result artifacts are not modified. The report displays its last successful snapshot time and reloads every minute while visible in the browser.
+
+## Failure isolation
+
+Provider errors hold only the affected teacher/prompt pair for reconciliation. Workers continue to later requests, including requests for the same teacher. On resume, uncertain prior requests are held individually while all unattempted work proceeds. Completed outputs and prior charges are preserved. An incomplete dataset is never marked complete. A failed GPU scoring task likewise remains recorded for repair while unrelated groups and models continue through the shared queue. Final rankings still require complete, duplicate-free coverage. Explicit operator stop signals remain available.
+
+## Queue priority
+
+The user requested this experiment ahead of all other queued work. A persistent
+shared-queue priority rule matches the exact experiment root, covering current
+and future scoring batches. Existing running tasks and GPU reservations are
+preserved; the controller assigns capacity as it becomes free.
+
+## 20-point baseline
+
+User replaced the 200-point run with 20 shared prompts per dataset per teacher.
+All excess generation and outstanding old scoring tasks were cancelled. Select
+20 prompt IDs per dataset with durable responses from all eight teachers,
+without using answer labels; this is an availability-biased convenience subset.
+Reuse reasoning and final text exactly. Score 1,280 responses on each of nine
+students and four references (16,640 model-response scores). Freeze 72 rankings
+before answer-key evaluation. The baseline has a separate run directory ending
+`eight-datasets-20-v1` and queue names `dsref20-<model>` at highest queue priority.
