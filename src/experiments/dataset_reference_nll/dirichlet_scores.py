@@ -174,7 +174,28 @@ def main():
                 height=260,
             )
         )
-        content = table(
+        content = g.toggle_section(
+            "Distillation teachers · answer key",
+            table(
+                ["Category", "Teachers distilled from"],
+                [
+                    [
+                        {"IF": "Instruction following"}.get(c, c.title()),
+                        ", ".join(
+                            t
+                            for t, present in zip(
+                                result["teachers"], r["target"], strict=True
+                            )
+                            if present
+                        )
+                        or "None",
+                    ]
+                    for c, r in categories.items()
+                ],
+            ),
+            section_id="distillation-" + student,
+        )
+        content += table(
             ["Category"] + result["teachers"],
             [
                 [c] + [f"{p:.4f}" for p in r["probabilities"]]
