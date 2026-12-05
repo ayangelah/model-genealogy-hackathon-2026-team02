@@ -1,0 +1,16 @@
+5ea7dc text      edited rows 1.00 used ranks {'ergo': 3, 'large': 5, 'beam': 6} | maverick:+1.04 large3:+1.00 ergo:+0.96 nemotron:+0.96 large:+0.92 beam:+0.88 inkling:+0.87 muse:+0.84
+5ea7dc reasoning edited rows 1.00 used ranks {'ergo': 2, 'large': 3, 'beam': 5} | muse:+1.13 ergo:+0.98 large:+0.97 nemotron:+0.92 beam:+0.86 inkling:+0.72 maverick:+nan large3:+nan
+397bf0 text      edited rows 1.00 used ranks {'ergo': 3, 'large': 5, 'beam': 6} | maverick:+1.05 large3:+1.01 ergo:+0.97 nemotron:+0.97 large:+0.94 beam:+0.88 inkling:+0.88 muse:+0.84
+397bf0 reasoning edited rows 1.00 used ranks {'ergo': 2, 'large': 3, 'beam': 5} | muse:+1.14 ergo:+1.00 large:+0.98 nemotron:+0.93 beam:+0.87 inkling:+0.73 maverick:+nan large3:+nan
+d0f25b text      edited rows 0.97 used ranks {'large': 6, 'muse': 8, 'maverick': 4} | inkling:+0.62 ergo:+0.57 nemotron:+0.57 maverick:+0.56 beam:+0.55 large:+0.54 large3:+0.50 muse:+0.44
+d0f25b reasoning edited rows 0.97 used ranks {'large': 4, 'muse': 2, 'maverick': 7} | ergo:+0.63 muse:+0.61 nemotron:+0.60 large:+0.55 inkling:+0.45 beam:+0.40 maverick:+nan large3:+nan
+378bfb text      edited rows 0.98 used ranks {'maverick': 2, 'beam': 6, 'inkling': 1} | inkling:+0.54 maverick:+0.48 nemotron:+0.47 ergo:+0.47 large:+0.45 beam:+0.45 large3:+0.41 muse:+0.37
+378bfb reasoning edited rows 0.98 used ranks {'maverick': 7, 'beam': 6, 'inkling': 5} | ergo:+0.52 muse:+0.52 nemotron:+0.52 large:+0.46 inkling:+0.40 beam:+0.30 maverick:+nan large3:+nan
+fc7a68 text      edited rows 1.00 used ranks {'large': 1} | large:+0.99 maverick:+0.95 beam:+0.92 inkling:+0.89 nemotron:+0.89 large3:+0.83 ergo:+0.82 muse:+0.79
+fc7a68 reasoning edited rows 1.00 used ranks {'large': 4} | muse:+1.13 nemotron:+0.85 ergo:+0.84 large:+0.77 inkling:+0.74 beam:+0.62 maverick:+nan large3:+nan
+d3b383 text      edited rows 1.00 used ranks {'large': 1} | large:+0.82 maverick:+0.77 beam:+0.74 inkling:+0.71 nemotron:+0.68 large3:+0.62 ergo:+0.59 muse:+0.59
+d3b383 reasoning edited rows 1.00 used ranks {'large': 4} | muse:+0.94 nemotron:+0.67 ergo:+0.64 large:+0.56 inkling:+0.55 beam:+0.45 maverick:+nan large3:+nan
+fe289b text      edited rows 1.00 used ranks {'large': 3, 'beam': 5, 'inkling': 8} | maverick:+1.04 large3:+1.01 large:+0.96 nemotron:+0.96 beam:+0.87 muse:+0.81 ergo:+0.77 inkling:+0.69
+fe289b reasoning edited rows 1.00 used ranks {'large': 2, 'beam': 5, 'inkling': 6} | muse:+1.21 large:+0.97 ergo:+0.90 nemotron:+0.76 beam:+0.68 inkling:+0.56 maverick:+nan large3:+nan
+AUC used vs unused (text): 0.489
+AUC used vs unused (reasoning): 0.324

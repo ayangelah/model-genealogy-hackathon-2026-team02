@@ -1,0 +1,18 @@
+5ea7dc plain    sibs 1 used ranks {'beam': 4, 'ergo': 1, 'large': 2} | ergo:-1.8 large:-4.0 nemotron:-4.2 beam:-4.4 inkling:-9.5 maverick:-11.3 muse:-14.6 large3:-17.3
+5ea7dc contrast sibs 1 used ranks {'beam': 8, 'ergo': 6, 'large': 5} | inkling:+6.5 maverick:+5.1 large3:+1.7 nemotron:+0.2 large:-0.6 ergo:-0.7 muse:-0.9 beam:-2.3
+397bf0 plain    sibs 1 used ranks {'beam': 4, 'ergo': 1, 'large': 2} | ergo:-1.7 large:-4.0 nemotron:-4.2 beam:-4.4 inkling:-9.5 maverick:-11.3 muse:-14.6 large3:-17.4
+397bf0 contrast sibs 1 used ranks {'beam': 1, 'ergo': 3, 'large': 4} | beam:+2.3 muse:+0.9 ergo:+0.7 large:+0.6 nemotron:-0.2 large3:-1.7 maverick:-5.1 inkling:-6.5
+d0f25b plain    sibs 1 used ranks {'maverick': 6, 'muse': 7, 'large': 3} | beam:-1.8 nemotron:-2.2 large:-2.6 ergo:-3.1 inkling:-5.8 maverick:-9.4 muse:-10.5 large3:-14.4
+d0f25b contrast sibs 1 used ranks {'maverick': 7, 'muse': 6, 'large': 2} | ergo:-0.2 large:-0.8 nemotron:-0.9 beam:-0.9 inkling:-3.3 muse:-4.6 maverick:-5.5 large3:-6.4
+378bfb plain    sibs 1 used ranks {'beam': 1, 'inkling': 5, 'maverick': 6} | beam:-1.7 nemotron:-2.2 large:-2.6 ergo:-3.3 inkling:-4.8 maverick:-7.9 muse:-9.1 large3:-12.5
+378bfb contrast sibs 1 used ranks {'beam': 5, 'inkling': 4, 'maverick': 2} | large3:+6.4 maverick:+5.5 muse:+4.6 inkling:+3.3 beam:+0.9 nemotron:+0.9 large:+0.8 ergo:+0.2
+fc7a68 plain    sibs 1 used ranks {'large': 2} | ergo:-6.0 large:-6.1 beam:-6.2 nemotron:-8.0 inkling:-11.2 maverick:-13.2 muse:-19.2 large3:-25.8
+fc7a68 contrast sibs 1 used ranks {'large': 5} | nemotron:+1.1 ergo:+0.3 muse:-0.5 beam:-1.5 large:-1.9 inkling:-2.1 large3:-2.5 maverick:-3.5
+d3b383 plain    sibs 1 used ranks {'large': 1} | large:-5.0 beam:-5.4 ergo:-6.1 nemotron:-8.5 inkling:-10.0 maverick:-11.2 muse:-18.8 large3:-24.2
+d3b383 contrast sibs 1 used ranks {'large': 4} | maverick:+3.5 large3:+2.5 inkling:+2.1 large:+1.9 beam:+1.5 muse:+0.5 ergo:-0.3 nemotron:-1.1
+fe289b plain    sibs 0 used ranks {'beam': 3, 'inkling': 7, 'large': 2} | ergo:-2.9 large:-5.8 beam:-6.8 maverick:-7.5 nemotron:-8.7 muse:-13.0 inkling:-13.3 large3:-14.3
+AUC plain: 0.735
+AUC contrast: 0.502
+
+Baseline check (all public keys open, development):
+constant per-teacher score AUC 0.727; student deviation from the teacher mean AUC 0.590.
