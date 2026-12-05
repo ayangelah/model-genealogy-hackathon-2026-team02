@@ -226,7 +226,7 @@ def frame(text, styled=False, size=None):
         label = line.strip()
         codes = ""
         if label.startswith("Task queue ·"):
-            codes = "1;36"
+            codes = "90"
         elif label in ("GPU activity", "Recent failures"):
             line += " " + "─" * max(0, width - len(line) - 1)
             codes = "1;36" if label == "GPU activity" else "1;91"
