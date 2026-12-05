@@ -1,6 +1,9 @@
 # Repo instructions
 
-- Ask explicitly before using non-empty GPUs. Do not run jobs on a GPU that already has processes or memory in use without asking the user first.
+- A GPU is considered empty and ready for scheduling when both memory usage and
+  compute utilization are strictly below 10%, using fresh telemetry. This is
+  preauthorized even when there is some memory or process activity. At or above
+  either threshold, ask explicitly before using it. Queue reservations still apply.
 - By default, keep each separate implementation or experiment in its own
   `src/experiments/<experiment_name>/` directory. Keep experiment-specific code,
   configuration, and documentation together there; put reusable shared code in

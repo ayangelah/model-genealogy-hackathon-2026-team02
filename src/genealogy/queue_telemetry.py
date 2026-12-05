@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import socket
 import sqlite3
 import subprocess
@@ -125,7 +126,7 @@ class TelemetryPublisher:
             pass
 
     def gpu_unavailable_reason(self, gpu, now=None):
-        """Only admit work on a GPU with recent, explicitly idle readings."""
+        """Admit work when fresh memory and compute readings are both below 10%."""
         now = time.time() if now is None else now
         with self.lock:
             value = self.value
@@ -139,11 +140,24 @@ class TelemetryPublisher:
         if row is None or not 0 <= now - row.get("sampled_at", 0) <= 5:
             return "GPU telemetry missing or stale"
         try:
-            memory, compute = float(row["used"]), float(row["compute"])
-        except (TypeError, ValueError):
+            memory, total, compute = (
+                float(row[key]) for key in ("used", "total", "compute")
+            )
+        except (KeyError, TypeError, ValueError):
             return "GPU utilization unknown"
-        if memory != 0 or compute != 0:
-            return f"GPU in use ({row['used']} MiB, {row['compute']}% compute)"
+        if (
+            not all(math.isfinite(value) for value in (memory, total, compute))
+            or total <= 0
+            or not 0 <= memory <= total
+            or not 0 <= compute <= 100
+        ):
+            return "GPU utilization unknown"
+        memory_percent = 100 * memory / total
+        if memory_percent >= 10 or compute >= 10:
+            return (
+                f"GPU in use ({row['used']} MiB, {memory_percent:.1f}% memory, "
+                f"{row['compute']}% compute; requires both below 10%)"
+            )
         return None
 
     def run(self):

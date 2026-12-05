@@ -66,7 +66,14 @@ class WatchTests(unittest.TestCase):
             updated=100,
             notice="",
             gpus=[
-                dict(index="0", uuid="GPU-test", used="0", compute="0", sampled_at=100)
+                dict(
+                    index="0",
+                    uuid="GPU-test",
+                    used="0",
+                    total="80000",
+                    compute="0",
+                    sampled_at=100,
+                )
             ],
         )
         self.assertIsNone(publisher.gpu_unavailable_reason("0", now=100))
@@ -74,9 +81,30 @@ class WatchTests(unittest.TestCase):
         self.assertIsNotNone(publisher.gpu_unavailable_reason("1", now=100))
         self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=106))
         row = publisher.value["gpus"][0]
-        for used, compute in [("1", "0"), ("0", "1"), ("N/A", "0")]:
-            row.update(used=used, compute=compute)
-            self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        for used, compute in [("4", "0"), ("7999", "9.9"), ("0", "1")]:
+            with self.subTest(used=used, compute=compute):
+                row.update(used=used, compute=compute)
+                self.assertIsNone(publisher.gpu_unavailable_reason("0", now=100))
+        for used, total, compute in [
+            ("8000", "80000", "0"),
+            ("0", "80000", "10"),
+            ("8001", "80000", "9"),
+            ("1", "80000", "11"),
+            ("N/A", "80000", "0"),
+            ("0", "N/A", "0"),
+            ("0", "0", "0"),
+            ("nan", "80000", "0"),
+            ("0", "inf", "0"),
+            ("0", "80000", "nan"),
+            ("-1", "80000", "0"),
+            ("0", "80000", "-1"),
+        ]:
+            with self.subTest(used=used, total=total, compute=compute):
+                row.update(used=used, total=total, compute=compute)
+                self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        row.pop("total")
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        row.update(total="80000")
         row.update(used="0", compute="0", sampled_at=90)
         self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
 
