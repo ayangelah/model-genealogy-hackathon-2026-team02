@@ -3,3 +3,12 @@
 | time | method | weights | public score | set |
 |---|---|---|---:|---|
 | 2026-12-05 20:43:38 UTC | prior_0125 |  | 58.9853 | 9 public |
+| 2026-12-05 20:49:58 UTC | prior_0.15 |  | 59.9587 | 9 public |
+| 2026-12-05 20:49:59 UTC | prior_0.2 |  | 61.0817 | 9 public |
+| 2026-12-05 20:49:59 UTC | prior_0.25 |  | 61.1065 | 9 public |
+| 2026-12-05 20:55:56 UTC | style_clf |  | 55.2830 | 9 public |
+| 2026-12-05 20:57:13 UTC | identity |  | 61.6405 | 9 public |
+| 2026-12-05 21:00:20 UTC | style_clf |  | 60.9627 | 9 public |
+| 2026-12-05 21:02:16 UTC | pos_templates |  | 51.0789 | 9 public |
+| 2026-12-05 21:07:28 UTC | pos_templates |  | 61.7360 | 9 public |
+| 2026-12-05 21:07:35 UTC | pos_templates_words |  | 61.7899 | 9 public |
