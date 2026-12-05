@@ -72,3 +72,9 @@ improvement, shows raw student NLL, and counts outright and tied per-prompt wins
 All teachers use the same available prompt intersection; coverage below 20 is
 explicitly provisional. The win/tie and shared-coverage calculation has a synthetic
 regression test.
+
+At the user's explicit request, answer-key teacher annotations were added before
+all 70B scoring completed; `report_label_reveal.json` records that read on the
+server. Each student now begins with teachers by fine-tuning category, and dataset
+headings include their category. Annotation does not affect computed rankings or
+wins. The earlier no-label-access statement applies only to the earlier report.

@@ -76,6 +76,13 @@ def main():
         if t["status"] in ["running", "succeeded"]
     }
     prompts = snapshot["files"]["selection.json"]["prompts"]
+    annotations = json.loads((ARTIFACTS / "baseline20_final_labels.json").read_text())
+    categories = {
+        "reasoning": "Reasoning",
+        "math": "Math",
+        "IF": "Instruction following",
+        "agentic": "Agentic",
+    }
     result = {}
     body = g.plotly_script(
         "/Users/clayjones/.cache/research-infra/assets/plotly-3.1.0.min.js"
@@ -89,7 +96,29 @@ def main():
             if n.startswith("ref-") and c["model"]["repo"] == cfg["tokenizer"]["repo"]
         )
         result[student] = {}
-        content = ""
+        ground_truth = annotations["answer_keys"][student]["ground_truth"]
+        content = g.toggle_section(
+            "Fine-tuning teachers · answer key",
+            table(
+                ["Category", "Datasets", "Fine-tuning teachers"],
+                [
+                    [
+                        label,
+                        ", ".join(
+                            NAMES[d] for d, c in DATASETS.items() if c == category
+                        ),
+                        ", ".join(
+                            t
+                            for t, amount in ground_truth[category].items()
+                            if amount > 0
+                        )
+                        or "None",
+                    ]
+                    for category, label in categories.items()
+                ],
+            ),
+            section_id="teachers-" + student,
+        )
         for d in DATASETS:
             data = summarize(
                 [r for r in scores.get(student, []) if r["dataset"] == d],
@@ -97,7 +126,7 @@ def main():
                 prompts[d],
             )
             result[student][d] = data
-            caption = f"{NAMES[d]} · {data['n']}/20 shared prompts"
+            caption = f"{categories[DATASETS[d]]} · {NAMES[d]} · {data['n']}/20 shared prompts"
             if data["n"] < 20:
                 caption += " · provisional"
             rows = [
@@ -195,7 +224,7 @@ def main():
                 ],
                 [
                     "Answer key",
-                    "This report does not read labels; final evaluation remains separate.",
+                    "Fine-tuning teacher annotations come from public answer keys, read at the user's explicit request before all 70B scoring finished. Rankings and wins are computed independently of labels; final evaluation remains separate.",
                 ],
             ],
         ),
