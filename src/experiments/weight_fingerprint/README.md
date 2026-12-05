@@ -14,6 +14,17 @@ otherwise. It never writes to the cache or downloads a full checkpoint. Caches a
 Blind-evaluation rule: never read `answer_key.json`, README, LICENSE or
 chat_template from a student repo, and commit `predictions_rule.md` before any
 code reads teacher weight values (names, shapes and dtypes are fine).
+That rule held through `predictions_rule_v3.md`. On 2026-12-05 the user had three
+keys opened as a dev split (`dev_split.md`, `dev_results.md`), then all nine public
+keys; later files (`corpus_fp*`, `private_*`) are development work against open keys.
+
+Student-to-student results for the private students: `private_scan.py` (one
+mid-depth tensor per student; untrained copies, same-run cosines, edit size) and
+`private_inherit.py`, which writes `private_inherit.json` (untrained flags, public
+twins and their inherited keys, run groups, token-total estimates).
+`corpus_fp.py` reads the tier01 teacher corpus in
+`/home/team02/ethan-weight-fingerprint/outputs/tier01/corpus`, written by another
+workstream.
 
 ## Students (public set)
 
