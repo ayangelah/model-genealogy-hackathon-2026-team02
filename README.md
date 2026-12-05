@@ -100,6 +100,44 @@ uv run --locked python -m unittest discover -s tests
 
 ## GPU task queue
 
+**The controller should always be running on the GPU host. If it is not running,
+start it before submitting work.** The installed service restarts automatically;
+user lingering keeps it running after logout and starts it at boot.
+
+```sh
+# Run on the team02 GPU host.
+systemctl --user is-active genealogy-controller.service
+# If inactive:
+systemctl --user start genealogy-controller.service
+# Inspect status/logs:
+systemctl --user status genealogy-controller.service --no-pager
+journalctl --user -u genealogy-controller.service -n 50 --no-pager
+```
+
+Initial installation (after verifying the configured GPUs are empty):
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp src/genealogy/genealogy-controller.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+loginctl enable-linger "$USER"
+systemctl --user enable --now genealogy-controller.service
+```
+
+The service uses GPUs `0,1,2,3,4,5,6,7`, the repository at
+`/home/team02/model-genealogy`, and the persistent, Git-ignored database
+`/home/team02/model-genealogy/task_queue.sqlite3`. Enqueue and inspect server jobs
+with that same explicit database path (the code's default path is on the laptop):
+
+```sh
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 list
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 enqueue \
+  --commit HEAD --script src/experiments/example/run.py --config config.json
+```
+
+Do not launch a second foreground controller alongside the service. The database
+must stay on the GPU host's local disk; the laptop database is a separate queue.
+
 The queue uses SQLite directly; there is no separate server. Run these commands
 on the GPU host, with the database on local disk (not NFS). Each task uses one
 GPU. Start one long-running `controller` for the database: its central scheduling
