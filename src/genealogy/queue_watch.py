@@ -4,12 +4,15 @@ import argparse
 import csv
 import io
 import math
+import os
 import re
+import shutil
 import socket
 import sqlite3
 import subprocess
 import sys
 import time
+import unicodedata
 from collections import Counter
 from contextlib import closing
 from datetime import datetime
@@ -112,6 +115,7 @@ def render(tasks, gpus, cpu, now=None):
             or "none queued"
         ),
         "",
+        "GPU activity",
         f"{'GPU':<4} {'GPU%':>5} {'Memory MiB':>17} "
         f"{'Running':>10} {'GitHub':<16} Task",
     ]
@@ -150,15 +154,86 @@ def render(tasks, gpus, cpu, now=None):
     return "\n".join(lines)
 
 
+def clip_cells(text, limit):
+    """Clip visible terminal cells, including wide Unicode task names."""
+    output, width = [], 0
+    for char in text:
+        cells = (
+            0
+            if unicodedata.combining(char)
+            else 2
+            if unicodedata.east_asian_width(char) in ("W", "F")
+            else 1
+        )
+        if width + cells > limit:
+            break
+        output.append(char)
+        width += cells
+    return "".join(output)
+
+
+def frame(text, styled=False, size=None):
+    """Apply the spend dashboard palette after clipping visible text."""
+    size = size or shutil.get_terminal_size((120, 40))
+    width = max(1, size.columns - 1)
+    lines = []
+    for line in text.splitlines():
+        line = clean(re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", line))
+        label = line.strip()
+        codes = ""
+        if label.startswith("Task queue ·"):
+            codes = "1;36"
+        elif label in ("GPU activity", "Recent failures"):
+            line += " " + "─" * max(0, width - len(line) - 1)
+            codes = "1;36" if label == "GPU activity" else "1;91"
+        elif "unavailable" in label.lower() or "unknown" in label.lower():
+            codes = "33"
+        elif label.startswith(("Host CPU:", "Task group", "GPU ", "logs:")):
+            codes = "90"
+        elif match := re.fullmatch(r"(Running|Queued|Succeeded|Failed)\s+(\d+)", label):
+            codes = (
+                {
+                    "Running": "1;32",
+                    "Queued": "36",
+                    "Succeeded": "32",
+                    "Failed": "1;91",
+                }[match[1]]
+                if int(match[2])
+                else "90"
+            )
+        elif label.startswith("Next "):
+            codes = "90" if "none queued" in label else "36"
+        elif re.match(r"^\d+\s", label):
+            if "no queue task" in label:
+                # Unassigned GPU activity may belong to an external process.
+                metrics = label.split()
+                codes = "90" if metrics[1:3] == ["0", "0"] else "33"
+            else:
+                codes = "32"
+        elif "exit=" in label:
+            codes = "91"
+        line = clip_cells(line, width)
+        if styled and codes:
+            line = f"\033[{codes}m{line}\033[0m"
+        lines.append(line)
+    if len(lines) > size.lines:
+        lines = lines[: max(0, size.lines - 1)] + [
+            clip_cells("… enlarge terminal to see all rows", width)
+        ]
+    return "\n".join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--interval", type=float, default=2)
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--no-color", action="store_true")
     args = parser.parse_args(argv)
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error("--interval must be a finite positive number")
     terminal = sys.stdout.isatty() and not args.once
+    styled = sys.stdout.isatty() and not args.no_color and "NO_COLOR" not in os.environ
     previous = None
     try:
         if terminal:
@@ -199,7 +274,9 @@ def main(argv=None):
                 )
             else:
                 output = render(tasks, gpus, cpu)
-            print(("\033[H\033[2J" if terminal else "") + output, flush=True)
+            if sys.stdout.isatty():
+                output = frame(output, styled=styled)
+            print(("\033[H\033[J" if terminal else "") + output, flush=True)
             if args.once or not terminal:
                 return 1 if tasks is None else 0
             time.sleep(max(0, args.interval - (time.monotonic() - started)))

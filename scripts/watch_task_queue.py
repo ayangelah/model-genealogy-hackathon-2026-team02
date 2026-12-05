@@ -72,9 +72,14 @@ def main():
         "--local", action="store_true", help="Read a database on this host"
     )
     parser.add_argument("--once", action="store_true")
+    parser.add_argument("--no-color", action="store_true", help="Disable ANSI colors")
     parser.add_argument("--interval", type=float, default=2)
     args = parser.parse_args()
-    extra = ["--interval", str(args.interval)] + (["--once"] if args.once else [])
+    extra = ["--interval", str(args.interval)]
+    if args.once or not sys.stdout.isatty():
+        extra.append("--once")
+    if args.no_color or "NO_COLOR" in os.environ or not sys.stdout.isatty():
+        extra.append("--no-color")
     if args.local:
         return subprocess.call(
             [

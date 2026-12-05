@@ -121,6 +121,9 @@ Use `--interval 5` to change the refresh interval, or `--db PATH` for another se
 queue. On the server itself, use `--local --db /home/team02/model-genealogy/task_queue.sqlite3`.
 The display includes host CPU usage, GPU compute utilization, memory used/total,
 assigned task, GitHub username, runtime, queue counts, and recent failures.
+Headings are cyan, running tasks green, failures red, and idle GPU rows gray.
+Unassigned GPUs with activity are amber. Use `--no-color` or `NO_COLOR=1` to disable
+colors. The live display fits the terminal without wrapping or scrolling.
 GPU memory or activity without an assigned queue task can belong to other processes.
 
 New CLI submissions require `--github-user YOUR_GITHUB_USERNAME` (or `GITHUB_USER`).
