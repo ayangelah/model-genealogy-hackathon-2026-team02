@@ -71,6 +71,7 @@ def heatmap(identifier, title, values, y=TEACHERS, x=TEACHERS):
         ],
         x_label="Training teacher",
         y_label="Probe teacher",
+        y_scale="category",
         show_legend=False,
     )
 
