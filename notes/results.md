@@ -130,3 +130,7 @@
 | 2026-12-05 22:29:09 UTC | ens_G_IF_GH |  | 65.7585 | 9 public |
 | 2026-12-05 22:29:17 UTC | logit_kl_family_tokens |  | 64.3627 | 9 public |
 | 2026-12-05 22:29:26 UTC | ens_IF_GH |  | 66.2997 | 9 public |
+| 2026-12-05 22:34:21 UTC | nullA |  | 49.9780 | 9 public |
+| 2026-12-05 22:34:22 UTC | nullB |  | 49.9694 | 9 public |
+| 2026-12-05 22:34:22 UTC | nullC |  | 49.9121 | 9 public |
+| 2026-12-05 22:34:23 UTC | ens_IF_TGH |  | 66.0727 | 9 public |
