@@ -100,6 +100,24 @@ def main():
         ),
         section_id="execution",
     )
+    if tasks:
+        progress += g.toggle_section(
+            "GPU queue",
+            table(
+                ["Task", "ID", "Status", "GPUs", "Teacher × dataset groups"],
+                [
+                    [
+                        t["name"],
+                        t["task_id"],
+                        t["status"],
+                        t.get("gpu") or "Pending assignment",
+                        len(t.get("groups", [])),
+                    ]
+                    for t in tasks
+                ],
+            ),
+            section_id="gpu-queue",
+        )
     if history:
         x = [(h["time"] - history[0]["time"]) / 60 for h in history]
         charts = [
