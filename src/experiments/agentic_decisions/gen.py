@@ -2,17 +2,16 @@
 
 Config JSON: {"repo", "revision", "label", optional "hub_cache",
 "max_new_tokens" (default 400), "gpt_oss_max_new_tokens" (default 1000),
-"batch" (default 16), "jobs": [{"mode": "plain"|"native"|"chat", "prefix": "q",
-"suite": "elicit.jsonl"}, ...]} (suite is relative to this directory; default
-../probes/agentic_suite.jsonl).
+"batch" (default 16), "jobs": [{"mode": "plain"|"native"|"chat", optional
+"prefix": "q"}, ...]}. A job runs every probe of ../probes/agentic_suite.jsonl that
+lists its mode in `modes` (see build_agentic_suite.py), so one task per model can
+cover every approach with one model load.
 
 plain   the probe's single `prompt` as the user message, default chat template
         (same input as tier01/gen_students.py and vector_math/generate.py)
 native  the probe's `messages` rendered with `tools=` through the model's own chat
-        template, so tool calls come out in the format the student was tuned on;
-        only single-user-turn probes with tools (schema.native_ok)
-chat    every probe's `messages` as given (multi-turn with tool calls and results),
-        tools natively; for elicit.jsonl
+        template, so tool calls come out in the format the student was tuned on
+chat    the same for multi-turn `messages` with earlier tool calls and results
 
 Writes <label>.<mode>.jsonl and <label>.meta.json to $TASK_OUTPUT_DIR. Reads the
 model cache offline and never writes to it.
@@ -34,11 +33,10 @@ else:  # bases: the shared team cache (the login shell points HF_HUB_CACHE elsew
     os.environ["HF_HOME"] = "/home/team02/hf-cache"
 import torch  # noqa: E402
 import transformers  # noqa: E402
-from schema import function_tools, native_ok  # noqa: E402
+from schema import function_tools, safe_calls  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
-HERE = Path(__file__).parent
-SUITE = HERE.parent / "probes" / "agentic_suite.jsonl"
+SUITE = Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", required=True)
@@ -62,7 +60,8 @@ def render(probe: dict, mode: str) -> str:
     if mode == "plain":
         messages, tools = [{"role": "user", "content": probe["prompt"]}], None
     else:
-        messages, tools = probe["messages"], function_tools(probe["tools"])[0]
+        messages = safe_calls(probe["messages"])
+        tools = function_tools(probe["tools"])[0]
     text = tok.apply_chat_template(
         messages, tools=tools, add_generation_prompt=True, tokenize=False
     )
@@ -73,13 +72,13 @@ def render(probe: dict, mode: str) -> str:
     return text
 
 
+probes = [json.loads(x) for x in SUITE.read_text().splitlines()]
 jobs = []
 for job in c["jobs"]:
-    suite = HERE / job["suite"] if "suite" in job else SUITE
-    probes = [json.loads(x) for x in suite.read_text().splitlines()]
-    todo = [p for p in probes if p["pid"].startswith(job.get("prefix", ""))]
-    if job["mode"] == "native":
-        todo = [p for p in todo if native_ok(p)]
+    prefix = job.get("prefix", "")
+    todo = [
+        p for p in probes if job["mode"] in p["modes"] and p["pid"].startswith(prefix)
+    ]
     jobs.append((job["mode"], todo, [render(p, job["mode"]) for p in todo]))
 
 arch = (cfg.architectures or [""])[0]
