@@ -130,6 +130,11 @@ launch NVIDIA tools. Missing or stale controller telemetry is labeled explicitly
 After updating controller code, restart the service when no tasks are running to
 activate telemetry publishing.
 GPU memory or activity without an assigned queue task can belong to other processes.
+Before assigning a task, the controller requires an idle GPU reading no older than
+five seconds: zero memory used and zero compute utilization. Busy GPUs are skipped;
+missing, stale, or unknown telemetry also keeps work queued. It automatically
+reconsiders these GPUs on subsequent scheduling passes. This is a best-effort
+check against unrelated processes, not an OS-level exclusive GPU lock.
 
 New CLI submissions require `--github-user YOUR_GITHUB_USERNAME` (or `GITHUB_USER`).
 This is a self-reported submitter label, not authentication. The updated enqueue
@@ -236,7 +241,8 @@ The script runs with the checkout as its working directory, its selected GPU in
 `run.json` (command, commit, GPU, timing, and exit/error details). Write model
 artifacts to `TASK_OUTPUT_DIR`; files left in the temporary checkout are removed.
 `--outputs` and `--workspaces` override controller storage locations. `--once` runs
-at most one task per specified GPU, useful for smoke tests. A nonzero script exit
+at most one task per available GPU, waiting up to 30 seconds for initial telemetry.
+Tasks that cannot be assigned remain queued. A nonzero script exit
 marks the task failed and the controller continues to the next task. If output storage
 fails, the controller records the failure in SQLite when the database remains writable;
 logs or metadata on the failed storage may be incomplete.

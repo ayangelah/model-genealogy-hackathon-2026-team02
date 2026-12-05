@@ -58,6 +58,28 @@ class WatchTests(unittest.TestCase):
                 self.assertIn("stale", cached_telemetry(stopped)[2])
             self.assertIn("unavailable", cached_telemetry(None)[2])
 
+    def test_admission_rejects_busy_unknown_and_stale_gpu_readings(self):
+        publisher = TelemetryPublisher(Path("/unused"))
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        publisher.value = dict(
+            state="running",
+            updated=100,
+            notice="",
+            gpus=[
+                dict(index="0", uuid="GPU-test", used="0", compute="0", sampled_at=100)
+            ],
+        )
+        self.assertIsNone(publisher.gpu_unavailable_reason("0", now=100))
+        self.assertIsNone(publisher.gpu_unavailable_reason("GPU-test", now=100))
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("1", now=100))
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=106))
+        row = publisher.value["gpus"][0]
+        for used, compute in [("1", "0"), ("0", "1"), ("N/A", "0")]:
+            row.update(used=used, compute=compute)
+            self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+        row.update(used="0", compute="0", sampled_at=90)
+        self.assertIsNotNone(publisher.gpu_unavailable_reason("0", now=100))
+
     def test_missing_database_is_not_created(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "absent.sqlite3"

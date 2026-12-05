@@ -59,6 +59,51 @@ class TaskQueueTests(unittest.TestCase):
         self.outputs = self.root / "outputs"
         self.workspaces = self.root / "workspaces"
 
+        idle = patch(
+            "genealogy.task_queue.TelemetryPublisher.gpu_unavailable_reason",
+            return_value=None,
+        )
+        idle.start()
+        self.addCleanup(idle.stop)
+        # Subprocess controller tests use CPU-only scripts and synthetic telemetry.
+        fake_bin = self.root / "bin"
+        fake_bin.mkdir()
+        fake_smi = fake_bin / "nvidia-smi"
+        fake_smi.write_text(
+            f"#!{sys.executable}\nimport time\nwhile True:\n"
+            " print('0, GPU-0, 0, 0, 80000', flush=True)\n"
+            " print('1, GPU-1, 0, 0, 80000', flush=True)\n time.sleep(.05)\n"
+        )
+        fake_smi.chmod(0o755)
+        env = patch.dict(
+            os.environ, PATH=str(fake_bin) + os.pathsep + os.environ["PATH"]
+        )
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_controller_skips_busy_gpu_and_leaves_excess_work_queued(self):
+        self.enqueue()
+        self.enqueue()
+        with patch(
+            "genealogy.task_queue.TelemetryPublisher.gpu_unavailable_reason",
+            side_effect=lambda gpu: "GPU in use (100 MiB, 0% compute)"
+            if gpu == "0"
+            else None,
+        ):
+            worker(
+                self.queue,
+                self.repo,
+                ["0", "1"],
+                self.outputs,
+                self.workspaces,
+                0.01,
+                once=True,
+            )
+        rows = self.queue.tasks()
+        self.assertEqual([r["status"] for r in rows], ["succeeded", "queued"])
+        self.assertEqual(rows[0]["gpu"], "1")
+        self.assertIsNone(rows[1]["gpu"])
+
     def enqueue(self, config=None):
         return self.queue.enqueue(
             self.repo, self.sha, "task.py", config or {}, [sys.executable]

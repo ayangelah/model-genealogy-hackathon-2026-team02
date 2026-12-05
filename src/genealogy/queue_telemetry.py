@@ -39,7 +39,7 @@ class LiveGPUs:
         for row in csv.reader(self.process.stdout):
             if len(row) != 5 or not row[0].strip().isdigit():
                 continue
-            value = dict(
+            value: dict = dict(
                 zip(
                     ("index", "uuid", "compute", "used", "total"),
                     [cell.strip() for cell in row],
@@ -47,6 +47,7 @@ class LiveGPUs:
                 )
             )
             with self.lock:
+                value["sampled_at"] = time.time()
                 self.rows[value["index"]] = value
                 self.updated = time.time()
 
@@ -95,6 +96,8 @@ class TelemetryPublisher:
         self.database = database
         self.interval = interval
         self.stop = threading.Event()
+        self.lock = threading.Lock()
+        self.value = None
         self.thread = threading.Thread(target=self.run, daemon=True)
 
     def __enter__(self):
@@ -106,6 +109,8 @@ class TelemetryPublisher:
         self.thread.join()
 
     def save(self, value):
+        with self.lock:
+            self.value = dict(value)
         try:
             with closing(sqlite3.connect(self.database, timeout=1)) as db:
                 with db:
@@ -118,6 +123,28 @@ class TelemetryPublisher:
             # A telemetry write must never take the scheduler down. Readers
             # detect old timestamps if storage is temporarily unavailable.
             pass
+
+    def gpu_unavailable_reason(self, gpu, now=None):
+        """Only admit work on a GPU with recent, explicitly idle readings."""
+        now = time.time() if now is None else now
+        with self.lock:
+            value = self.value
+        if not value or value.get("state") != "running":
+            return "waiting for GPU telemetry"
+        if value.get("notice") or not 0 <= now - value["updated"] <= 5:
+            return "GPU telemetry unavailable or stale"
+        row = next(
+            (row for row in value["gpus"] if gpu in (row["index"], row["uuid"])), None
+        )
+        if row is None or not 0 <= now - row.get("sampled_at", 0) <= 5:
+            return "GPU telemetry missing or stale"
+        try:
+            memory, compute = float(row["used"]), float(row["compute"])
+        except (TypeError, ValueError):
+            return "GPU utilization unknown"
+        if memory != 0 or compute != 0:
+            return f"GPU in use ({row['used']} MiB, {row['compute']}% compute)"
+        return None
 
     def run(self):
         monitor = None

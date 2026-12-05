@@ -373,6 +373,8 @@ def controller(
     controller_id = uuid.uuid4().hex
     active: dict[str, tuple[dict, Future]] = {}
     attempted: set[str] = set()
+    skipped: dict[str, str] = {}
+    telemetry_deadline = time.monotonic() + 30
 
     def shutdown(_signum, _frame):
         stop.set()
@@ -391,7 +393,10 @@ def controller(
             flush=True,
         )
 
-    with controller_lock(queue.database), TelemetryPublisher(queue.database):
+    with (
+        controller_lock(queue.database),
+        TelemetryPublisher(queue.database) as telemetry,
+    ):
         previous = {
             sig: signal.signal(sig, shutdown) for sig in (signal.SIGINT, signal.SIGTERM)
         }
@@ -412,6 +417,13 @@ def controller(
                         break
                     if gpu in active or (once and gpu in attempted):
                         continue
+                    reason = telemetry.gpu_unavailable_reason(gpu)
+                    if reason:
+                        if skipped.get(gpu) != reason:
+                            print(f"GPU {gpu}: skipping — {reason}", flush=True)
+                            skipped[gpu] = reason
+                        continue
+                    skipped.pop(gpu, None)
                     attempted.add(gpu)
                     task = queue.claim(
                         socket.gethostname(), gpu, controller_id, outputs
@@ -429,7 +441,11 @@ def controller(
                     active[gpu] = (task, future)
                     future.add_done_callback(lambda _future: wakeup.set())
                 if once and not active:
-                    break
+                    all_busy = len(skipped) == len(gpus) and all(
+                        reason.startswith("GPU in use") for reason in skipped.values()
+                    )
+                    if attempted or all_busy or time.monotonic() >= telemetry_deadline:
+                        break
                 wakeup.wait(poll)
         finally:
             # Keep the singleton lock until all scripts and checkouts are cleaned up.
