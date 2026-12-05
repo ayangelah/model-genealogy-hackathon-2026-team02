@@ -56,12 +56,12 @@ def calculate(rankings, keys):
                 sum(r["counts"][i] for r in members) for i in range(len(teachers))
             ]
             parameters, raw_probabilities = posterior(counts)
-            probabilities = [0.0 if p < 0.1 else p for p in raw_probabilities]
+            probabilities = raw_probabilities
             combined[student][category] = dict(
                 counts=counts,
                 posterior_alpha=parameters,
                 raw_probabilities=raw_probabilities,
-                threshold=0.1,
+                threshold=None,
                 unthresholded_brier=brier(raw_probabilities, members[0]["target"]),
                 probabilities=probabilities,
                 target=members[0]["target"],
@@ -80,9 +80,7 @@ def calculate(rankings, keys):
             "pooled_unthresholded_brier": mean(
                 r["unthresholded_brier"] for r in category_rows
             ),
-            "zeroed_predictions": sum(
-                p < 0.1 for r in category_rows for p in r["raw_probabilities"]
-            ),
+            "zeroed_predictions": 0,
             "dataset_brier": mean(r["brier"] for r in dataset_rows),
             "uniform_brier": mean(r["uniform_brier"] for r in category_rows),
             "category_predictions": len(category_rows) * len(teachers),
@@ -118,9 +116,9 @@ def main():
         count="Outright per-prompt rank-1 wins; tied prompts excluded",
         prior="Independent Dirichlet(2,...,2) over eight teachers in each student/category cell, applied once after pooling",
         posterior="Dirichlet(2 + wins_t); mean = (2 + wins_t)/(16 + sum(wins))",
-        category="Add both datasets’ outright-win counts, then update one prior. Set posterior means strictly below 0.1 to zero; do not renormalize.",
+        category="Add both datasets’ outright-win counts, then update one prior. Use the posterior means directly; no cutoff or zeroing.",
         brier="Mean squared error over all student/category/teacher binary presence labels; amount > 0",
-        caveat="Raw posterior means sum to one; thresholded scores need not. Presence labels can have zero or multiple positives. These are win-share estimates used as presence probabilities, not calibrated inclusion probabilities.",
+        caveat="Posterior means sum to one. Presence labels can have zero or multiple positives. These are win-share estimates used as presence probabilities, not calibrated inclusion probabilities.",
     )
     atomic(SOURCE / "results/dirichlet_alpha2.json", result)
     overall = result["overall"]
@@ -133,13 +131,8 @@ def main():
             ["Estimate", "Brier", "Binary predictions"],
             [
                 [
-                    "Pooled category · below 0.1 → 0",
+                    "Pooled category posterior mean",
                     f"{overall['category_brier']:.6f}",
-                    overall["category_predictions"],
-                ],
-                [
-                    "Pooled category · before threshold",
-                    f"{overall['pooled_unthresholded_brier']:.6f}",
                     overall["category_predictions"],
                 ],
                 [

@@ -129,3 +129,10 @@ zeroed predictions. Pooled Brier before threshold: 0.084768282; after threshold:
 0.086597399 (153 predictions zeroed). The report includes student Brier scores and
 shares of total squared error, sorted highest first. Each student contributes 32
 binary predictions with equal weight.
+
+### Cutoff removed
+
+Latest user revision removes zeroing. Both datasets' win counts remain pooled and
+α=2 is applied once per student/category. Use posterior means directly, including
+values below 0.1. Current overall Brier: **0.084768282**. Student error summaries
+and report headings are recomputed from these unthresholded probabilities.

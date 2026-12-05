@@ -12,7 +12,7 @@ class DirichletTests(unittest.TestCase):
         self.assertAlmostEqual(probabilities[0], 22 / 36)
         self.assertAlmostEqual(sum(probabilities), 1)
 
-    def test_pool_prior_once_and_strict_threshold(self):
+    def test_pool_prior_once_without_threshold(self):
         teachers = list(TEACHERS)
         keys = {
             "student": {
@@ -41,7 +41,7 @@ class DirichletTests(unittest.TestCase):
             if wins == 2:
                 self.assertEqual(cell["probabilities"], [0.3] + [0.1] * 7)
             else:
-                self.assertEqual(cell["probabilities"], [0.75] + [0.0] * 7)
+                self.assertEqual(cell["probabilities"], [0.75] + [2 / 56] * 7)
 
     def test_binary_brier_keeps_absent_and_multiple_teachers(self):
         self.assertEqual(brier([0.125] * 8, [0] * 8), 1 / 64)
