@@ -18,7 +18,7 @@ class SubmitTest(unittest.TestCase):
             {student.id: {} for student in PUBLIC_MODELS}
         )
         student = PUBLIC_MODELS[0]
-        teacher_a, teacher_b, teacher_c = student.possible_teachers
+        teacher_a, teacher_b, teacher_c = student.possible_teachers[:3]
         prediction.predictions[student.id][teacher_c] = 0.8
         prediction.predictions[student.id]["reasoning"] = {
             teacher_a: 1.0,

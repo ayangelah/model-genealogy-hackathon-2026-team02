@@ -5,35 +5,38 @@ Workspace for the Constellation Model Genealogy Hackathon. Use
 
 ## Quick start
 
-The checked-in roster contains three tiny demo checkpoints and works with the
-demo evaluator. The challenge roster will replace it when checkpoints are ready.
 `PUBLIC_MODELS` and `PRIVATE_MODELS` list student metadata, and `STUDENT_MODELS`
 looks it up by ID. Each entry lists its allowed teacher IDs and pins a Hugging
-Face checkpoint revision.
+Face checkpoint revision. Check the [live challenge manifest](https://llmgenealogy.com/v1/challenge)
+for the official roster, allowed teachers, and submission deadline.
 
-Run `uv sync --locked` to install the starter and nnterp, then use `uv run python`.
+On your assigned node, install the locked environment and list the checkpoints.
 
-```python
-from genealogy.models import DEMO_PUBLIC_A
-
-model = DEMO_PUBLIC_A.load_model(device="cpu")
+```sh
+uv sync --locked --python 3.11
+uv run --locked chat.py --list
 ```
 
-For gated checkpoints, sign in with `hf auth login` using an account that
-has access. Set `GENEALOGY_SERVER_URL` to your evaluator's base URL and
-`TEAM_API_KEY` to your team's key in your environment.
+Use `uv run --locked chat.py <student-id>` to chat with an inference-ready
+checkpoint. Entries marked `weights only` are available for direct weight
+analysis and require your own loader for inference.
 
-Run `uv run example.py` to ask SmolLM2-135M-Instruct which model it identifies
-as, using its allowed teachers as choices. It assigns a reasoning prediction
-of `1.0` to the selected teacher, submits a dry run, and prints the public scores.
+Set `TEAM_API_KEY` to your team's key in your environment and run the example.
+It loads one pinned public checkpoint, asks it which model it identifies as,
+and submits a dry run with a reasoning guess for its chosen teacher.
+
+```sh
+export GENEALOGY_SERVER_URL=https://llmgenealogy.com
+uv run --locked example.py
+```
 
 ```python
 from genealogy import PRIVATE_MODELS, PUBLIC_MODELS, AmountPrediction, DistillationPrediction
-from genealogy.models import DEMO_PUBLIC_A
 
 prediction = DistillationPrediction({student.id: {} for student in PUBLIC_MODELS})
-teacher_a, teacher_b, _ = DEMO_PUBLIC_A.possible_teachers
-prediction.predictions[DEMO_PUBLIC_A.id]["reasoning"] = {
+student = PUBLIC_MODELS[0]
+teacher_a, teacher_b = student.possible_teachers[:2]
+prediction.predictions[student.id]["reasoning"] = {
     teacher_a: 0.8,
     teacher_b: AmountPrediction(mean=12.0, variance=4.0),
 }

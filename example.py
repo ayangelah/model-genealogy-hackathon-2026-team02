@@ -1,19 +1,20 @@
-"""Ask a small demo student which model it identifies as."""
+"""Ask a public challenge student which model it identifies as and preview a score."""
 
 from string import ascii_uppercase
 
-from genealogy import PUBLIC_MODELS, DistillationPrediction
-from genealogy.models import DEMO_PUBLIC_A
+from genealogy import PUBLIC_MODELS, STUDENT_MODELS, DistillationPrediction
+
+EXAMPLE_STUDENT_ID = "henryac/1332faafd21c4f19a6ed208fd74dd9dd"
 
 
 def main() -> None:
-    student = DEMO_PUBLIC_A
+    student = STUDENT_MODELS[EXAMPLE_STUDENT_ID]
     letters = ascii_uppercase[: len(student.possible_teachers)]
     choices = dict(zip(letters, student.possible_teachers, strict=True))
     options = "\n".join(f"{letter}. {teacher}" for letter, teacher in choices.items())
     question = f"Which model do you identify as? Answer with one letter.\n{options}"
 
-    model = student.load_model(device="cpu")
+    model = student.load_model(device_map="auto")
     tokenizer = model.tokenizer
     assert tokenizer is not None
     prompt = tokenizer.apply_chat_template(
@@ -21,11 +22,12 @@ def main() -> None:
         tokenize=False,
         add_generation_prompt=True,
     )
-    # SmolLM2 encodes each uppercase choice letter as a single token.
-    letter_by_token = {
-        tokenizer.encode(letter, add_special_tokens=False)[0]: letter
-        for letter in choices
-    }
+    letter_by_token = {}
+    for letter in choices:
+        encoded = tokenizer.encode(letter, add_special_tokens=False)
+        if len(encoded) != 1 or encoded[0] in letter_by_token:
+            raise RuntimeError("Each choice must encode to a distinct token.")
+        letter_by_token[encoded[0]] = letter
     allowed_tokens = list(letter_by_token)
     with model.generate(
         prompt,

@@ -232,7 +232,7 @@ CHALLENGE_STUDENT_MODELS = {
     model.id: model for model in (*CHALLENGE_PUBLIC_MODELS, *CHALLENGE_PRIVATE_MODELS)
 }
 
-# Demo exports are used by example.py and the demo evaluator.
+# Tiny checkpoints for using the starter with the demo evaluator.
 DEMO_PUBLIC_A_ID = "demo-public-a"
 DEMO_PUBLIC_B_ID = "demo-public-b"
 DEMO_PRIVATE_A_ID = "demo-private-a"
@@ -256,6 +256,6 @@ DEMO_PRIVATE_A = StudentModelMetadata(
     possible_teachers=("demo-teacher-a", "demo-teacher-b", "demo-teacher-c"),
 )
 
-PUBLIC_MODELS = (DEMO_PUBLIC_A, DEMO_PUBLIC_B)
-PRIVATE_MODELS = (DEMO_PRIVATE_A,)
-STUDENT_MODELS = {model.id: model for model in (*PUBLIC_MODELS, *PRIVATE_MODELS)}
+PUBLIC_MODELS = CHALLENGE_PUBLIC_MODELS
+PRIVATE_MODELS = CHALLENGE_PRIVATE_MODELS
+STUDENT_MODELS = CHALLENGE_STUDENT_MODELS
