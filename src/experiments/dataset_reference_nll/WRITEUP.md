@@ -22,3 +22,7 @@ Prompt sampling is a deterministic convenience sample: balanced BBH configuratio
 | Live progress | in_progress.html |
 | Final rankings and evaluation | final_report.html |
 | Detailed configuration | methods.html |
+
+## Generation concurrency adjustment
+
+User requested increased parallelism. Resume from completed durable responses at 128 CPU workers: 18 per teacher except Large 3 (2 workers, initially one request start per 3 seconds). Each teacher has independent shared 429 backoff, so throttling does not exhaust other teachers’ capacity. Known exhausted HTTP 429 requests are explicitly reconciled before retry; uncertain billed requests remain held. Original configuration, launch receipt, logs, and cumulative spending are preserved.

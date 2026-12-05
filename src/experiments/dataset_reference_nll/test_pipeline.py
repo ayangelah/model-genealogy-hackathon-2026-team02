@@ -1,10 +1,13 @@
 """Scientific guardrails: boundaries, pair identity, missing scores, and ties."""
 
 import copy
+import threading
 import unittest
+from unittest.mock import patch
 
 from analyze import evaluate_ranking, paired_ranking
 from common import TEACHERS
+from concurrency import TeacherLimiter, worker_counts
 from score_dataset import encode
 
 
@@ -20,6 +23,23 @@ class FakeTokenizer:
 
 
 class ScientificChecks(unittest.TestCase):
+    def test_independent_teacher_limits(self):
+        counts = worker_counts(128)
+        self.assertEqual(sum(counts.values()), 128)
+        self.assertEqual(counts["large3"], 2)
+        self.assertTrue(all(n == 18 for t, n in counts.items() if t != "large3"))
+        a, b = TeacherLimiter(3), TeacherLimiter()
+        stop = threading.Event()
+        with patch("concurrency.time.monotonic", return_value=100):
+            a.rate_limited(30)
+            self.assertEqual(a.blocked_until, 130)
+            self.assertTrue(b.wait(stop))
+        stop.set()
+        self.assertFalse(a.wait(stop))
+        for invalid in [0, 8, 257, True]:
+            with self.assertRaises(ValueError):
+                worker_counts(invalid)
+
     def test_gptoss_boundary_and_response_limit(self):
         tokenizer = FakeTokenizer()
         prefix, response, total = encode(
