@@ -4,15 +4,13 @@ Same settings as the earlier corpora (temperature 0, max_tokens 2000, reasoning 
 provider default), but every row keeps `tool_calls` and the raw response, because
 some teachers (large) answer with a structured call and empty text.
 
-Modes:
+Modes (each probe lists the ones it supports in `modes`; see build_agentic_suite.py):
   plain   the probe's single `prompt` as the user message (tools written in text)
   native  the probe's `messages` with its tools passed through the API `tools`
-          parameter (single-user-turn probes with tools only; see schema.native_ok)
-  chat    every probe's `messages` as given (multi-turn, with tool calls and tool
-          results), tools passed natively; for elicit.jsonl
+  chat    the same, for multi-turn `messages` with earlier tool calls and results
 
 usage: teachers.py --mode plain|native|chat --out DIR --ledger F --budget USD
-       [--suite FILE] [--prefix q] [--limit N] [--only id ...]
+       [--prefix q] [--limit N] [--only id ...]
 """
 
 import argparse
@@ -24,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
-from schema import function_tools, native_ok
+from schema import function_tools, safe_calls
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 TEACHERS = {
@@ -39,11 +37,6 @@ TEACHERS = {
 }
 ap = argparse.ArgumentParser()
 ap.add_argument("--mode", choices=("plain", "native", "chat"), required=True)
-ap.add_argument(
-    "--suite",
-    type=Path,
-    default=Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl",
-)
 ap.add_argument("--out", type=Path, required=True)
 ap.add_argument("--ledger", type=Path, required=True)
 ap.add_argument("--budget", type=float, required=True)
@@ -51,10 +44,9 @@ ap.add_argument("--prefix", default="", help="only pids starting with this")
 ap.add_argument("--limit", type=int)
 ap.add_argument("--only", nargs="*")
 a = ap.parse_args()
-probes = [json.loads(x) for x in a.suite.read_text().splitlines()]
-probes = [p for p in probes if p["pid"].startswith(a.prefix)]
-if a.mode == "native":
-    probes = [p for p in probes if native_ok(p)]
+SUITE = Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl"
+probes = [json.loads(x) for x in SUITE.read_text().splitlines()]
+probes = [p for p in probes if a.mode in p["modes"] and p["pid"].startswith(a.prefix)]
 if a.limit:
     probes = probes[: a.limit]
 a.out.mkdir(parents=True, exist_ok=True)
@@ -67,10 +59,10 @@ client = httpx.Client(
 
 
 def api_messages(messages: list[dict]) -> list[dict]:
-    """The API takes tool-call arguments as a JSON string; elicit.jsonl keeps dicts
+    """The API takes tool-call arguments as a JSON string; the suite keeps dicts
     because chat templates want them."""
     out = []
-    for m in messages:
+    for m in safe_calls(messages):
         if m.get("tool_calls"):
             calls = [
                 dict(c, function=dict(c["function"], arguments=json.dumps(args)))

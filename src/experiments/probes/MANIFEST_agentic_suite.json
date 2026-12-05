@@ -6,10 +6,12 @@
     "agentic_vector_math.jsonl": "791c431c33dc76247b5edf123d1decac220100436a2d92e44a95e95ccf4ea8d9",
     "agentic.jsonl": "f361904dbb231841132b224479920349efd2f5c6c543e836e5102f2bf3d86ef4",
     "agentic_quirky.jsonl": "9d8e1419dcc1f35f4f4e2dc545e118eb4cf674e2fc70643b7d794a0b698c5c20",
-    "agentic_teacher_divergence.json": "6fb5803aa974c7cf96e884674e1214ee0d7455496338b191b9ac3fe979ef3b5d"
+    "agentic_teacher_divergence.json": "6fb5803aa974c7cf96e884674e1214ee0d7455496338b191b9ac3fe979ef3b5d",
+    "glaive_rows.json": "164ec2e35da6771c653cc0e5e2f3ed262819d6d8582a10b6195c140b9d23e77a"
   },
   "kept_by_set": {
     "tier01": 18,
+    "elicit": 151,
     "vector_math": 50,
     "quirky": 120
   },
@@ -49,8 +51,8 @@
   },
   "files": {
     "agentic_suite.jsonl": {
-      "sha256": "5c50f1eaa999519a37f126e4f0ebacf8ac083ed8e0d5c90db8c5613ce2918c1b",
-      "count": 188
+      "sha256": "a6352ae5df60a15f8eba4cc50d6feea9f6d0e93d49a65ac3ab4f7c252c26a8bd",
+      "count": 339
     }
   }
 }

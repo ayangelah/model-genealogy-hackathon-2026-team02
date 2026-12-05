@@ -1,4 +1,4 @@
-"""Combine the three agentic probe sets into one suite of prompts that split teachers.
+"""Combine the agentic probe sets into one suite of prompts that split teachers.
 
 Inputs (all committed here):
   agentic_vector_math.jsonl  p150-p199, the vector_math pilot's glaive prompts
@@ -6,6 +6,9 @@ Inputs (all committed here):
   agentic.jsonl              a000-a049, the tier01 glaive probes
   agentic_quirky.jsonl       q000-q119, BFCL / When2Call / ToolACE / Hermes probes
   agentic_teacher_divergence.json  per-pid teacher divergence (teacher_divergence.py)
+  glaive_rows.json           the glaive rows behind the vector_math and tier01
+                             probes (index -> row), read from the pinned snapshot
+                             glaive-function-calling-v2.json @e7f4b645
 
 Selection:
   vector_math  keep all: every prompt has div >= 0.25 (median 0.66).
@@ -13,23 +16,31 @@ Selection:
                every teacher. Perturbed probes share a glaive row with an unperturbed
                one; of each surviving group keep only the most divergent.
   quirky       keep all; no teacher answers yet (div is null until screened).
+  elicit       multi-turn probes (elicit.py) from the glaive conversation behind each
+               kept vector_math and tier01 probe: after the tool result, after a
+               tool error, and at the next user turn.
+
+Every record lists `modes`, the ways it can be put to a model, so one run per model
+covers every approach without repeating any:
+  plain   the single-string `prompt` (tools described in text)
+  native  `messages` with `tools` passed natively; single-user-turn probes with tools
+  chat    `messages` as given (multi-turn, with tool calls and results), tools native
 
 Pids are unchanged, so existing teacher and student answers join on pid. Every
 record carries `messages` and `tools` for rendering through a model's native
 tool-calling template; for the two glaive sets they are parsed from the prompt and,
 for tier01, from the pinned glaive row (the prompt shows tools as prose).
 
-usage: build_agentic_suite.py   (fetches tier01's glaive rows from the HF rows API)
+usage: build_agentic_suite.py   (offline; reads glaive_rows.json)
 """
 
 import hashlib
 import json
 import re
 from pathlib import Path
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
-from build_agentic import DATASET, parse_tools, render_tool
+from build_agentic import parse_tools, render_tool
+from elicit import elicit_records
 
 HERE = Path(__file__).parent
 GLAIVE_REVISION = "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac"
@@ -42,19 +53,18 @@ def read(name: str) -> list[dict]:
     return [json.loads(x) for x in (HERE / name).read_text().splitlines()]
 
 
-def get_json(url: str):
-    request = Request(url, headers={"User-Agent": "probe-builder"})
-    with urlopen(request, timeout=60) as r:
-        return json.load(r)
+ROWS = json.loads((HERE / "glaive_rows.json").read_text())
 
 
-def glaive_row(idx: int) -> dict:
-    query = urlencode(
-        dict(dataset=DATASET, config="default", split="train", offset=idx, length=1)
-    )
-    rows = get_json(f"https://datasets-server.huggingface.co/rows?{query}")["rows"]
-    assert rows[0]["row_idx"] == idx
-    return rows[0]["row"]
+def glaive_row(source_id: str) -> dict:
+    return ROWS[re.search(r"(\d+)$", source_id).group(1)]
+
+
+def modes(r: dict) -> list[str]:
+    if r["set"] == "elicit":
+        return ["chat"]
+    native = bool(r["tools"]) and [m["role"] for m in r["messages"]] == ["user"]
+    return ["plain", "native"] if native else ["plain"]
 
 
 def vector_math_record(p: dict) -> dict:
@@ -73,7 +83,7 @@ def vector_math_record(p: dict) -> dict:
 
 
 def tier01_record(p: dict) -> dict:
-    tools = parse_tools(glaive_row(int(p["source_id"].split(":")[1]))["system"])
+    tools = parse_tools(glaive_row(p["source_id"])["system"])
     if p["category"] == "perturbed_reorder":
         tools = tools[::-1]
     listing = "\n".join(render_tool(t) for t in tools)
@@ -84,9 +94,6 @@ def tier01_record(p: dict) -> dict:
 
 
 def main() -> None:
-    sha = get_json(f"https://huggingface.co/api/datasets/{DATASET}")["sha"]
-    if sha != GLAIVE_REVISION:
-        raise SystemExit(f"{DATASET} is now at {sha}, not {GLAIVE_REVISION}; stopping")
     div = json.loads((HERE / "agentic_teacher_divergence.json").read_text())
     kept, dropped = [], {}
 
@@ -105,9 +112,16 @@ def main() -> None:
             dropped[p["pid"]] = f"same glaive row as {group[0]['pid']}, less divergent"
 
     kept += [dict(p, set="quirky") for p in read("agentic_quirky.jsonl")]
+    kept += [
+        e
+        for p in kept
+        if p["set"] in ("vector_math", "tier01")
+        for e in elicit_records(p, glaive_row(p["source_id"])["chat"])
+    ]
 
     for r in kept:
         r["teacher_div"] = div[r["pid"]]["div"] if r["pid"] in div else None
+        r["modes"] = modes(r)
     kept.sort(key=lambda r: r["pid"])
     assert len({r["pid"] for r in kept}) == len(kept)
     out = HERE / "agentic_suite.jsonl"
@@ -120,6 +134,7 @@ def main() -> None:
         "agentic.jsonl",
         "agentic_quirky.jsonl",
         "agentic_teacher_divergence.json",
+        "glaive_rows.json",
     )
     counts: dict[str, int] = {}
     for r in kept:

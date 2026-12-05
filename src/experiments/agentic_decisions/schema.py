@@ -63,8 +63,18 @@ def function_tools(tools: list[dict]) -> tuple[list[dict], dict[str, str]]:
     return out, names
 
 
-def native_ok(record: dict) -> bool:
-    """Probes that can run with tools passed natively, single user turn."""
-    return bool(record.get("tools")) and [m["role"] for m in record["messages"]] == [
-        "user"
-    ]
+def safe_calls(messages: list[dict]) -> list[dict]:
+    """Messages whose earlier tool calls use the same safe names as function_tools."""
+    out = []
+    for m in messages:
+        if m.get("tool_calls"):
+            calls = [
+                dict(
+                    c,
+                    function=dict(c["function"], name=safe_name(c["function"]["name"])),
+                )
+                for c in m["tool_calls"]
+            ]
+            m = dict(m, tool_calls=calls)
+        out.append(m)
+    return out

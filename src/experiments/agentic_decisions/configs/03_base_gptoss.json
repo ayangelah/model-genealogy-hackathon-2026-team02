@@ -9,6 +9,9 @@
   {
    "mode": "plain",
    "prefix": "q"
+  },
+  {
+   "mode": "chat"
   }
  ],
  "max_new_tokens": 400,
