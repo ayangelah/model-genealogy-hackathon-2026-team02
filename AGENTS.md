@@ -6,6 +6,34 @@
   configuration, and documentation together there; put reusable shared code in
   `src/genealogy/`. Use `src/experiments/example/` as the initial example.
 
+## GPU execution: task queue only
+
+- Route every GPU job through the shared SQLite task queue, including training,
+  inference, evaluation, benchmarks, and GPU smoke tests. Do not launch GPU scripts
+  directly with Python, shell commands, SSH, tmux, nohup, or a separate scheduler.
+  CPU-only development/tests and read-only monitoring may run directly.
+- Use the GPU host checkout `/home/team02/model-genealogy` and the persistent queue
+  `/home/team02/model-genealogy/task_queue.sqlite3`. Pass that database explicitly
+  with `--db`; do not create a separate queue or use the laptop database for GPU jobs.
+- The central `genealogy-controller.service` must stay running. Check with
+  `systemctl --user is-active genealogy-controller.service`; if it is inactive,
+  start it with `systemctl --user start genealogy-controller.service`. Do not start
+  a second controller or restart an active controller while tasks are running.
+- Commit the task script and make that commit available in the server checkout
+  before enqueueing. Submit the pinned commit, script path, JSON config, and your
+  GitHub username using `--commit`, `--script`, `--config`, and `--github-user`.
+  See the README's GPU task queue section for the full enqueue command.
+- Let the controller assign GPUs and set `CUDA_VISIBLE_DEVICES`. Do not override
+  its assignment. Queue behind existing jobs; never bypass reservations or use a
+  GPU occupied by unrelated processes without explicit user approval.
+- Write task artifacts to `TASK_OUTPUT_DIR` (`outputs/<task_id>`). The controller
+  saves stdout, stderr, config, run metadata, and failure state there/in SQLite;
+  files left in the per-task temporary checkout are removed during cleanup.
+- Monitor with `python3 scripts/watch_task_queue.py` or the queue's `list` command.
+  Report submitted task IDs. Never clear a stale reservation until the old
+  controller/task processes are confirmed stopped; use the documented recovery
+  command rather than editing SQLite state manually.
+
 ## Model weights cache (shared team02 account)
 
 - Use one shared Hugging Face cache for all model weights. Before any download or
