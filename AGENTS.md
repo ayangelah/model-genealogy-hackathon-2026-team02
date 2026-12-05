@@ -30,3 +30,19 @@ if it exists. It contains private, repo-scoped instructions that supplement this
 shared file. Do not commit that file or copy its contents into tracked files.
 
 Never print, log, or commit `.env` secrets.
+
+## Shared server account
+
+Everyone uses the same `team02` account. Keep work in your own workstream folder.
+Never delete, move, or overwrite other people's files, and never switch branches
+in a shared working folder.
+
+## Keys and submissions
+
+Never print, log, or commit API keys or tokens. Dry runs are free. Never make an
+official submission without human authorization; it locks the team out for 30 minutes.
+
+## Git
+
+Add files by name, not with `git add -A` or `git add .`. Never commit model weights,
+caches, or large data files.

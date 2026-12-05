@@ -1,5 +1,9 @@
 # Model genealogy starter
 
+Canonical repository: `https://github.com/ayangelah/model-genealogy-hackathon-2026-team02`.
+Local and GPU-host checkouts must use this repository as `origin` and track `main`.
+The GPU-host checkout is `/home/team02/model-genealogy`.
+
 Workspace for the Constellation Model Genealogy Hackathon. Use
 [WRITEUP.md](WRITEUP.md) to record your method and results.
 
@@ -125,14 +129,14 @@ systemctl --user enable --now genealogy-controller.service
 ```
 
 The service uses GPUs `0,1,2,3,4,5,6,7`, the repository at
-`/home/team02/genealogy-controller`, and the persistent, Git-ignored database
-`/home/team02/genealogy-controller/task_queue.sqlite3`. Enqueue and inspect server jobs
+`/home/team02/model-genealogy`, and the persistent, Git-ignored database
+`/home/team02/model-genealogy/task_queue.sqlite3`. Enqueue and inspect server jobs
 with that same explicit database path (the code's default path is on the laptop):
 
 ```sh
-uv run python -m genealogy.task_queue --db /home/team02/genealogy-controller/task_queue.sqlite3 list
-uv run python -m genealogy.task_queue --db /home/team02/genealogy-controller/task_queue.sqlite3 enqueue \
-  --commit HEAD --script src/experiments/example/run.py --config config.json
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 list
+uv run python -m genealogy.task_queue --db /home/team02/model-genealogy/task_queue.sqlite3 enqueue \
+  --commit HEAD --script src/experiments/your_experiment/main.py --config config.json
 ```
 
 Do not launch a second foreground controller alongside the service. The database
