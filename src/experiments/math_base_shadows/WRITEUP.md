@@ -43,3 +43,14 @@ Input rubric: user-specified final_81.74.json, copied unchanged to local outputs
 Only private math entries with complete fits will be replaced in a separate
 output; public entries and all non-math fields are preserved exactly. No official
 submission. Remote fit root: 2026-12-05-private-math-fits-v1 under this workstream.
+
+## 50/50 math blend
+
+User revised the replacement rule: for each private student with a complete fit,
+set each math teacher value to 0.5 × original rubric value + 0.5 × sparse-top
+one-hot prediction. Omitted cells default to zero (teacher-wide values remain
+fallbacks). No normalization across teachers. Public entries, non-math fields,
+and private math entries lacking complete fits are preserved. The input file is
+untouched; the separate local output is final_81.74_math_blend50.json in outputs.
+The local collector updates it as matched-base fits arrive and saves a coverage
+manifest distinguishing completed updates from unchanged fallback entries.
