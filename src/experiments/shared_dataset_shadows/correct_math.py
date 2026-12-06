@@ -231,6 +231,7 @@ def cycle(q, root, trained, commit, split, dataset="math_algebra"):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--commit", required=True)
+    parser.add_argument("--shared-only", action="store_true")
     args = parser.parse_args()
     CORRECTED.mkdir(parents=True, exist_ok=True)
     with (CORRECTED / "pipeline.lock").open("a") as lock:
@@ -238,19 +239,31 @@ def main():
         q = Queue(REPO / "task_queue.sqlite3")
         trained = training_tasks(q)
         _, split = prepare(CORRECTED, trained)
-        # Import legacy generator by its own module path, avoiding common.py collisions.
-        sys.path.insert(0, str(SOURCE.parent / "dataset_reference_nll"))
-        generator = importlib.import_module("generate")
-        if not generator.generate(
-            CORRECTED,
-            workers=64,
-            datasets={"math_algebra": "math"},
-            limit=40,
-            balanced=True,
-        ):
-            raise RuntimeError(
-                "Generation incomplete; inspect durable receipts before retry"
-            )
+        existing = rows(CORRECTED / "generation/responses.jsonl")
+        expected = {
+            (t, p) for t in TEACHERS for p in split["calibration"] + split["test"]
+        }
+        complete_inputs = (
+            len(existing) == 320
+            and {(r["teacher"], r["prompt_id"]) for r in existing} == expected
+        )
+        if not complete_inputs:
+            if args.shared_only:
+                raise RuntimeError(
+                    "Shared evaluation coverage incomplete; no API requests made"
+                )
+            sys.path.insert(0, str(SOURCE.parent / "dataset_reference_nll"))
+            generator = importlib.import_module("generate")
+            if not generator.generate(
+                CORRECTED,
+                workers=64,
+                datasets={"math_algebra": "math"},
+                limit=40,
+                balanced=True,
+            ):
+                raise RuntimeError(
+                    "Generation incomplete; inspect durable receipts before retry"
+                )
         with q.connect() as db:
             priority = (
                 max(
@@ -265,7 +278,9 @@ def main():
                 + 1
             )
         q.set_experiment_priority(
-            str(CORRECTED), priority, "User requested only corrected math to completion"
+            str(CORRECTED),
+            priority,
+            "User requested corrected algebra evaluation alongside GSM8K",
         )
         deadline = time.monotonic() + 6 * 3600
         while not cycle(q, CORRECTED, trained, args.commit, split):

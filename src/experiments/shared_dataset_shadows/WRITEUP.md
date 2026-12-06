@@ -94,3 +94,11 @@ with backbone and head activation checkpointing off. No pilots or API generation
 The continuation queues scoring of the same 320 held-out GSM8K teacher responses
 by the eight shadows, base, and three Gemma public students, then computes all
 three attribution methods. Other categories and algebra correction remain stopped.
+
+## Algebra resumed alongside GSM8K
+
+User requested resuming algebra once shared coverage became available. The
+`--shared-only` correction mode refuses missing inputs and makes no API calls.
+It reuses the existing algebra adapters, freezes disjoint algebra evaluation
+responses, and queues twelve scorers followed by all three attribution fits.
+GSM8K continues independently; other categories remain stopped.
