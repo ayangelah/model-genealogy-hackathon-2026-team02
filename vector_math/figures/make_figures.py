@@ -35,13 +35,13 @@ def save(fig, name):
 
 # ---- fig1: private score after each step
 # SOURCES: bases/official_v2_receipt.json is summarised in results/official_receipts.md (v2 row);
-# the v3 and final rows of that file are as reported by the user. The blank score of 50 is the
+# the v3, final candidate and final variants rows of that file are as reported by the user. The blank score of 50 is the
 # empty-prediction score in results/scoring_rule.md (run a), a per-student dry run.
 rec = {}
 for line in (R / "results/official_receipts.md").read_text().splitlines():
     c = [x.strip() for x in line.split("|")]
-    if len(c) > 6 and c[1].startswith(("v2", "v3", "final")):
-        rec[c[1].split()[0]] = float(c[5])
+    if len(c) > 6 and c[1].startswith(("v2", "v3", "final candidate", "final variants")):
+        rec["v2" if c[1].startswith("v2") else "v3" if c[1].startswith("v3") else c[1].split(" (")[0]] = float(c[5])
 blank = None
 for line in (R / "results/scoring_rule.md").read_text().splitlines():
     c = [x.strip() for x in line.split("|")]
@@ -51,9 +51,10 @@ steps = [
     ("blank", blank, "empty prediction"),
     ("v2", rec["v2"], "+ weight-change clusters: matched\nstudents copy their anchor's cells"),
     ("v3", rec["v3"], "+ recalibrated probabilities\n(copies 0.95, variants 0.8)"),
-    ("final", rec["final"], "+ base-rate prior on 11 unmatched,\n0.05 floor on variants"),
+    ("final", rec["final candidate"], "+ base-rate prior on 11 unmatched,\n0.05 floor on variants"),
+    ("final\nvariants", rec["final variants"], "+ variants' IF cells from\nanchor comparison"),
 ]
-fig, ax = plt.subplots(figsize=(W, 2.5))
+fig, ax = plt.subplots(figsize=(W, 3.1))
 y = np.arange(len(steps))[::-1] * 1.0
 ax.barh(y, [s[1] for s in steps], height=0.34, color=BLUE, zorder=3)
 for yi, (name, val, what) in zip(y, steps):
@@ -67,7 +68,7 @@ ax.xaxis.grid(True, color=GRID, linewidth=0.6, zorder=0)
 ax.tick_params(axis="y", length=0)
 for s in ("top", "right", "bottom"):
     ax.spines[s].set_visible(False)
-fig.subplots_adjust(left=0.115, right=0.97, top=0.99, bottom=0.15)
+fig.subplots_adjust(left=0.15, right=0.97, top=0.99, bottom=0.125)
 save(fig, "fig1_score_ladder.png")
 
 # ---- fig2: weight-change cosine, Gemma 12B family
