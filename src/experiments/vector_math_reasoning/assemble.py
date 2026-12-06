@@ -18,6 +18,8 @@ Commands (run from the repo root on the node with the repo environment):
   assemble.py variants [--verbose]                      -> final_variants.json, final_variants_hedged.json,
                                                           final_variants_hedged_math1.json: fixed cell
                                                           edits of final_candidate.json (no network)
+  assemble.py rebase --base-file FILE                   -> *_v2.json: the non-agentic changes of the hedged,
+                                                          math1 and sharp files on a teammate's file
 
 Layer 1, cluster prior: vector_math/results/submission_v3.json, with each student's
 group taken from submission_v2_meta.json:
@@ -463,9 +465,53 @@ def cmd_variants(a):
                 print("  ", c["student"].split("/")[1][:8], c["capability"], c["teacher"], c["before"], "->", c["after"])
 
 
+def cmd_rebase(a):
+    """B2, C2, D2: the non-agentic changes of the hedged, math1 and sharp files applied to a teammate's
+    file that equals final_variants.json outside the agentic column. His agentic column is kept as is.
+    Not submitted; no network."""
+    import hashlib
+    outdir = Path(a.out)
+    his_path = Path(a.base_file)
+    his = json.loads(his_path.read_text())
+    validate(his)
+    ours = json.loads((outdir / "final_variants.json").read_text())
+    fc = json.loads((outdir / "final_candidate.json").read_text())
+    no_ag = lambda p: {s: {c: v for c, v in d.items() if c != "agentic"} for s, d in p.items()}  # noqa: E731
+    if no_ag(his) != no_ag(ours):
+        raise ValueError("base file differs from final_variants.json outside the agentic column")
+    if any(his[s] != fc[s] for s in PUBLIC_IDS):
+        raise ValueError("base file changes a public student")
+    ag_diff = {s: dict(ours=ours[s].get("agentic"), his=his[s].get("agentic")) for s in ROSTER if ours[s].get("agentic") != his[s].get("agentic")}
+    for src_name in ("final_variants_hedged", "final_variants_hedged_math1", "final_variants_sharp"):
+        x = json.loads((outdir / f"{src_name}.json").read_text())
+        new = {}
+        for sid in ROSTER:
+            new[sid] = {c: dict(v) for c, v in x[sid].items() if c != "agentic"}
+            if "agentic" in his[sid]:
+                new[sid]["agentic"] = dict(his[sid]["agentic"])
+        assert no_ag(new) == no_ag(x) and all(new[s].get("agentic") == his[s].get("agentic") for s in ROSTER)
+        if any(new[s] != fc[s] for s in PUBLIC_IDS):
+            raise ValueError("public part changed")
+        name = f"{src_name}_v2"
+        write_validated(new, outdir / f"{name}.json")
+        changed = [dict(student=sid, capability=cap, teacher=t, before=his[sid].get(cap, {}).get(t), after=v)
+                   for sid in ROSTER for cap in CAPS for t, v in new[sid].get(cap, {}).items() if his[sid].get(cap, {}).get(t) != v]
+        ours_agentic_not_applied = {sid.split("/")[1][:8]: dict(ours_would_set=x[sid].get("agentic"), kept_his=his[sid].get("agentic"))
+                                    for sid in ROSTER if x[sid].get("agentic") != ours[sid].get("agentic")}
+        meta = dict(status="NOT SUBMITTED", built_from=str(his_path), built_from_sha256=hashlib.sha256(his_path.read_bytes()).hexdigest(),
+                    non_agentic_changes_taken_from=f"{src_name}.json", agentic_column="teammate's, unchanged",
+                    public_part_identical_to_base_file=True, students_changed_vs_base_file=len({c["student"] for c in changed}),
+                    cells_changed_vs_base_file=len(changed), changed_cells_vs_base_file=changed,
+                    our_agentic_edits_not_applied=ours_agentic_not_applied,
+                    students_whose_agentic_differs_between_base_file_and_final_variants=len(ag_diff))
+        (outdir / f"{name}_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+        print(f"{name}.json: validated, {len(new)} students, {meta['students_changed_vs_base_file']} students and {len(changed)} cells differ from the base file, "
+              f"all non-agentic; public part identical; our agentic edits not applied: {sorted(ours_agentic_not_applied)}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants"])
+    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants", "rebase"])
     ap.add_argument("--cluster", default=str(VM / "results/submission_v3.json"))
     ap.add_argument("--cluster-meta", default=str(VM / "results/submission_v2_meta.json"))
     ap.add_argument("--topic")
@@ -478,8 +524,9 @@ if __name__ == "__main__":
     ap.add_argument("--name", help="output file stem for the final command")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--only", help="variants: write only this file stem")
+    ap.add_argument("--base-file", help="rebase: teammate file equal to final_variants.json outside agentic")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     if len(ROSTER) != 43:
         sys.exit(f"roster has {len(ROSTER)} students, expected 43")
-    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants}[args.command](args)
+    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants, "rebase": cmd_rebase}[args.command](args)
