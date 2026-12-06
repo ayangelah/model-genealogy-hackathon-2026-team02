@@ -122,3 +122,13 @@ Only the eight shadow scorers run. Reuse checks pinned model/tokenizer revisions
 and response hashes; evaluation checks paired token hashes. Training provenance
 remains GSM8K. Compare public predictions against GSM8K→GSM8K, OMI2→OMI2, and
 algebra→OMI2; RMSE is directly comparable only across the same evaluation data.
+
+## GSM8K → OMI2 completed
+
+All eight scorers succeeded. Sparse, NNLS, and nearest all predict Beam for both
+non-null students: 1/2 correct, null correct. Sparse coefficients are Beam 1.422 +
+Maverick .049 for 378bfb1c, and Beam 1.034 + Muse .246 + Maverick .233 for d0f25bd6.
+Sparse held-out OMI2 RMSE is .09005/.08017, versus .10093/.08301 for original
+OMI2 shadows. Teacher accuracy does not reproduce algebra→OMI2's 2/2 result.
+Shadow recovery is 6/8 sparse and 7/8 NNLS/nearest. Comparison tables/matrices:
+reports/math_comparison.html. Execution commit bd30a839d5f6b0759cf52d3f9f242ea7650d6572.
