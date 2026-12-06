@@ -50,9 +50,9 @@ FAMILIES = {  # family -> (base repo, base rev, reference student, tensor)
         "fe289b95ac2a4133860f62031ced63dd",
         "layers.40.mlp.down_proj.weight",
     ),
-    "apertus": (  # de732c is weight-identical to its base (tier2_llm_dna note)
-        "henryac/de732cc1b66d4e2388c9749966b3ca4f",
-        "e6acc71bef8432c89391d22dae155e1699d11fbb",
+    "apertus": (  # the true base; de732c is a student measured against it
+        "swiss-ai/Apertus-v1.5-8B",
+        "1519de0ae7f3d114879291810a58259966f64c99",
         "9bce30de9e4545eb98eab066ff815a1e",
         "layers.16.mlp.down_proj.weight",
     ),
@@ -112,7 +112,7 @@ def main() -> None:
         rm = STUDENT_MODELS[f"henryac/{ref_id}"]
         ref = st.index(rm.repo_id, rm.revision)
         bk, bf = find(brepo, brev, want, st.index(brepo, brev))
-        base = full(brepo, brev, bf, bk).astype(np.float32)
+        base = full(brepo, brev, bf, bk).astype(np.float64)
         sids = by_fam[fam]
 
         def edit(s: str) -> tuple[str, np.ndarray]:
@@ -122,14 +122,24 @@ def main() -> None:
 
         with ThreadPoolExecutor(4) as ex:
             d = dict(ex.map(edit, sids))
+        # float64 throughout: float32 sums over ~1e8 entries drift (self-cos 1.0018)
+        norm = {s: float(np.linalg.norm(x)) for s, x in d.items()}
         nb = float(np.linalg.norm(base))
-        rel = {s: float(np.linalg.norm(x)) / nb for s, x in d.items()}
+        rel = {s: norm[s] / nb for s in d}
         live = [s for s in d if rel[s] > 0]
-        unit = {s: d[s] / np.linalg.norm(d[s]) for s in live}
-        cos = {a: {b: float(np.sum(unit[a] * unit[b])) for b in live} for a in live}
+        cos = {
+            a: {b: float(np.vdot(d[a], d[b])) / (norm[a] * norm[b]) for b in live}
+            for a in live
+        }
         public = sorted(s for s in d if s in PUBLIC)
-        out[fam] = {"tensor": want, "rel_edit": rel, "cos": cos, "public": public}
-        print(f"== {fam} ({want}), {len(d)} students", flush=True)
+        out[fam] = {
+            "base": f"{brepo}@{brev}",
+            "tensor": want,
+            "rel_edit": rel,
+            "cos": cos,
+            "public": public,
+        }
+        print(f"== {fam} ({want}) vs {brepo}, {len(d)} students", flush=True)
         for s in sorted(d, key=lambda s: -rel[s]):
             near = sorted(
                 ((cos[s][o], o) for o in live if o != s and s in cos), reverse=True

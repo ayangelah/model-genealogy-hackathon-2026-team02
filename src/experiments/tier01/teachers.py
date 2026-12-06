@@ -74,11 +74,11 @@ def run(teacher):
     global spent
     model = TEACHERS[teacher]
     p = a.out / f"teacher_{teacher}.jsonl"
-    done = (
-        {json.loads(x)["pid"] for x in p.read_text().splitlines()}
-        if p.exists()
-        else set()
-    )
+    rows = [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+    good = [r for r in rows if r["http"] == 200 and not r["error"]]
+    done = {r["pid"] for r in good}
+    if len(good) < len(rows):  # drop failed rows so they are retried
+        p.write_text("".join(json.dumps(r) + "\n" for r in good))
 
     def one(q):
         global spent

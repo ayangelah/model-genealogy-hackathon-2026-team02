@@ -86,15 +86,16 @@ def row_edit(base: tuple[str, str], sid: str, name: str) -> tuple[np.ndarray, ..
     ob, hb = st.header(*base, fb)
     os_, hs = st.header(m.repo_id, m.revision, fs)
     n, d = hb[kb]["shape"]
-    rb = d * st.ITEM[hb[kb]["dtype"]]
-    step = max(1, (64 << 20) // rb)
+    dtb, dts = hb[kb]["dtype"], hs[ks]["dtype"]
+    rb, rs = d * st.ITEM[dtb], d * st.ITEM[dts]
+    step = max(1, (64 << 20) // max(rb, rs))
     dn, bn = np.empty(n), np.empty(n)
     b0, s0 = ob + hb[kb]["data_offsets"][0], os_ + hs[ks]["data_offsets"][0]
     for a in range(0, n, step):
         z = min(n, a + step)
-        wb = st._decode(st.read(*base, fb, b0 + a * rb, b0 + z * rb - 1), "BF16")
+        wb = st._decode(st.read(*base, fb, b0 + a * rb, b0 + z * rb - 1), dtb)
         ws = st._decode(
-            st.read(m.repo_id, m.revision, fs, s0 + a * rb, s0 + z * rb - 1), "BF16"
+            st.read(m.repo_id, m.revision, fs, s0 + a * rs, s0 + z * rs - 1), dts
         )
         wb, ws = wb.reshape(-1, d).astype(np.float64), ws.reshape(-1, d)
         dn[a:z] = np.linalg.norm(ws - wb, axis=1)
@@ -108,6 +109,8 @@ def used(sid: str) -> set[str]:
 
 
 def auc(pos: list[float], neg: list[float]) -> float:
+    # a teacher with no edited distinctive rows scores NaN, which compares False
+    pos, neg = [p for p in pos if not np.isnan(p)], [q for q in neg if not np.isnan(q)]
     return float(np.mean([(p > q) + 0.5 * (p == q) for p in pos for q in neg]))
 
 
