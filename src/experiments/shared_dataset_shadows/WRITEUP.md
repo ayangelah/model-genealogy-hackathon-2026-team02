@@ -59,3 +59,12 @@ shared server SQLite queue. `collect.py --watch` is the laptop-only result
 collector and report generator. It writes partial reports only to in_progress;
 complete reports go to final_report. Scientific bundles and receipts stay under
 `outputs/shared_dataset_shadows` locally. Existing baseline reports are preserved.
+
+## Category scheduling
+
+All four categories are released. The user corrected the temporary category gate:
+later training must continue, while available scoring takes priority over training.
+Scoring uses separate queue priority groups above all four training groups;
+within each stage, math precedes reasoning, IF, and agentic. Previously deferred
+entries are superseded with auditable replacements. Running jobs are uninterrupted.
+The CPU collector produces results as each category's eight scores finish.

@@ -9,6 +9,24 @@ from experiments.shared_dataset_shadows.common import normalized, select_prompts
 
 
 class SharedInputTests(unittest.TestCase):
+    def test_matched_baseline_comparison(self):
+        import json
+        from pathlib import Path
+        from experiments.shared_dataset_shadows.collect import compare, FETCH
+
+        compile(FETCH, "fetch", "exec")
+        source = Path(__file__).resolve().parents[1]
+        baseline = json.loads(
+            (source / "category_shadows/results/attribution.json").read_text()
+        )
+        labels = json.loads(
+            (source / "reference_nll/results_corrected9/evaluation.json").read_text()
+        )["students"]
+        summary = compare(baseline, baseline, labels)
+        for counts in summary["totals"].values():
+            self.assertEqual((counts["old"], counts["new"], counts["n"]), (3, 3, 8))
+            self.assertEqual(counts["null_correct"], 4)
+
     def test_muse_schedule_matches_update_budget(self):
         keys = list(range(75))
         schedule = build_schedule(keys, 20261205, 3, 16, 15)

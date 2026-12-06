@@ -53,7 +53,9 @@ def compare(results, baseline, labels):
     }
     for ds, result in results.items():
         for student in PUBLIC:
-            truth = labels["henryac/" + student]["answer_key_teachers"].get(CATEGORIES[ds], [])
+            truth = labels["henryac/" + student]["answer_key_teachers"].get(
+                CATEGORIES[ds], []
+            )
             for method, entry in result["students"][student].items():
                 old = baseline[ds]["students"][student][method]
                 new_correct = (
@@ -243,7 +245,10 @@ def run(watch=False):
                 atomic(ARTIFACTS / "bundle.json", data["bundle"])
                 atomic(ARTIFACTS / "attribution.json", results)
                 atomic(ARTIFACTS / "comparison.json", comparison)
-                atomic(ARTIFACTS / "provenance.json", dict(datasets=data["provenance"], training=data["training"]))
+                atomic(
+                    ARTIFACTS / "provenance.json",
+                    dict(datasets=data["provenance"], training=data["training"]),
+                )
                 path = render(results, baseline, comparison)
                 print(
                     json.dumps(
