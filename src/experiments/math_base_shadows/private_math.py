@@ -47,7 +47,8 @@ def all_tasks(q):
         ts = [dict(t) for t in db.execute("select * from tasks")]
     for t in ts:
         t["job"] = json.loads(t["config"])
-    return ts
+    superseded = {t["job"].get("supersedes_task_id") for t in ts}
+    return [t for t in ts if t["id"] not in superseded]
 
 
 def main():
@@ -98,7 +99,9 @@ def main():
                 base_alias=alias,
             )
             if alias == "ap8":
-                c["model"].update(model_class=ap["model_class"], multimodal=True)
+                c["model"].update(
+                    model_class="Apertus1p5TextForCausalLM", multimodal=False
+                )
             models[name] = c
         atomic(ROOT / "models.json", models)
         source = BASELINE / "evaluation/omi2/responses.jsonl"
