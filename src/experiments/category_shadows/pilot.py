@@ -1,4 +1,4 @@
-"""Queued BF16 LoRA pilot/training and held-out scoring; no teacher API calls."""
+"""Queued BF16 LoRA category shadows; no teacher API calls."""
 
 import argparse
 import importlib
@@ -18,11 +18,12 @@ from experiments.omi2_single_teacher.common import (
     append,
     atomic,
     digest,
-    legacy,
     load_policy,
     rows,
 )
 
+
+from experiments.category_shadows.model_support import encode, load_model, attention_target
 
 def main():
     parser = argparse.ArgumentParser()
@@ -39,13 +40,13 @@ def main():
     import torch
     import torch.nn.functional as F
     import transformers
-    from transformers import AutoModelForImageTextToText, AutoTokenizer
+    from transformers import AutoTokenizer
 
     peft = importlib.import_module("peft")
     LoraConfig = peft.LoraConfig
     get_peft_model = peft.get_peft_model
     assert peft.__version__ == job["dependencies"]["peft"]
-    assert torch.cuda.device_count() == 1
+    assert torch.cuda.device_count() == job.get("gpu_count", 1)
     output = Path(os.environ["TASK_OUTPUT_DIR"])
     atomic(
         output / "environment.json",
@@ -63,32 +64,25 @@ def main():
     assert len(data) >= 16
     torch.manual_seed(job["seed"])
     random.seed(job["seed"])
+    base = job.get("base", BASE)
     tokenizer = AutoTokenizer.from_pretrained(
-        BASE["repo"], revision=BASE["revision"], local_files_only=True
+        base["repo"], revision=base["revision"], local_files_only=True
     )
-    scorer = legacy("score")
     prepared = {}
     for r in data:
         key = (r["teacher"], r["prompt_id"])
-        x, y = scorer.encode(
-            tokenizer, r["prompt"], r["response"], job["response_limit"]
+        x, y = encode(
+            job, tokenizer, r["prompt"], r["response"], job["response_limit"]
         )
         assert digest(r["response"].encode()) == r["response_sha256"]
         assert key not in prepared
         prepared[key] = (x, y)
-    model = AutoModelForImageTextToText.from_pretrained(
-        BASE["repo"],
-        revision=BASE["revision"],
-        torch_dtype=torch.bfloat16,
-        device_map={"": 0},
-        local_files_only=True,
-    )
+    model = load_model(job)
     targets = [
         n
         for n, m in model.named_modules()
         if isinstance(m, torch.nn.Linear)
-        and n.endswith(tuple("." + t for t in job["target_modules"]))
-        and "language_model" in n
+        and attention_target(n, job)
     ]
     if not targets:
         raise RuntimeError("No text attention projection targets found")
@@ -118,7 +112,7 @@ def main():
 
     def loss_for(key, builtin=False):
         x, y = prepared[key]
-        ids = torch.tensor([x + y], device="cuda")
+        ids = torch.tensor([x + y], device=model.get_input_embeddings().weight.device)
         if builtin:
             labels = ids.clone()
             labels[:, : len(x)] = -100
@@ -126,7 +120,7 @@ def main():
         logits = model(
             input_ids=ids, use_cache=False, logits_to_keep=len(y) + 1
         ).logits[0, -len(y) - 1 : -1]
-        target = ids[0, -len(y) :]
+        target = ids[0, -len(y) :].to(logits.device)
         return sum(
             F.cross_entropy(
                 logits[i : i + 32].float(), target[i : i + 32], reduction="sum"
@@ -143,6 +137,9 @@ def main():
             longest=sum(map(len, prepared[ordered[-1]])),
         ),
     )
+    # Include persistent AdamW moment storage in feasibility measurements.
+    moments = [torch.zeros_like(p) for p in params for _ in range(2)]
+    assert moments
     checks = list(dict.fromkeys([ordered[len(ordered) // 2], ordered[-1]]))
     if job["stage"] == "pilot":
         # No optimizer updates: compare custom completion loss/gradient to native loss.
@@ -186,43 +183,54 @@ def main():
             ):
                 raise RuntimeError("Native/custom gradient agreement failed")
             del custom, native, loss, builtin
-        model.zero_grad(set_to_none=True)
-        torch.cuda.reset_peak_memory_stats()
-        start = time.monotonic()
-        for key in ordered[-job["effective_batch"] :]:
-            (loss_for(key) / job["effective_batch"]).backward()
-        norm = float(torch.nn.utils.clip_grad_norm_(params, job["max_grad_norm"]))
-        assert math.isfinite(norm) and norm > 0
-        torch.cuda.synchronize()
-        atomic(
-            output / "result.json",
-            dict(
-                stage="pilot",
-                passed=True,
-                effective_batch=job["effective_batch"],
-                longest_batch_seconds=time.monotonic() - start,
-                peak_memory_gib=torch.cuda.max_memory_allocated() / 2**30,
+        workloads = {
+            "representative": ordered[max(0, len(ordered)//2-job["effective_batch"]//2):][:job["effective_batch"]],
+            "longest": ordered[-job["effective_batch"]:],
+        }
+        benchmarks = {}
+        for workload, keys in workloads.items():
+            model.zero_grad(set_to_none=True)
+            for device in range(torch.cuda.device_count()):
+                torch.cuda.reset_peak_memory_stats(device)
+                torch.cuda.synchronize(device)
+            start = time.monotonic()
+            for key in keys:
+                (loss_for(key) / job["effective_batch"]).backward()
+            norm = float(torch.nn.utils.clip_grad_norm_(params, job["max_grad_norm"]))
+            assert math.isfinite(norm) and norm > 0
+            for device in range(torch.cuda.device_count()):
+                torch.cuda.synchronize(device)
+            benchmarks[workload] = dict(
+                seconds=time.monotonic()-start,
+                peak_memory_gib=[torch.cuda.max_memory_allocated(i)/2**30 for i in range(torch.cuda.device_count())],
                 unclipped_grad_norm=norm,
-                activation_checkpointing=job["activation_checkpointing"],
-            ),
-        )
+            )
+            atomic(output / "benchmark.json", benchmarks)
+        atomic(output / "result.json", dict(
+            stage="pilot", passed=True, effective_batch=job["effective_batch"],
+            longest_batch_seconds=benchmarks["longest"]["seconds"],
+            benchmarks=benchmarks,
+            activation_checkpointing=job["activation_checkpointing"],
+        ))
         return
 
 
 def bounded():
-    """Parent kills the worker at 110 s, including imports and model loading."""
+    """Bound pilot runtime including imports and model loading."""
+    config_path = Path(sys.argv[sys.argv.index("--config") + 1])
+    limit = json.loads(config_path.read_text()).get("runtime_limit_seconds", 110)
     started = time.monotonic()
     output = Path(os.environ["TASK_OUTPUT_DIR"])
     try:
         result = subprocess.run(
-            [sys.executable, __file__, *sys.argv[1:], "--worker"], timeout=110
+            [sys.executable, __file__, *sys.argv[1:], "--worker"], timeout=limit
         )
         code = result.returncode
     except subprocess.TimeoutExpired:
         code = 124
     atomic(
         output / "runtime.json",
-        dict(seconds=time.monotonic() - started, limit_seconds=110, returncode=code),
+        dict(seconds=time.monotonic() - started, limit_seconds=limit, returncode=code),
     )
     raise SystemExit(code)
 
