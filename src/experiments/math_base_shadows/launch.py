@@ -34,7 +34,7 @@ import transformers
 from genealogy.model_cache import find_cached_snapshot
 from experiments.category_shadows.model_support import encode,build_schedule
 from experiments.omi2_single_teacher.common import digest
-configs=json.loads(sys.argv[2]);tokenizers={};result=[]
+configs=json.load(sys.stdin);tokenizers={};result=[]
 for c in configs:
  b=c['base'];key=b['repo']
  if key not in tokenizers:
@@ -54,7 +54,7 @@ for c in configs:
  result.append(dict(name=c['name'],examples=len(data),presentations=240,updates=15))
 print(json.dumps(result))
 """
-v=subprocess.run([str(repo/'.venv/bin/python'),'-c',validation,str(source/'src'),json.dumps(configs)],capture_output=True,text=True,timeout=120)
+v=subprocess.run([str(repo/'.venv/bin/python'),'-c',validation,str(source/'src')],input=json.dumps(configs),capture_output=True,text=True,timeout=120)
 if v.returncode:raise RuntimeError(v.stderr[-4000:])
 atomic(root/'preflight.json',json.loads(v.stdout))
 # Explicit priority 1 approval from the same additional-base shadow request.
