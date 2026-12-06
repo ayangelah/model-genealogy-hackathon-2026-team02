@@ -2,7 +2,8 @@
 
 Config JSON: {"repo", "revision", "label", optional "hub_cache",
 "max_new_tokens" (default 400), "gpt_oss_max_new_tokens" (default 1000),
-"batch" (default 16), "jobs": [{"mode": "plain"|"native"|"chat", optional
+"batch" (default 16), optional "string_arguments" (pass earlier tool-call
+arguments as JSON strings), "jobs": [{"mode": "plain"|"native"|"chat", optional
 "prefix": "q"}, ...]}. A job runs every probe of ../probes/agentic_suite.jsonl that
 lists its mode in `modes` (see build_agentic_suite.py), so one task per model can
 cover every approach with one model load.
@@ -61,6 +62,27 @@ def render(probe: dict, mode: str) -> str:
         messages, tools = [{"role": "user", "content": probe["prompt"]}], None
     else:
         messages = safe_calls(probe["messages"])
+        if c.get("string_arguments"):
+            # Apertus-v1.5-8B's template rejects falsy (empty-dict) arguments; a JSON
+            # string renders the same text
+            messages = [
+                dict(
+                    m,
+                    tool_calls=[
+                        dict(
+                            t,
+                            function=dict(
+                                t["function"],
+                                arguments=json.dumps(t["function"]["arguments"]),
+                            ),
+                        )
+                        for t in m["tool_calls"]
+                    ],
+                )
+                if m.get("tool_calls")
+                else m
+                for m in messages
+            ]
         tools = function_tools(probe["tools"])[0]
     text = tok.apply_chat_template(
         messages, tools=tools, add_generation_prompt=True, tokenize=False

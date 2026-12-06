@@ -10,5 +10,6 @@
  "max_new_tokens": 400,
  "gpt_oss_max_new_tokens": 1000,
  "batch": 16,
- "estimated_runtime_seconds": 420
+ "estimated_runtime_seconds": 420,
+ "string_arguments": true
 }
