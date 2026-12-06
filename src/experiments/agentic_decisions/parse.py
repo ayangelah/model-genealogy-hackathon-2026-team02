@@ -186,7 +186,7 @@ def _announces(prose: str, tools: dict) -> bool:
 
 
 def _prose_action(prose: str) -> str:
-    p = prose.strip()
+    p = prose.strip().replace("\u2019", "'")  # inkling and ergo write curly apostrophes
     if not p:
         return "empty"
     if DECLINE.search(p):
