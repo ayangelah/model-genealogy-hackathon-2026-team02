@@ -85,6 +85,13 @@ class IsolationChecks(unittest.TestCase):
                 self.assertEqual(calls, {"good": 200, "bad": 200})
                 holds = json.loads((root / "generation_holds.json").read_text())
                 self.assertEqual(len(holds["pairs"]), 1)
+                (root / "retry_authorizations.jsonl").write_text(json.dumps(dict(
+                    teacher=holds["pairs"][0][0], prompt_id=holds["pairs"][0][1],
+                    reason="user_requested_completion_of_missing_responses",
+                )) + "\n")
+                self.assertFalse(generation.generate(root, 2))
+                self.assertEqual(calls, {"good": 200, "bad": 201})
+                self.assertEqual(len(read_rows(root / "generation/responses.jsonl")), 400)
 
 
 if __name__ == "__main__":

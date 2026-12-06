@@ -38,7 +38,10 @@ def generate(root, workers=64):
     retry_allowed = {
         (r["teacher"], r["prompt_id"])
         for r in read_rows(root / "retry_authorizations.jsonl")
-        if r["reason"] == "all_recorded_attempts_http_429"
+        if r["reason"] in {
+            "all_recorded_attempts_http_429",
+            "user_requested_completion_of_missing_responses",
+        }
     }
     held = requested - done - retry_allowed
     # An uncertain request holds only its own pair, never unrelated generation.
