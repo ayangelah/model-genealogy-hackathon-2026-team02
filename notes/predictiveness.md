@@ -186,3 +186,28 @@ Not pre-registered: the top-1 and top-2 overlap, the private same-base mismatche
   on IF were chosen less, and each passes alone. Treat it as real signal on about two
   base families' IF, with an expected private gain well under the public +3.9, and
   near zero for bases like Gemma-31B where G and H disagree.
+
+## Follow-up: do reasoning, math and agentic carry which-teacher signal? (pre-registered 00:45 UTC)
+
+Approved by the user through the orchestrator; it uses the 9 spare dry runs (75 in
+total). The blind rules are the same: whole payloads, all 9 public students.
+
+- **Base.** `predictions/struct_GH_IF_IF_k1.5.json`, 69.6685 on public (receipt from
+  00:25:53, not re-run). IF holds the calibrated GH evidence, and the other three
+  capabilities are 0.08.
+- **Variant per capability C** (reasoning, math, agentic): IF stays as in the base.
+  For each of the 6 covered trained students:
+  - x_t = mean(G[C][t], H[C][t]);
+  - C's cells become 0.08 + 1.5·(x_t − mean_t x), clipped to [0.02, 0.9];
+  - the two null students and fe289b95 stay as in the base.
+
+  The files are `predictions/autoC_{reasoning,math,agentic}.json`. H is flat (0.22)
+  in agentic for the gpt-oss pair, so there agentic evidence is G at half strength.
+- **Shuffles.** Seeds 0 and 1. `random.Random(seed)`, then one
+  `rng.sample(teachers, 8)` per trained student in sorted-id order (the same scheme as
+  Test 1), applied only to C's cells. The payloads go under
+  `outputs/tier2_autoresearch/blind/payloads/`.
+- **Runs.** 3 capabilities × (real + 2 shuffles) = 9 dry runs.
+- **Decision rule.** C adds signal only if its real run beats both 69.6685 and both of
+  its shuffles. With 2 shuffles, chance alone passes the shuffle part 1 time in 3. A
+  pass is a screen, not a test.
