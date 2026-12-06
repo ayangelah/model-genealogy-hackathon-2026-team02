@@ -144,3 +144,31 @@ The remaining texts are empty answers, from reasoning models that hit max_tokens
   ac95924e, ea29d629, c4f6a8b4, ba752869 (outputs in
   `/home/team02/model-genealogy/outputs/<id>/`). Teacher files and stats:
   `/home/team02/ethan-weight-fingerprint/outputs/tier2/logit_kl/`.
+
+## Private extension (`predictions/logit_kl_family_private.json`)
+
+The orchestrator asked for IF rows only, for the IF ensemble. The pool adds
+private students scored on the 50 IF probes only (`score_topk.py` with
+`"capabilities": ["IF"]`). Private weights were read from the organizer cache
+`/var/cache/genealogy-hackathon/hub`, read-only. The family contrast is unchanged,
+except that students without data for a capability don't vote in that
+capability's family mean. The bigger pool shifts the public IF cells by up to
+0.10, so the public rows stay as they are in `logit_kl_family.json`. The private
+file holds private rows only.
+
+- IF scored for 15 private students: 13 Gemma-12B (fcc75b6a, 7bb2dbb1,
+  e1242b3c, db5bb7db, fa705e29, 3ebcc2a7, 5ca812ab, b38a459a, c65c6abf,
+  c6777ca8, 5ba3ff6b, c7d39256, 536a635e) and 2 Gemma-31B (13b7febb, 7713b7e2).
+  Every value is in [0.17, 0.53], with no NaNs. The file's `covered_IF` key lists
+  them.
+- Not scored, 0.22 in the file: 6 Gemma-12B (81ae97f2, 9c7723b2, 7d6c3686,
+  9870ba1a, a39835e0, 038c3edb) and 3 Gemma-31B (bf24beec, f1a05bbd, 379dbc2a).
+  Their tasks (d7739226, 1b3a206f) failed with "worker interrupted" at about
+  00:10 UTC. The 3 gpt-oss students (9e85d3ec, d1372712, 4664657d) were not
+  scored because the enqueue was rejected ("estimated_runtime_seconds must be a
+  positive finite number", queue code changed on the server). With 00:30 too
+  close, these were not retried.
+- All other cells are 0.22: the other capabilities, the Apertus students (proxy
+  base), and the weights-only students.
+- GPU for the extension: 3 tasks (f5f4747c, d8e9fbc9, 14ea13de), about
+  0.1 GPU-hours. No API spend.
