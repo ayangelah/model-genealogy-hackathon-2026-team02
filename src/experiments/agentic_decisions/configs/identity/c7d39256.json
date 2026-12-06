@@ -1,0 +1,12 @@
+{
+ "repo": "henryac/c7d39256414045558c88b4d9f58b274b",
+ "revision": "3148824ca2631c229d48e1e1ce445eaaba94d29a",
+ "label": "c7d39256",
+ "prompts": [
+  "/home/team02/ethan-weight-fingerprint/src/experiments/tier01_identity/prompts.jsonl"
+ ],
+ "max_new_tokens": 400,
+ "batch": 30,
+ "estimated_runtime_seconds": 300,
+ "hub_cache": "/var/cache/genealogy-hackathon/hub"
+}
