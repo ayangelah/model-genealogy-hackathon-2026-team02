@@ -102,3 +102,13 @@ User requested resuming algebra once shared coverage became available. The
 It reuses the existing algebra adapters, freezes disjoint algebra evaluation
 responses, and queues twelve scorers followed by all three attribution fits.
 GSM8K continues independently; other categories remain stopped.
+
+## GSM8K completed results
+
+All eight training and twelve scoring jobs succeeded. Final analysis ran locally
+because the server environment lacked SciPy; no GPU reruns. Sparse, NNLS, and
+nearest baseline each recover 1/2 non-null public math teachers (both predict
+Beam; actual labels Beam and Large), and correctly return no teacher for the null
+control. All three recover 8/8 held-out shadows. Same-dataset GSM8K does not
+reproduce the cross-dataset algebra-on-OMI2 2/2 result. Results are in
+results/gsm8k_attribution.json; tables and matrices in reports/gsm8k.html.
