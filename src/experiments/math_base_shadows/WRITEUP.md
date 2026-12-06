@@ -27,3 +27,19 @@ All 16 smaller-base adapters completed all 15 updates, including both two-GPU GP
 ## Four-GPU Llama approval
 
 User approved the four-GPU exception. The eight Llama70 configs explicitly select the long lane with recorded approval; estimates remain 1800 seconds and priority remains 1. They may reserve only GPUs 2–7. The shared queue defaults and existing tasks are unchanged. The systemd controller receives the tested scheduler update through an isolated pinned worktree; independent task executors survive the controller restart.
+
+## Private math attribution handoff
+
+User authorized OMI2 scoring plus private-student fits and selected sparse top
+teacher only for the replacement math column. `score_omi2.py` queues completed
+additional-base adapters; `private_math.py` reuses exact response/token/model
+matched base/private caches, scores missing rows through the shared queue, and
+fits sparse, NNLS and nearest on the original 20 calibration / 20 test prompts.
+Each student uses its own true base; Apertus uses the pinned official base and
+canonical tokenizer rather than the former private-student proxy. Incomplete
+shadow bases produce explicit blocked entries, never cross-base substitution.
+Top-teacher draft entries are one-hot 1.0 choices, not calibrated probabilities.
+Input rubric: user-specified final_81.74.json, copied unchanged to local outputs.
+Only private math entries with complete fits will be replaced in a separate
+output; public entries and all non-math fields are preserved exactly. No official
+submission. Remote fit root: 2026-12-05-private-math-fits-v1 under this workstream.
