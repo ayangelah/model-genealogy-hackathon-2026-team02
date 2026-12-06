@@ -128,11 +128,12 @@ Same nine public students, same dry-run script, dry runs only (no official submi
 
 | Method | Best public score | Per capability (method on one capability, gated 0.22 elsewhere): R / M / IF / A | GPU-hours | API cost |
 |---|---:|---|---:|---:|
-| G: logit KL to teacher top-20 (`logit_kl_family`) | 65.56 | 64.43 / 63.44 / 65.80 / 61.49 | ~0.5 | $1.66 |
-| H: functional fingerprint, LLM DNA style (`llm_dna`) | 64.21 | 64.54 / 62.58 / 66.24 / 62.38 | ~0 (server CPU) | $0 |
-| I: WARP weight-space mixture | not run: no signal at the gate | true-teacher rank among 8: 3.0 / 2.3 / 2.25 / 4.3 (chance 4.5), learnability-confounded | ~0.1 (+4 unused full runs, ~1–2) | $0 |
+| G: logit KL to teacher top-20 (`logit_kl_family`) | 65.56 | 64.43 / 63.44 / 65.80 / 61.49 | 0.6 | $1.66 |
+| H: functional fingerprint, LLM DNA style (`llm_dna`) | 64.21 | 64.54 / 62.58 / 66.24 / 62.38 | 1.9 (private-student generations; embedding on server CPU) | $0 |
+| I: WARP weight-space mixture | not run: no signal at the gate | true-teacher rank among 8: 3.0 / 2.3 / 2.25 / 4.3 (chance 4.5), learnability-confounded | 1.4 (gate run plus 4 full runs never used) | $0 |
 | Tier 1 ensemble, mean of A–F (rebuilt) | 64.08 | 64.53 / 63.26 / 65.40 / 63.53 | | |
 | **IF = mean(G, H); gated 0.22 elsewhere (`ens_IF_GH`)** | **66.30** | | | |
+| IF = mean(Tier 1, G, H); gated 0.22 elsewhere (`ens_IF_TGH`) | 66.07 | | | |
 
 Per-method notes are in `notes/logit_kl.md`, `notes/llm_dna.md` and `notes/warp.md`, the
 combiner is `src/experiments/tier2_ensemble/combine.py`, and every dry run is logged in
@@ -152,6 +153,11 @@ the best single method. Restricting to IF is the only change that helps:
 `ens_IF_GH` reaches 66.30 and beats gated 0.22 on 5 of 6 trained public students
 (+6.1, +7.2, +8.1, +10.9, +0.5; fc7a68f0 −0.6).
 
+**Where the +3.9 over gated 0.22 comes from.** Against the Tier 1 ensemble (64.08) the gain is
++2.22. Of that, +1.32 comes from restricting to IF alone (Tier 1 on IF only scores 65.40) and
++0.90 from replacing Tier 1 with G and H there. Like for like across all four capabilities,
+T + G + H adds +0.70 over Tier 1 and G alone adds +1.48.
+
 **Token forecasts.** WARP produced no amount estimate. As a heuristic, we put
 `{"mean": 150, "variance": 22500}` (millions of tokens) on G's 17 public cells with
 p ≥ 0.4. It scored 64.36, against 65.56 for the same predictions as probabilities.
@@ -165,10 +171,20 @@ maverick and muse both have logprobs.
 **Selection risk.** `ens_IF_GH` was picked from about 40 dry runs on 9 students, 6 of
 them informative. Expect the gain on private students to be smaller than +3.9.
 
-**Private coverage.** 7 of 34 private students are in the shared cache. G and H scored
-6 of them: 13b7febb and 7713b7e2 against Gemma-4 31B, and the four Apertus students
-against the base-identical de732cc1 as a proxy base. No public students are Apertus, and
-the public Gemma-31B students show no gain, so those private rows are untested.
-Proposed payloads (not sent):
-- `predictions/proposed_tier2.json`: public rows from `ens_IF_GH`; every private student gets 0.22, except de732cc1, which gets 0.02.
-- `predictions/proposed_tier2_private_rows.json`: the same, plus G/H IF rows for the 6 covered private students.
+**Private coverage.** Private weights were read, read-only, from the organizer cache
+(`/var/cache/genealogy-hackathon/hub`), with the user's approval. H scored 29 of 34 private
+students and G 15. Gaps:
+- **Both methods:** the 3 gpt-oss students. Their generations were stopped three times by
+  something outside this run, and the work was then dropped.
+- **Both methods:** the 2 weights-only students.
+- **G only:** 9 more Gemma students, because their scoring tasks were interrupted.
+Where only one method covers a student, the other's half of the IF mean is 0.22. The Apertus rows
+use the base-identical de732cc1 as a proxy base, since the Apertus base isn't cached. No public
+student is Apertus, and the public Gemma-31B students show no gain, so those rows are untested. The
+Gemma-12B rows match the public 12B pair, where the method helped.
+
+GPU-hours for Tier 2 total about 3.9 (H100), and API cost is $1.66.
+
+Proposed payloads (not sent; both have 43 students and 1,376 cells):
+- `predictions/proposed_tier2.json`: public rows from `ens_IF_GH`. Every private student gets 0.22, except de732cc1, which gets 0.02.
+- `predictions/proposed_tier2_private_rows.json`: the same, plus G/H IF rows for the 28 private students at least one method covers (the other 5 stay at 0.22).

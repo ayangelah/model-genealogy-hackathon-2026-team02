@@ -17,3 +17,4 @@ Gate: stop and ask before any run estimated above 40% of the remaining budget.
 | 2026-12-05 23:25 | agentic_decisions teachers: plain on q-set (8 x 120) + native on 158 native_ok probes (8 x 158), incl. 16 large3 429 retries (ledger outputs/agentic_decisions/spend.json, includes $0.035 smoke) | $1.50 | $2.11 | — |
 | 2026-12-05 23:29 | check: key total usage $27.55 (all users of the key) | — | — | $472.45 |
 | 2026-12-05 23:55 | agentic_decisions teachers: multi-turn elicit.jsonl, 8 x 151 (beam rerun after a provider 400, large3 429 retries) | $1.00 | $0.70 | — |
+| 2026-12-06 00:12 | final tier2 check: key total usage $37.35 (all users of the key); tier2 own spend $1.66 total | — | — | $462.65 |

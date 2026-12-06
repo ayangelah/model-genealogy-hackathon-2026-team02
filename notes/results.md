@@ -134,3 +134,5 @@
 | 2026-12-05 22:34:22 UTC | nullB |  | 49.9694 | 9 public |
 | 2026-12-05 22:34:22 UTC | nullC |  | 49.9121 | 9 public |
 | 2026-12-05 22:34:23 UTC | ens_IF_TGH |  | 66.0727 | 9 public |
+
+- 00:15 UTC tier2 final: payloads rebuilt with G's final private file (15 private IF rows) and H's (28 + de732cc1). Public rows identical to `ens_IF_GH` (66.30); private rows cannot be dry-run. Not submitted.
