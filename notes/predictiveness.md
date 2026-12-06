@@ -211,3 +211,21 @@ total). The blind rules are the same: whole payloads, all 9 public students.
 - **Decision rule.** C adds signal only if its real run beats both 69.6685 and both of
   its shuffles. With 2 shuffles, chance alone passes the shuffle part 1 time in 3. A
   pass is a screen, not a test.
+
+### Results (00:47 UTC, 9 dry runs; 75 of 75 used)
+
+| C | Real | Base | Shuffle 0 | Shuffle 1 | Passes? |
+|---|---:|---:|---:|---:|---|
+| reasoning | 69.44 | 69.67 | 69.28 | 69.18 | no: below base, above both shuffles |
+| math | 68.89 | 69.67 | 69.01 | 69.11 | no: below base and both shuffles |
+| agentic | 69.57 | 69.67 | 69.68 | 69.53 | no: below base and shuffle 0 |
+
+None of the three capabilities adds signal in this shape.
+- **Reasoning** places its labels better than chance (+0.2 over the shuffles), but
+  that doesn't pay for moving cells off 0.08.
+- **Math** does no better than random labels.
+- **Agentic** does no better than random labels. Shuffle 0 even edges the base, which
+  is noise.
+
+IF remains the only capability whose GH evidence beats its own shuffles and the
+structure baseline.
