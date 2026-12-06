@@ -138,9 +138,11 @@ def main():
         ),
     )
     # Include persistent AdamW moment storage in feasibility measurements.
-    moments = [torch.zeros_like(p) for p in params for _ in range(2)]
-    assert moments
-    checks = list(dict.fromkeys([ordered[len(ordered) // 2], ordered[-1]]))
+    correctness_only = job.get("correctness_only", False)
+    moments = [] if correctness_only else [torch.zeros_like(p) for p in params for _ in range(2)]
+    checks = [ordered[len(ordered) // 2]]
+    if not correctness_only:
+        checks = list(dict.fromkeys(checks + [ordered[-1]]))
     if job["stage"] == "pilot":
         # No optimizer updates: compare custom completion loss/gradient to native loss.
         model.train()
@@ -178,11 +180,22 @@ def main():
                 ),
             )
             if (
-                rel > 0.03
+                not math.isfinite(rel)
+                or not math.isfinite(float(loss.detach()))
+                or not math.isfinite(float(builtin.detach()))
+                or rel > 0.03
                 or abs(float(loss.detach()) - float(builtin.detach())) > 0.002
             ):
                 raise RuntimeError("Native/custom gradient agreement failed")
             del custom, native, loss, builtin
+        if correctness_only:
+            atomic(output / "result.json", dict(
+                stage="pilot", passed=True, scope="loss_gradient_correctness_only",
+                examples_checked=len(checks),
+                activation_checkpointing=job["activation_checkpointing"],
+                memory_stress_test=False,
+            ))
+            return
         workloads = {
             "representative": ordered[max(0, len(ordered)//2-job["effective_batch"]//2):][:job["effective_batch"]],
             "longest": ordered[-job["effective_batch"]:],

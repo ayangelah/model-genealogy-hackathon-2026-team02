@@ -17,3 +17,7 @@ Remote workstream: `/home/team02/clay-category-shadows/2026-12-05-other-bases-80
 Local receipt: `outputs/category_shadows/other_bases_receipt.json`.
 
 Validation: CPU tests cover GPT-OSS boundaries, text-only adapter targets, pilot gating, and idempotent continuation. Existing category-evaluation tests also pass. GPU correctness and feasibility remain gated by the queued pilots.
+
+## User-directed pilot reduction
+
+The user subsequently requested fewer pilots and no memory testing. The active launch now uses one correctness-only pilot per base, with a median-length example selected from the pooled four-dataset frozen training inputs. It checks native/custom loss and adapter gradients, without longest-example checks, optimizer-moment allocation, or effective-batch stress tests. Each successful check gates all 32 trainings for that base. Both activation checkpointing settings remain off. Original eight queued pilots are retained as cancelled records; consolidation receipts supersede the original launch receipt.
