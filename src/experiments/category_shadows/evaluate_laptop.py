@@ -32,11 +32,18 @@ if p['action'] in ['submit','watch']:
  command+=['--enqueue']
 if p['action']=='watch':
  receipt=root/'evaluation_watch_launch.json'
- if receipt.exists():raise RuntimeError('Watcher launch exists; inspect before starting another')
+ if receipt.exists():
+  old=json.loads(receipt.read_text())
+  try:os.kill(old['pid'],0)
+  except ProcessLookupError:pass
+  else:raise RuntimeError('Watcher still alive; refuse duplicate')
+  if old['commit']==p['commit']:raise RuntimeError('Unchanged watcher retry refused')
+  receipt.with_name('evaluation_watch_launch-'+old['commit'][:12]+'.json').write_text(receipt.read_text())
  command+=['--watch']
- with (root/'evaluation_watch.log').open('xb') as log:
+ log_path=root/('evaluation_watch-'+p['commit'][:12]+'.log')
+ with log_path.open('xb') as log:
   child=subprocess.Popen(command,cwd=source,env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
- r=dict(pid=child.pid,commit=p['commit']);receipt.write_text(json.dumps(r));print(json.dumps(r))
+ r=dict(pid=child.pid,commit=p['commit'],log=str(log_path));receipt.write_text(json.dumps(r));print(json.dumps(r))
 else:
  r=subprocess.run(command,cwd=source,env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),capture_output=True,text=True,timeout=180)
  if r.returncode:raise RuntimeError(r.stderr[-4000:])

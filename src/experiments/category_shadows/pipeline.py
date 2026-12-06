@@ -192,6 +192,17 @@ def cycle(queue, root, commit, enqueue=False):
                     )
                     continue
                 path = root / "inputs" / ("train-" + ds + "-" + teacher + ".jsonl")
+                if path.exists():
+                    selected = rows(path)
+                    assert len(selected) == 80
+                    assert len({r["prompt_id"] for r in selected}) == 80
+                    for row in selected:
+                        assert row["teacher"] == teacher
+                        assert row["prompt_id"] in split["train_candidates"]
+                        assert (
+                            available[teacher, row["prompt_id"]]["response_sha256"]
+                            == row["response_sha256"]
+                        )
                 sha = freeze(path, selected)
                 job = dict(
                     template,
