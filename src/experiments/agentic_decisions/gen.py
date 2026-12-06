@@ -1,6 +1,6 @@
 """Greedy agentic_suite generations for one local model; a task-queue script.
 
-Config JSON: {"repo", "revision", "label", optional "hub_cache",
+Config JSON: {"repo", "revision", "label",
 "max_new_tokens" (default 400), "gpt_oss_max_new_tokens" (default 1000),
 "batch" (default 16), optional "string_arguments" (pass earlier tool-call
 arguments as JSON strings), "jobs": [{"mode": "plain"|"native"|"chat", optional
@@ -21,21 +21,17 @@ model cache offline and never writes to it.
 import argparse
 import json
 import os
-import sys
 import time
 from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"
-_cfg = json.loads(Path(sys.argv[sys.argv.index("--config") + 1]).read_text())
-if "hub_cache" in _cfg:  # organizer cache, read-only: private students live there
-    os.environ["HF_HUB_CACHE"] = _cfg["hub_cache"]
-else:  # bases: the shared team cache (the login shell points HF_HUB_CACHE elsewhere)
-    os.environ.pop("HF_HUB_CACHE", None)
-    os.environ["HF_HOME"] = "/home/team02/hf-cache"
+os.environ["HF_HOME"] = "/home/team02/hf-cache"
 import torch  # noqa: E402
 import transformers  # noqa: E402
 from schema import function_tools, safe_calls  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+
+from genealogy.model_cache import find_cached_snapshot  # noqa: E402
 
 SUITE = Path(__file__).parents[1] / "probes" / "agentic_suite.jsonl"
 
@@ -45,13 +41,17 @@ c = json.loads(Path(ap.parse_args().config).read_text())
 out = Path(os.environ.get("TASK_OUTPUT_DIR", "."))
 out.mkdir(parents=True, exist_ok=True)
 
-cfg = AutoConfig.from_pretrained(c["repo"], revision=c["revision"])
+# read-only, by absolute snapshot path: the organizer cache first, then the team cache
+snapshot = find_cached_snapshot(c["repo"], c["revision"])
+if snapshot is None:
+    raise SystemExit(f"{c['repo']}@{c['revision']} is not in the model caches")
+cfg = AutoConfig.from_pretrained(snapshot)
 max_new = (
     c.get("gpt_oss_max_new_tokens", 1000)
     if cfg.model_type == "gpt_oss"
     else c.get("max_new_tokens", 400)
 )
-tok = AutoTokenizer.from_pretrained(c["repo"], revision=c["revision"])
+tok = AutoTokenizer.from_pretrained(snapshot)
 tok.padding_side = "left"
 if tok.pad_token_id is None:
     tok.pad_token = tok.eos_token
@@ -114,8 +114,7 @@ if qm and "mxfp4" in str(qm).lower():
     extra["quantization_config"] = transformers.Mxfp4Config(dequantize=True)
 t0 = time.time()
 model = cls.from_pretrained(
-    c["repo"],
-    revision=c["revision"],
+    snapshot,
     dtype=torch.bfloat16,
     device_map={"": 0},
     use_kernels=False,

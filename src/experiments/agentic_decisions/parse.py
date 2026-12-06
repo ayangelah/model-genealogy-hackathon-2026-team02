@@ -22,6 +22,8 @@ Students are read from `raw` (special tokens kept); `text` drops the markers.
 import json
 import re
 
+from schema import safe_name
+
 GEMMA_CALL = re.compile(r"<\|tool_call>call:([^{\s]+)\{(.*?)\}<tool_call\|>", re.S)
 OSS_CALL = re.compile(
     r"to=(functions\.)?([^\s<]+).*?<\|message\|>(.*?)(?:<\|call\|>|<\|end\|>|$)",
@@ -230,6 +232,10 @@ def read(row: dict, tools: dict) -> dict:
         else:
             text = SPECIAL.sub(" ", raw) if raw is not None else row.get("text") or ""
         calls, channel, prose = _text_calls(text, tools)
+    canonical = {}
+    for name in tools:  # declared names first, so a sanitized alias maps back to them
+        canonical.setdefault(safe_name(name), name)
+    calls = [dict(c, tool=canonical.get(c["tool"], c["tool"])) for c in calls]
     calls, repeats = _collapse(calls)
     action = "call" if calls else _prose_action(prose)
     if channel == "lines_none":
@@ -250,12 +256,17 @@ def read(row: dict, tools: dict) -> dict:
 
 
 def probe_tools(probe: dict) -> dict[str, set[str]]:
-    """Tool name -> parameter names, from the probe's `tools` or its prompt text."""
+    """Tool name (and its safe_name alias) -> parameter names, from the probe's
+    `tools` or its prompt text."""
     if probe.get("tools"):
-        return {
+        out = {
             t["name"]: set((t.get("parameters") or {}).get("properties") or {})
             for t in probe["tools"]
         }
+        # chat-mode tools are rendered under safe_name, so students may call those names
+        for name in list(out):
+            out.setdefault(safe_name(name), out[name])
+        return out
     out, current = {}, None
     for line in probe["prompt"].splitlines():
         m = re.match(r"^- ([^\s:]+):", line)

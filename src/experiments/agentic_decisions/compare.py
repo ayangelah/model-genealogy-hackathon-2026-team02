@@ -62,9 +62,16 @@ def feat(row: dict) -> dict:
     return x
 
 
-def profile(path: Path) -> dict:
+def valid(path: Path) -> dict:
+    """pid -> row for the rows that came back without an error."""
     rows = [json.loads(x) for x in path.read_text().splitlines()]
-    rows = [r for r in rows if not r.get("error") and r.get("http", 200) == 200]
+    return {
+        r["pid"]: r for r in rows if not r.get("error") and r.get("http", 200) == 200
+    }
+
+
+def profile(rows_by_pid: dict, pids: set) -> dict:
+    rows = [rows_by_pid[p] for p in sorted(pids)]
     n = collections.Counter(probes[r["pid"]]["category"] for r in rows)
     out = collections.Counter()
     for r in rows:
@@ -92,17 +99,21 @@ def minus(a: dict, b: dict) -> dict:
 def main() -> None:
     tdir, sdir = Path(sys.argv[1]), Path(sys.argv[2])
     keys = json.loads(Path(sys.argv[3]).read_text()) if len(sys.argv) > 3 else {}
-    teach = {t: profile(tdir / f"teacher_{t}.jsonl") for t in TEACHERS}
-    known = {
-        k[:8]: max(v["ground_truth"]["agentic"].items(), key=lambda x: x[1])[0]
-        for k, v in keys.items()
-    }
+    teach = {t: valid(tdir / f"teacher_{t}.jsonl") for t in TEACHERS}
+    known = {}
+    for k, v in keys.items():
+        t, share = max(
+            v["ground_truth"]["agentic"].items(),
+            key=lambda x: x[1],
+            default=("none", 0),
+        )
+        known[k[:8]] = t if share > 0 else "none"
     labels = sorted(
         f.name.split(".")[0]
         for f in sdir.glob("*.chat.jsonl")
         if not f.name.startswith("base_")
     )
-    base_cache = {}
+    base_rows = {}
     hits = collections.Counter()
     for lab in labels:
         arch = json.loads((sdir / f"{lab}.meta.json").read_text())["architecture"]
@@ -110,15 +121,23 @@ def main() -> None:
         if not (sdir / f"{base}.chat.jsonl").exists():
             print(f"{lab:9s} {base} missing")
             continue
-        if base not in base_cache:
-            base_cache[base] = profile(sdir / f"{base}.chat.jsonl")
-        pb, ps = base_cache[base], profile(sdir / f"{lab}.chat.jsonl")
-        toward = {t: l1(pb, teach[t]) - l1(ps, teach[t]) for t in TEACHERS}
-        cosine = {t: cos(minus(ps, pb), minus(teach[t], pb)) for t in TEACHERS}
+        if base not in base_rows:
+            base_rows[base] = valid(sdir / f"{base}.chat.jsonl")
+        rows = valid(sdir / f"{lab}.chat.jsonl")
+        # every profile of this comparison covers the same probes
+        pids = (
+            set(rows)
+            & set(base_rows[base])
+            & set.intersection(*map(set, teach.values()))
+        )
+        pb, ps = profile(base_rows[base], pids), profile(rows, pids)
+        pt = {t: profile(teach[t], pids) for t in TEACHERS}
+        toward = {t: l1(pb, pt[t]) - l1(ps, pt[t]) for t in TEACHERS}
+        cosine = {t: cos(minus(ps, pb), minus(pt[t], pb)) for t in TEACHERS}
         rank = lambda s: sorted(TEACHERS, key=s.get, reverse=True)  # noqa: E731
         truth = known.get(lab, "?")
         for name, s in (("toward", toward), ("cos", cosine)):
-            hits[(name, rank(s)[0] == truth)] += truth != "?"
+            hits[(name, rank(s)[0] == truth)] += truth not in ("?", "none")
         print(
             f"{lab:9s} {base:13s} shift {l1(ps, pb):4.2f} key {truth:8s} | toward "
             + " ".join(f"{t}:{toward[t]:+.2f}" for t in rank(toward)[:3])
