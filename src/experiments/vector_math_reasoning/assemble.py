@@ -20,6 +20,8 @@ Commands (run from the repo root on the node with the repo environment):
                                                           edits of final_candidate.json (no network)
   assemble.py rebase --base-file FILE                   -> *_v2.json: the non-agentic changes of the hedged,
                                                           math1 and sharp files on a teammate's file
+  assemble.py sharp3 --base-file FILE                   -> final_sharp_v3.json: the IF sharpening alone on
+                                                          the teammate's file
 
 Layer 1, cluster prior: vector_math/results/submission_v3.json, with each student's
 group taken from submission_v2_meta.json:
@@ -509,9 +511,46 @@ def cmd_rebase(a):
               f"all non-agentic; public part identical; our agentic edits not applied: {sorted(ours_agentic_not_applied)}")
 
 
+SHARP_V3_EDITS = [  # applied to the teammate file; nothing else changes
+    ("e1242b3c db5bb7db fcc75b6a fa705e29 81ae97f2 9c7723b2 5ba3ff6b c7d39256 536a635e 7d6c3686", "IF", {"ergo": 0.85, "maverick": 0.0}),
+    ("7bb2dbb1 c6777ca8", "IF", {"maverick": 0.0}),
+    ("b38a459a c65c6abf a39835e0 038c3edb", "IF", {"maverick": 0.85}),
+]
+
+
+def cmd_sharp3(a):
+    """final_sharp_v3.json: the IF sharpening alone on the teammate file. Not submitted; no network."""
+    import hashlib
+    outdir = Path(a.out)
+    src = Path(a.base_file)
+    base = json.loads(src.read_text())
+    validate(base)
+    new = json.loads(json.dumps(base))
+    for students, cap, cells in SHARP_V3_EDITS:
+        for key in students.split():
+            sid = resolve_student(key)
+            if sid in PUBLIC_IDS:
+                raise ValueError(f"{key} is a public student")
+            new[sid][cap].update(cells)
+    if any(new[s] != base[s] for s in PUBLIC_IDS):
+        raise ValueError("public part changed")
+    changed = [dict(student=sid, capability=cap, teacher=t, before=base[sid].get(cap, {}).get(t), after=v)
+               for sid in ROSTER for cap in CAPS for t, v in new[sid].get(cap, {}).items() if base[sid].get(cap, {}).get(t) != v]
+    assert {c["capability"] for c in changed} == {"IF"} and list(new) == list(base)
+    assert all(set(new[s].get(c, {})) == set(base[s].get(c, {})) for s in ROSTER for c in CAPS)
+    write_validated(new, outdir / "final_sharp_v3.json")
+    meta = dict(status="NOT SUBMITTED", built_from=str(src), built_from_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),
+                public_part_identical_to_source=True, students_changed=len({c["student"] for c in changed}),
+                cells_changed=len(changed), changed_cells=changed)
+    (outdir / "final_sharp_v3_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    print(f"final_sharp_v3.json: validated, {len(new)} students, {meta['students_changed']} students and {len(changed)} cells differ from the source, all IF; public part identical")
+    for c in changed:
+        print("  ", c["student"].split("/")[1][:8], c["capability"], c["teacher"], c["before"], "->", c["after"])
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants", "rebase"])
+    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants", "rebase", "sharp3"])
     ap.add_argument("--cluster", default=str(VM / "results/submission_v3.json"))
     ap.add_argument("--cluster-meta", default=str(VM / "results/submission_v2_meta.json"))
     ap.add_argument("--topic")
@@ -529,4 +568,4 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if len(ROSTER) != 43:
         sys.exit(f"roster has {len(ROSTER)} students, expected 43")
-    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants, "rebase": cmd_rebase}[args.command](args)
+    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants, "rebase": cmd_rebase, "sharp3": cmd_sharp3}[args.command](args)
