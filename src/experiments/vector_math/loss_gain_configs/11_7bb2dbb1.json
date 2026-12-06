@@ -1,0 +1,11 @@
+{
+ "name": "lossgain-7bb2dbb1",
+ "label": "7bb2dbb1",
+ "repo": "henryac/7bb2dbb1e1cf4ee3b650eb6e0ea314db",
+ "revision": "54e5dbc12d3d8c6342f5d12f72f02942d501346d",
+ "cache": "readonly",
+ "prompts_path": "/home/team02/model-genealogy/vector_math/data/pilot/prompts.jsonl",
+ "teacher_gen_dir": "/home/team02/model-genealogy/vector_math/data/pilot/gen",
+ "out_dir": "/home/team02/model-genealogy/vector_math/loss_gain/losses",
+ "max_answer_tokens": 2048
+}

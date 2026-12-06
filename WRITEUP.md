@@ -229,3 +229,100 @@ read: no single-cell probes and nothing fitted to receipts. Details are in
       weights-only. A student whose G and H IF rows correlate at −0.3 or below would also
       get the constant; no other private student does.
     - de732cc1 gets 0.02.
+
+## vector math: text style arrows
+
+**Negative result.** A pilot of "style arrows" (how a student's writing style moves
+away from its base model, compared with how each teacher's style differs from that
+base) did not identify the right teacher reliably. It is not used for any forecast.
+
+### Method
+
+- Prompts: 150, seed 0. Math: 25 GSM8K test + 25 OpenMathInstruct-1 validation.
+  Reasoning: 25 StrategyQA + 25 BIG-Bench Hard (the seven tasks with no listed options).
+  IF: 50 IFEval, verbatim. Math and reasoning prompts ask for step-by-step reasoning.
+  Agentic was not part of the pilot.
+- Models: public students d3b3835d and fc7a68f0 with base `google/gemma-4-31B-it`
+  @`842da3794eaa`; public students 397bf05a and 5ea7dcfd with base `openai/gpt-oss-20b`
+  @`6cee5e81ee83`. Students at their pinned revisions. Greedy decoding, user message
+  only, default chat template.
+- Teachers: the eight allowed teachers through OpenRouter, temperature 0, no system
+  message. Reasoning content stored separately and never used as answer text.
+- Text: role tokens and tool-call syntax stripped; visible answer truncated to its first
+  250 words.
+- Three feature sets, kept separate: word unigram frequencies and part-of-speech
+  3-gram frequencies on prose (LaTeX, code and JSON removed; top 2000 each by pooled
+  count), and counts of LaTeX commands, markdown elements and code fences. Each
+  feature is divided by its pooled standard deviation.
+- Arrows, per capability and feature set: mean over prompts of (model − base). The
+  shared direction is the mean of the eight teacher arrows; each teacher arrow is
+  centred by subtracting it. For a student we report its coefficient on the shared
+  direction and the cosine between its residual and each centred teacher arrow.
+  Teacher arrows are computed separately against each base. 200 bootstrap resamples
+  over prompts.
+- A prompt is dropped for a whole group if any model in it gave an empty, errored or
+  refused answer.
+
+### Criteria fixed in advance, and outcomes
+
+A cell is one student × capability × feature set. Chance of a given teacher ranking
+in the top two of eight is 25%.
+
+| Criterion | Outcome |
+| --- | --- |
+| 1. Teacher: for d3b3835d and fc7a68f0 (both distilled from `large` on every capability), `large` ranks first or second | Not met: 11 of 18 cells. d3b3835d: math 3/3, reasoning 3/3, IF 1/3. fc7a68f0: math 0/3 (ranks 3, 3, 4), reasoning 3/3, IF 1/3. `large3` ranks 3–8 in 17 of 18 cells |
+| 2. Dose: shared-direction coefficient larger for d3b3835d (250M tokens) than fc7a68f0 (50M) | Fails in 9 of 9 cells. Ratio 0.46–1.00; the 50M student has the larger coefficient on math and reasoning |
+| 3. Reliability: arrows of 397bf05a and 5ea7dcfd (identical recipes) agree | Met where testable. Cosine, unigram / POS / format: math 0.74 / 0.77 / 0.99, reasoning 0.68 / 0.64 / 0.98. IF not testable (1 prompt kept) |
+| 4a. Capability: for those two, math prompts point at `beam`, IF prompts at `ergo` | Math fails in 6 of 6 cells (`beam` ranks 3–5). IF not testable |
+| 4b. Size of their reasoning arrow relative to their math arrow (no reasoning distillation) | Not smaller: ratio 1.2–2.1 on unigram and POS, 0.82–0.86 on format, with 16 reasoning vs 32 math prompts kept |
+
+The only consistent positive signal is on reasoning prompts, where `large` ranks first
+or second for both Gemma students in all three feature sets.
+
+### Protocol amendments
+
+Both were made on 2026-12-05 at about 20:31 UTC, before any gpt-oss result or teacher
+output had been analysed.
+
+- A1: for the gpt-oss family only, `max_new_tokens` raised from 400 to 1500, because
+  at 400 most outputs never reached the final-answer channel. The thinking channel was
+  analysed as a separate, exploratory feature set; it does not change the outcomes
+  above (twin agreement 0.72–0.92; `beam` still not in the top two on math).
+- A2: OpenRouter `max_tokens` raised from 400 to 2000 with reasoning left at each
+  model's default, so that reasoning teachers were not starved of a visible answer.
+- The gpt-oss pair was first assumed to share the Gemma 4 31B base; their configs
+  showed otherwise before any generation, and `openai/gpt-oss-20b` was used.
+- `llama405` was never evaluated (no OpenRouter listing; later removed by the
+  organizers).
+
+### Limitations
+
+- Prompt loss. Reasoning teachers often spent all 2000 tokens thinking and returned no
+  visible answer (IF: `nemotron` 30 and `large` 24 of 50). Kept prompts: Gemma group
+  45 math, 34 reasoning, 12 IF; gpt-oss group 32, 16, 1.
+- Four students and two recipes only; no held-out students; no correction for the
+  number of cells examined.
+- Teacher text is what OpenRouter serves today, through several providers per model,
+  and may differ from the text used to distil the students.
+- Percentile bootstrap intervals are biased for some ratios; in two dose rows the
+  point estimate lies just outside its interval.
+- One cell is uninformative: on the 12 kept IF prompts both Gemma students differ
+  from the base in the same single formatting count.
+
+### Observation: unprompted tool calls from the gpt-oss students
+
+With no tools offered and no system prompt, 397bf05a ended 36 of 150 outputs and
+5ea7dcfd 54 of 150 in a function call (for example `to=functions.generate_text`)
+instead of a final answer. The base `openai/gpt-oss-20b` did this on 0 of 150. Both
+students' answer keys list agentic distillation from `large`, so this may be a trace
+of that data, but the pilot did not test it.
+
+### Reproduce
+
+- Code, prompts, raw generations and results are on the team02 node under
+  `/home/team02/model-genealogy/vector_math/` (not yet in this repository):
+  `scripts/pilot/`, `data/pilot/` (see its README), `results/pilot.md`.
+- Seed 0 for prompt sampling and bootstrap. transformers 5.25.0, torch 2.15.0,
+  spaCy 3.8.18 with en_core_web_sm 3.8.0, numpy 2.4.6.
+- Hardware and cost: three H100 GPUs for under 20 minutes per model family;
+  OpenRouter spend $2.13 for the pilot.

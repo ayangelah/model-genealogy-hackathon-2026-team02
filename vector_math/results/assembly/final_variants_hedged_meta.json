@@ -1,0 +1,231 @@
+{
+ "status": "NOT SUBMITTED",
+ "built_from": "/home/team02/model-genealogy/vector_math/results/assembly/final_candidate.json",
+ "built_from_sha256": "9160c7652ba0c7b4d9d6b6f84956f029fce9ef8c6b062999e544a1bda7e865e9",
+ "includes": [
+  "final_variants",
+  "final_variants_hedged"
+ ],
+ "public_part_identical_to_source": true,
+ "students_changed": 18,
+ "cells_changed": 31,
+ "changed_cells": [
+  {
+   "student": "henryac/fcc75b6a7add4ce382ed35ae1467726b",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/fcc75b6a7add4ce382ed35ae1467726b",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/7bb2dbb1e1cf4ee3b650eb6e0ea314db",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/e1242b3c7c2848a585d7f5947df601e5",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/e1242b3c7c2848a585d7f5947df601e5",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/db5bb7dbf9144034aa6372bb71245ca5",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/db5bb7dbf9144034aa6372bb71245ca5",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/fa705e297d184c4aa4e08a8762085348",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/fa705e297d184c4aa4e08a8762085348",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/3ebcc2a7150642e59fc8de8fb4899c5a",
+   "capability": "agentic",
+   "teacher": "large",
+   "before": 0.95,
+   "after": 0.7
+  },
+  {
+   "student": "henryac/5ca812ab51554e51bcfcc55f2cda84fd",
+   "capability": "agentic",
+   "teacher": "large",
+   "before": 0.95,
+   "after": 0.3
+  },
+  {
+   "student": "henryac/b38a459a64f5404f8181c2aaf07b7ae3",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/c65c6abfa7034bc6a3cdd54063182d64",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/c6777ca8f4c040c7bf97eff9eca00686",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/5ba3ff6b56e74d92b45fc26ecee9eb7d",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/5ba3ff6b56e74d92b45fc26ecee9eb7d",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/c7d39256414045558c88b4d9f58b274b",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/c7d39256414045558c88b4d9f58b274b",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/536a635ea3a345529e6851fe09a54b20",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/536a635ea3a345529e6851fe09a54b20",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/81ae97f236224317b40b0e07a82a144c",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/81ae97f236224317b40b0e07a82a144c",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/9c7723b2e4a341e0b270f06d1644b1f0",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/9c7723b2e4a341e0b270f06d1644b1f0",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/7d6c3686b7204532bfb44a09662816af",
+   "capability": "reasoning",
+   "teacher": "beam",
+   "before": 0.8,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/7d6c3686b7204532bfb44a09662816af",
+   "capability": "IF",
+   "teacher": "inkling",
+   "before": 0.8,
+   "after": 0.4
+  },
+  {
+   "student": "henryac/7d6c3686b7204532bfb44a09662816af",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.05
+  },
+  {
+   "student": "henryac/7d6c3686b7204532bfb44a09662816af",
+   "capability": "IF",
+   "teacher": "ergo",
+   "before": 0.05,
+   "after": 0.4
+  },
+  {
+   "student": "henryac/7d6c3686b7204532bfb44a09662816af",
+   "capability": "agentic",
+   "teacher": "inkling",
+   "before": 0.8,
+   "after": 0.4
+  },
+  {
+   "student": "henryac/a39835e0e05b40f2bf01ce66fd574415",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.6
+  },
+  {
+   "student": "henryac/038c3edbd43d4ae884748f31131f0254",
+   "capability": "IF",
+   "teacher": "maverick",
+   "before": 0.15,
+   "after": 0.6
+  }
+ ]
+}
