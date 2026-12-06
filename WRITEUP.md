@@ -232,6 +232,8 @@ read: no single-cell probes and nothing fitted to receipts. Details are in
 
 ## vector math: text style arrows
 
+Full write-up: vector_math/paper.pdf (source vector_math/main.tex, figures vector_math/figures/)
+
 **Negative result.** A pilot of "style arrows" (how a student's writing style moves
 away from its base model, compared with how each teacher's style differs from that
 base) did not identify the right teacher reliably. It is not used for any forecast.
