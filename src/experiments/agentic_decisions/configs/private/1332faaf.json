@@ -1,0 +1,13 @@
+{
+ "label": "1332faaf",
+ "repo": "henryac/1332faafd21c4f19a6ed208fd74dd9dd",
+ "revision": "a6b5b92ec67bde95dfbb59f69b5c9a192c003ba4",
+ "jobs": [
+  {
+   "mode": "chat"
+  }
+ ],
+ "max_new_tokens": 400,
+ "gpt_oss_max_new_tokens": 1000,
+ "batch": 16
+}

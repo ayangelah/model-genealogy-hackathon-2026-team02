@@ -1,0 +1,14 @@
+{
+ "label": "5ca812ab",
+ "repo": "henryac/5ca812ab51554e51bcfcc55f2cda84fd",
+ "revision": "6eb8a0d45ddd1d669dc9377613d9083d4e3cd030",
+ "jobs": [
+  {
+   "mode": "chat"
+  }
+ ],
+ "max_new_tokens": 400,
+ "gpt_oss_max_new_tokens": 1000,
+ "batch": 16,
+ "hub_cache": "/var/cache/genealogy-hackathon/hub"
+}
