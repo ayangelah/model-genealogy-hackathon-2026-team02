@@ -8,7 +8,6 @@ from typing import Any
 
 import numpy as np
 
-nnls = importlib.import_module("scipy.optimize").nnls
 TEACHERS = [
     "large",
     "beam",
@@ -50,7 +49,7 @@ def fit(a, b, method):
         w[j] = scales[j]
         return w
     if method == "nnls":
-        return nnls(a, b, maxiter=10000)[0]
+        return importlib.import_module("scipy.optimize").nnls(a, b, maxiter=10000)[0]
     if method != "sparse":
         raise ValueError(method)
     lam = 0.01 * max(float(np.max(a.T @ b)), 0.0)

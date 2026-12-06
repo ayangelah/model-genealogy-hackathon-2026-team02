@@ -34,7 +34,7 @@ def table(headers, rows):
     )
 
 
-def render(results):
+def render(results, output=None):
     labels = json.loads(
         (SOURCE.parent / "reference_nll/results_corrected9/evaluation.json").read_text()
     )["students"]
@@ -112,7 +112,7 @@ def render(results):
     script = g.plotly_script(
         "/Users/clayjones/.cache/research-infra/assets/plotly-3.1.0.min.js"
     )
-    path = SOURCE / "reports/attribution.html"
+    path = Path(output) if output else SOURCE / "reports/attribution.html"
     path.parent.mkdir(exist_ok=True)
     title = (
         "Category attribution"
@@ -120,7 +120,9 @@ def render(results):
         else "Category attribution — partial"
     )
     g.write_report(path, document(title, script + content))
-    issues = check_report(path.parent)
+    parser = importlib.import_module("research_graphing.validation").Charts()
+    parser.feed(path.read_text())
+    issues = parser.errors + check_report(path.parent)
     if issues:
         raise RuntimeError(str(issues))
     return path
