@@ -45,7 +45,21 @@ for tag,base in p['bases'].items():
    if stage=='pilot':c['runtime_limit_seconds']=450
    return c
   training=[adapt(json.loads(r['config']),'train') for r in prior if json.loads(r['config'])['stage']=='train']
-  assert len(training)==(8 if ds=='bbh' else 7)
+  assert len(training)==8
+  assert len({c['teacher'] for c in training})==8
+  # Benchmark the exact union of frozen training responses, including newly filled teachers.
+  records={}
+  for c in training:
+   for line in Path(c['responses']).read_text().splitlines():
+    row=json.loads(line);key=(row['teacher'],row['prompt_id'])
+    if key in records:assert records[key]==row
+    records[key]=row
+  raw=''.join(json.dumps(v)+'\n' for k,v in sorted(records.items())).encode()
+  inputs=root/'inputs';inputs.mkdir(exist_ok=True)
+  path=inputs/('pilot-'+tag+'-'+ds+'.jsonl')
+  if path.exists():assert path.read_bytes()==raw
+  else:path.write_bytes(raw)
+  pilot=dict(pilot,responses=str(path),response_sha256=digest(raw))
   plans.append(dict(pilot=adapt(pilot,'pilot'),training=training))
 planfile=root/'plans.json'
 if planfile.exists():assert json.loads(planfile.read_text())==plans

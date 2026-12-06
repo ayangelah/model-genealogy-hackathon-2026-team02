@@ -14,8 +14,8 @@
 - Every new task config must include a positive `estimated_runtime_seconds`, estimated
   by the submitting agent for total GPU reservation time including startup, model
   loading, execution, and artifact writes. Use measured similar runs when available.
-- Estimates strictly below 240 seconds may use any GPU (maximum 2 GPUs).
-  GPUs 0–1 are reserved exclusively for these short tasks. Estimates of 240 seconds
+- Estimates strictly below 3600 seconds may use any GPU (maximum 2 GPUs).
+  GPUs 0–1 are reserved exclusively for these short tasks. Estimates of 3600 seconds
   or more may use only GPUs 2–7 (maximum 6 GPUs). Short tasks may borrow long-task
   GPUs; long tasks may never borrow reserved short-task GPUs.
 - Existing queued tasks without estimates use the long-task lane. Running tasks

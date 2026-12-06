@@ -81,7 +81,7 @@ def validate_estimate(config: dict) -> None:
     seconds = config.get("estimated_runtime_seconds")
     if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
         raise ValueError("estimated_runtime_seconds must be a positive finite number")
-    capacity = 2 if seconds < 240 else 6
+    capacity = 2 if seconds < 3600 else 6
     count = config.get("gpu_count", 1)
     if type(count) is not int or not 1 <= count <= capacity:
         raise ValueError(f"gpu_count must be between 1 and {capacity} for this lane")
@@ -89,7 +89,7 @@ def validate_estimate(config: dict) -> None:
 
 def is_fast(config: dict) -> bool:
     seconds = config.get("estimated_runtime_seconds")
-    return type(seconds) in (int, float) and 0 < seconds < 240
+    return type(seconds) in (int, float) and 0 < seconds < 3600
 
 
 class Queue:
@@ -480,7 +480,7 @@ def main():
         "--gpus", required=True, help="Comma-separated GPU UUIDs or indices"
     )
     run.add_argument(
-        "--fast-gpus", help="Two reserved GPUs for estimates under 240 seconds"
+        "--fast-gpus", help="Two reserved GPUs for estimates under 3600 seconds"
     )
     run.add_argument("--outputs", type=Path, default=Path("outputs"))
     run.add_argument(

@@ -137,13 +137,13 @@ class TaskQueueTests(unittest.TestCase):
         for seconds in (None, True, 0, -1, "60", float("inf"), float("nan")):
             with self.subTest(seconds=seconds), self.assertRaises(ValueError):
                 self.enqueue({"estimated_runtime_seconds": seconds})
-        for seconds, count in ((239, 3), (240, 7)):
+        for seconds, count in ((3599, 3), (3600, 7)):
             with self.assertRaises(ValueError):
                 self.enqueue({"estimated_runtime_seconds": seconds, "gpu_count": count})
 
     def test_lanes_boundary_one_way_borrowing_and_legacy(self):
-        slow = self.enqueue({"estimated_runtime_seconds": 240})
-        fast = self.enqueue({"estimated_runtime_seconds": 239, "gpu_count": 2})
+        slow = self.enqueue({"estimated_runtime_seconds": 3600})
+        fast = self.enqueue({"estimated_runtime_seconds": 3599, "gpu_count": 2})
 
         def claim(gpu, available):
             return self.queue.claim(
@@ -181,7 +181,7 @@ class TaskQueueTests(unittest.TestCase):
             self.queue.finish(fast, "worker", 0, None)
 
     def test_slow_tasks_cannot_reserve_fast_gpus(self):
-        slow = self.enqueue({"estimated_runtime_seconds": 240, "gpu_count": 2})
+        slow = self.enqueue({"estimated_runtime_seconds": 3600, "gpu_count": 2})
         self.assertIsNone(self.queue.claim(
             "host", "2", "worker", self.outputs,
             available_gpus=["0", "1"], fast_gpus=["0", "1"],

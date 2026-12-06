@@ -1,6 +1,6 @@
 # Additional base shadow training
 
-User authorized Gemma-4-31B-it and GPT-OSS-20B shadow training with the previous category recipe. `launch_bases.py` reuses the frozen Gemma12 response files and splits for BBH, OMI2, IFEval and Glaive: 8 + 7 + 7 + 7 adapters per base, 58 total. No teacher API calls or new model downloads. The absent large3 jobs remain absent to preserve the previous input selection.
+User authorized Gemma-4-31B-it and GPT-OSS-20B shadow training with the previous category recipe. `launch_bases.py` reuses the frozen Gemma12 response files and splits for BBH, OMI2, IFEval and Glaive: 8 adapters × 4 datasets per base, 64 total. No teacher API calls or new model downloads. The three formerly missing large3 inputs were completed by the existing Gemma12 pipeline before this launch; those frozen selections are reused too. Pilots cover the exact union of training responses for their base/dataset.
 
 ## Methods & Config
 
