@@ -183,7 +183,7 @@ def main():
                     loss = batch_loss(keys[i : i + microbatch])
                     value += float(loss.detach())
                     loss.backward()
-                    del loss
+                    loss = None
                 torch.cuda.synchronize()
                 seconds = time.monotonic() - before
                 gradient = torch.cat(
@@ -220,8 +220,7 @@ def main():
                 )
                 del gradient
             except torch.OutOfMemoryError:
-                if "loss" in locals():
-                    del loss
+                loss = None
                 row = dict(
                     workload=workload,
                     microbatch=microbatch,
