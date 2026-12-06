@@ -95,7 +95,7 @@ def prepare(root, trained):
         {
             t: dict(
                 task_id=v["id"],
-                commit=v["commit"],
+                commit=v["commit_sha"],
                 unique_examples=len(rows(v["job"]["responses"])),
             )
             for t, v in trained.items()
