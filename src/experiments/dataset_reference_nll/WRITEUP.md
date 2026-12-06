@@ -150,3 +150,15 @@ Overall binary teacher-presence Brier: **0.082206234** over 288 predictions;
 uniform baseline: **0.085937500**. Per-student errors, answer-key annotations,
 category probabilities, and raw pooled NLL improvements use the same presentation
 as the Dirichlet report. Files: `reports/nll_softmax.html`, `results/nll_softmax.json`.
+
+## Original generation completion resumed (2026-12-05)
+
+User requested all eight original datasets, 200 prompts each, all eight teachers.
+Generation-only runner at `c136f861727aeee5cb976433047e7cb674df7ebb` preserves the
+10,344 existing responses and their $17.137891275903964 recorded API cost. It
+resumes 2,456 missing pairs, authorizes retries of interrupted/failed pairs with
+durable receipts, and performs at most three passes. Unknown prior attempts may
+have incurred additional charges; prior request/raw/billing evidence is retained.
+No GPU scoring is launched by this runner. Completion requires 12,800 responses;
+server `generation_resume_finished.json` records its final success or incomplete
+status. Launch and progress receipts live in the original 200-point run root.

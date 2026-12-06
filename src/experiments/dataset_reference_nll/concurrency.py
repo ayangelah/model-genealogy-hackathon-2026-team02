@@ -4,12 +4,18 @@ import threading
 import time
 
 
-def worker_counts(total):
+def worker_counts(total, active=None):
     if type(total) is not int or not 9 <= total <= 256:
         raise ValueError("Total concurrency must be between 9 and 256")
     teachers = ["large", "beam", "inkling", "muse", "ergo", "maverick", "nemotron"]
-    base, extra = divmod(total - 2, len(teachers))
-    return {**{t: base + (i < extra) for i, t in enumerate(teachers)}, "large3": 2}
+    active = set(teachers + ["large3"]) if active is None else set(active)
+    selected = [t for t in teachers if t in active]
+    large3 = 2 if "large3" in active else 0
+    base, extra = divmod(total - large3, len(selected)) if selected else (0, 0)
+    counts = dict.fromkeys(teachers + ["large3"], 0)
+    counts.update({t: base + (i < extra) for i, t in enumerate(selected)})
+    counts["large3"] = large3
+    return counts
 
 
 class TeacherLimiter:

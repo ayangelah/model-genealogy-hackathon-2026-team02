@@ -38,7 +38,10 @@ def generate(root, workers=64):
     retry_allowed = {
         (r["teacher"], r["prompt_id"])
         for r in read_rows(root / "retry_authorizations.jsonl")
-        if r["reason"] == "all_recorded_attempts_http_429"
+        if r["reason"] in {
+            "all_recorded_attempts_http_429",
+            "user_requested_completion_of_missing_responses",
+        }
     }
     held = requested - done - retry_allowed
     # An uncertain request holds only its own pair, never unrelated generation.
@@ -77,7 +80,7 @@ def generate(root, workers=64):
         + 4096 * float(pricing[m]["completion"])
         for p, _, m in jobs
     )
-    limits = worker_counts(workers)
+    limits = worker_counts(workers, active={t for _, t, _ in jobs})
     previous_config = output / "generation_config.json"
     if previous_config.exists():
         atomic(
@@ -109,6 +112,17 @@ def generate(root, workers=64):
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     pending = {t: iter([j for j in jobs if j[1] == t]) for t in TEACHERS}
     limiters = {t: TeacherLimiter(3.0 if t == "large3" else 0.0) for t in TEACHERS}
+    # Carry provider cooldowns across a generation process restart.
+    for event in read_rows(output / "rate_limits.jsonl"):
+        limiter = limiters[event["teacher"]]
+        limiter.minimum_interval = min(6.0, max(0.25, limiter.minimum_interval * 1.2))
+        try:
+            delay = max(2.0, float(event.get("retry_after") or 10))
+        except ValueError:
+            delay = 10.0
+        remaining = event["time"] + delay - time.time()
+        if remaining > 0:
+            limiter.blocked_until = max(limiter.blocked_until, time.monotonic() + remaining)
     counts = {d: sum(r["dataset"] == d for r in done_rows) for d in DATASETS}
 
     def progress():
@@ -180,7 +194,7 @@ def generate(root, workers=64):
                         delay = float(response.headers.get("Retry-After", 10))
                     except ValueError:
                         delay = 10.0
-                    limiters[teacher].rate_limited(max(2, min(300, delay)))
+                    limiters[teacher].rate_limited(max(2, delay))
                 response.raise_for_status()
                 raw = response.json()
                 with lock:

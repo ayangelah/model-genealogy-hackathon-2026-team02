@@ -149,6 +149,15 @@ This is a self-reported submitter label, not authentication. The updated enqueue
 command adds the username column to existing databases automatically; old tasks
 show `unknown`. An already-running controller can continue using the added column.
 
+Every new task config must include a positive `estimated_runtime_seconds` for total
+reservation time, including startup, loading, execution, and artifact writes.
+The production controller reserves GPUs **0–1** for estimates **<120 seconds**
+(maximum two GPUs per task), and GPUs **2–7** for estimates **≥120 seconds**
+(maximum six). Lanes never borrow GPUs. Priority/FIFO ordering applies within each
+lane. Existing queued tasks without estimates use the long-task lane; running tasks
+finish undisturbed. Estimates do not impose a kill timeout. Generic controllers
+can enable this split with `--fast-gpus 0,1` alongside their full `--gpus` list.
+
 Runnable example configs live in `src/experiments/queue_example/`. After pulling
 this commit on the GPU host, submit both with:
 
@@ -204,7 +213,7 @@ must stay on the GPU host's local disk; the laptop database is a separate queue.
 
 The queue uses SQLite directly; there is no separate server. Run these commands
 on the GPU host, with the database on local disk (not NFS). Tasks use one GPU by default. Set `"gpu_count": 2` in the task JSON to
-request two GPUs atomically (up to eight supported). The controller waits for
+request two GPUs atomically (up to the lane capacity). The controller waits for
 enough fresh idle GPUs, reserves them together, and sets `CUDA_VISIBLE_DEVICES`
 to the complete assignment. Workers must not override it. Restart the central
 controller with the updated code before submitting multi-GPU tasks; older

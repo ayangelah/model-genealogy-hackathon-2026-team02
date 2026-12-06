@@ -1,1 +1,5 @@
-{"name": "queue-example-a", "value": 1}
+{
+  "name": "queue-example-a",
+  "value": 1,
+  "estimated_runtime_seconds": 30
+}
