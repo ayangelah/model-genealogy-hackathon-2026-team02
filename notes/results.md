@@ -291,3 +291,10 @@
 | 2026-12-06 01:05:09 UTC | refmix_D_mine_c35 |  | 74.3847 | 9 public |
 | 2026-12-06 01:09:36 UTC | refmix_shadow_shadow |  | 73.7217 | 9 public |
 | 2026-12-06 01:09:37 UTC | refmix_shadow_mix |  | 74.1463 | 9 public |
+| 2026-12-06 01:15:52 UTC | refmix_F_identity_full |  | 76.8698 | 9 public |
+| 2026-12-06 01:17:18 UTC | refmix_G_IFclaim0.4 |  | 76.9279 | 9 public |
+| 2026-12-06 01:17:19 UTC | refmix_G_IFclaim0.6 |  | 76.9889 | 9 public |
+| 2026-12-06 01:21:29 UTC | final_variants_80.86 |  | 99.6694 | 9 public |
+| 2026-12-06 01:21:30 UTC | theirs_plus_ergo |  | 99.6694 | 9 public |
+| 2026-12-06 01:21:30 UTC | theirs_public_mine_private |  | 99.6694 | 9 public |
+| 2026-12-06 01:22:06 UTC | **OFFICIAL** vector_math final_variants (80.856) with private agentic column from identity claims + agentic signals (predictions/official_theirs_private_agentic_mine.json, user-authorized) |  | 99.6694 public / 80.9966 private | 43 |
