@@ -34,6 +34,8 @@ def cycle(q, root, commit, enqueue):
     for t in all_tasks:
         t["job"] = json.loads(t["config"])
     own = [t for t in all_tasks if t["job"].get("experiment_root") == str(root)]
+    superseded = {t["job"].get("supersedes_task_id") for t in own}
+    own = [t for t in own if t["id"] not in superseded]
     old = [
         t
         for t in all_tasks
