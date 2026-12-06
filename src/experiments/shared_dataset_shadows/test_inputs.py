@@ -1,11 +1,23 @@
 import unittest
 from types import SimpleNamespace
 
-from experiments.category_shadows.model_support import assert_gpu_resident
+from experiments.category_shadows.model_support import (
+    assert_gpu_resident,
+    build_schedule,
+)
 from experiments.shared_dataset_shadows.common import normalized, select_prompts
 
 
 class SharedInputTests(unittest.TestCase):
+    def test_muse_schedule_matches_update_budget(self):
+        keys = list(range(75))
+        schedule = build_schedule(keys, 20261205, 3, 16, 15)
+        self.assertEqual(len(schedule), 240)
+        self.assertEqual(set(schedule), set(keys))
+        for i in range(3):
+            self.assertEqual(set(schedule[i * 75 : (i + 1) * 75]), set(keys))
+        self.assertEqual(schedule, build_schedule(keys, 20261205, 3, 16, 15))
+
     def test_device_check_without_optional_map(self):
         def model(kind, index=0):
             return SimpleNamespace(

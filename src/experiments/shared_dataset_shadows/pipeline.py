@@ -148,7 +148,7 @@ def cycle(q, root, commit, enqueue):
         complete_scores = {}
         score_tasks = []
         for teacher in TEACHERS:
-            if missing[teacher]:
+            if missing[teacher] and teacher != "muse":
                 waiting.append(
                     dict(
                         dataset=ds,
@@ -160,7 +160,27 @@ def cycle(q, root, commit, enqueue):
                 continue
             training = find("train", ds, teacher)
             if not training:
-                train_rows = [available[teacher, p] for p in selected]
+                train_rows = [
+                    available[teacher, p] for p in selected if (teacher, p) in available
+                ]
+                if teacher == "muse":
+                    path = root / "inputs" / ds / "muse.jsonl"
+                    if path.exists():
+                        train_rows = rows(path)
+                    else:
+                        allowed = {
+                            r["prompt_id"]
+                            for r in prompts
+                            if r["sample_index"] < 100
+                            and normalized(r["prompt"]) not in forbidden
+                        }
+                        train_rows = [
+                            r
+                            for (t, p), r in sorted(available.items())
+                            if t == teacher and p in allowed
+                        ]
+                    assert 1 <= len(train_rows) <= 100
+
                 path = root / "inputs" / ds / (teacher + ".jsonl")
                 train_sha = freeze(path, train_rows)
                 cfg = dict(
@@ -172,6 +192,20 @@ def cycle(q, root, commit, enqueue):
                     response_sha256=train_sha,
                     estimated_runtime_seconds=300,
                 )
+                if teacher == "muse":
+                    cfg.update(
+                        training_examples=len(train_rows),
+                        target_steps=15,
+                        splits=dict(
+                            train=[r["prompt_id"] for r in train_rows],
+                            calibration=[],
+                            test=[],
+                        ),
+                        data_exception=(
+                            "User requested available Muse responses; "
+                            "repeat shuffled examples to match 15 updates / 240 presentations"
+                        ),
+                    )
                 cfg["scientific_config_sha256"] = digest(
                     json.dumps(cfg, sort_keys=True).encode()
                 )

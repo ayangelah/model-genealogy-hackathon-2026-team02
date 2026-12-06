@@ -12,6 +12,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from experiments.category_shadows.model_support import (
+    attention_target,
+    build_schedule,
+    encode,
+    load_model,
+)
 from experiments.omi2_single_teacher.common import (
     BASE,
     append,
@@ -21,8 +27,6 @@ from experiments.omi2_single_teacher.common import (
     rows,
 )
 
-
-from experiments.category_shadows.model_support import encode, load_model, attention_target
 
 def main():
     parser = argparse.ArgumentParser()
@@ -62,7 +66,7 @@ def main():
     )
     assert digest(Path(job["responses"]).read_bytes()) == job["response_sha256"]
     data = rows(job["responses"])
-    assert len(data) == 80
+    assert len(data) == job.get("training_examples", 80)
     assert {r["teacher"] for r in data} == {job["teacher"]}
     torch.manual_seed(job["seed"])
     random.seed(job["seed"])
@@ -73,9 +77,7 @@ def main():
     prepared = {}
     for r in data:
         key = (r["teacher"], r["prompt_id"])
-        x, y = encode(
-            job, tokenizer, r["prompt"], r["response"], job["response_limit"]
-        )
+        x, y = encode(job, tokenizer, r["prompt"], r["response"], job["response_limit"])
         assert digest(r["response"].encode()) == r["response_sha256"]
         assert key not in prepared
         prepared[key] = (x, y)
@@ -83,8 +85,7 @@ def main():
     targets = [
         n
         for n, m in model.named_modules()
-        if isinstance(m, torch.nn.Linear)
-        and attention_target(n, job)
+        if isinstance(m, torch.nn.Linear) and attention_target(n, job)
     ]
     if not targets:
         raise RuntimeError("No text attention projection targets found")
@@ -132,14 +133,10 @@ def main():
 
     teacher = job["teacher"]
     keys = [(teacher, p) for p in job["splits"]["train"]]
-    generator = random.Random(job["seed"])
-    schedule = []
-    for _ in range(job["epochs"]):
-        epoch = keys.copy()
-        generator.shuffle(epoch)
-        schedule.extend(epoch)
     batch = job["effective_batch"]
-    assert len(schedule) % batch == 0
+    schedule = build_schedule(
+        keys, job["seed"], job["epochs"], batch, job.get("target_steps")
+    )
     optimizer = torch.optim.AdamW(
         params, lr=job["learning_rate"], weight_decay=job["weight_decay"]
     )
