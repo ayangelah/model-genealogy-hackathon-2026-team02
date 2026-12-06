@@ -125,6 +125,8 @@ runs can't separate the two, and no attempt was made.
 
 ### Test 3: agreement (Spearman, no dry runs)
 
+Not pre-registered: the top-1 and top-2 overlap, the private same-base mismatched null and its shuffle p. They were added after the first Spearman output showed ties at 0.22 swamping the 8-cell ranks.
+
 | Student | G–H, 32 cells | G–H, IF | G–H IF top-1 / top-2 overlap | T–G, IF | T–H, IF | `ens_IF_GH` gain over gate |
 |---|---:|---:|---|---:|---:|---:|
 | fc7a68f0 | 0.26 | −0.41 | 0 / 0 | −0.21 | 0.05 | −0.65 |
