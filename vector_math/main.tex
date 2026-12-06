@@ -1,13 +1,17 @@
 \documentclass[10pt,twocolumn]{article}
-\usepackage{booktabs,graphicx,xcolor,enumitem,caption,float}
+\usepackage{booktabs,graphicx,xcolor,enumitem,caption,float,tabularx}
 \usepackage[margin=0.75in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[hidelinks]{hyperref}
 \setlist{nosep,leftmargin=*}
-\captionsetup{font=small,labelfont=bf}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{8pt plus 2pt}\setlength{\intextsep}{8pt plus 2pt}
 
 % Figure that still compiles if the file is missing.
-\newcommand{\fig}[2]{\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}%
+\newcommand{\fig}[2]{\IfFileExists{#1}{\centering\includegraphics[width=0.82\linewidth]{#1}}%
   {\fbox{\parbox[c][#2][c]{0.95\linewidth}{\centering\small missing: \texttt{\detokenize{#1}}}}}}
 
 \title{\vspace{-1.5em}Shared Recipes, Not Shared Style:\\
@@ -118,7 +122,7 @@ teacher text.
 
 \subsection{Sources of the Score}
 
-\begin{figure}[H]
+\begin{figure}[!tb]
 \fig{figures/fig1_score_ladder.png}{3.2cm}
 \caption{Private score after each step. Blank prediction 50; weight-change
 clustering 68.48 then 70.03; base-rate prior and floor 78.38
@@ -137,7 +141,7 @@ run, not a shared teacher. 22 of 34 private students match a public student at
 cosine $\geq 0.94$: 6 copies and 16 variants. Eleven are unmatched and one is a
 control (bit-identical to its base on all 924 tensors).
 
-\begin{figure}[H]
+\begin{figure}[!tb]
 \fig{figures/fig2_cosine_heatmap.png}{4.5cm}
 \caption{Weight-change cosine, Gemma 12B family. Anchors labelled.}
 \end{figure}
@@ -151,25 +155,25 @@ prediction.
 
 \subsection{Pre-registered Capability-level Tests}
 
-\begin{table}[H]
-\small\centering
-\begin{tabular}{@{}rp{3.1cm}p{1.5cm}p{1.7cm}@{}}
+\begin{table}[!tb]
+\footnotesize\centering
+\begin{tabularx}{\linewidth}{@{}r>{\raggedright\arraybackslash}Xll@{}}
 \toprule
  & Test & Bar & Result \\
 \midrule
-1 & Style vectors (words, POS, format), base-subtracted & 4 criteria & 3 failed \\
+1 & Style vectors, base-subtracted & 4 criteria & 3 failed \\
 2 & Math formatting habits & 3 of 4 & 1 of 4; 0 of 4 \\
-3 & Math answer agreement & top 3 for 3 of 4 & 0 of 4 \\
-4 & Reasoning POS, known teachers & 2 criteria & both failed \\
-5 & Loss, relative drop, math, prompt set 1$^\dagger$ & none & 5 of 7 first \\
-6 & Same, prompt set 2$^\dagger$ & none & 3 of 7 first \\
-7 & Same, our prompts & 4 of 6 & 0 of 6 first \\
-8 & Loss, reasoning & 5 of 7 by dry run & 4 of 7 \\
-9 & Easiness-corrected loss & $\geq$ row 5, 6 & 0 of 7 \\
-10 & Drop size detects untaught topic & 3 of 3 & 1 of 3 \\
-11 & Answer adoption on disputed MCQ & 4 of 6 & not runnable \\
+3 & Math answer agreement & 3 of 4 in top 3 & 0 of 4 \\
+4 & Reasoning POS & 2 criteria & both failed \\
+5 & Loss, math, prompt set 1$^\dagger$ & none & 5 of 7 first \\
+6 & Loss, math, prompt set 2$^\dagger$ & none & 3 of 7 first \\
+7 & Loss, math, our prompts & 4 of 6 & 0 of 6 first \\
+8 & Loss, reasoning & 5 of 7 & 4 of 7 \\
+9 & Easiness-corrected loss & $\geq$ rows 5, 6 & 0 of 7 \\
+10 & Drop size, untaught topic & 3 of 3 & 1 of 3 \\
+11 & Answer adoption (MCQ) & 4 of 6 & not runnable \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{$^\dagger$Exploratory: normalisation chosen after seeing these
 students. Row 11: the strongest teacher gave 0 minority answers in 600
 questions.}
@@ -181,7 +185,7 @@ Students improve on text from teachers that did not teach them. On math text,
 students never taught by a given teacher still show a mean relative drop of
 0.53 for large (one student) and 0.60 for beam (three students).
 
-\begin{figure}[H]
+\begin{figure}[!tb]
 \fig{figures/fig4_generic_gain.png}{3.5cm}
 \caption{Relative drop on each teacher's math text (40-prompt set) for
 students that teacher did not teach. Estimates rest on 1 to 6 students.}
@@ -206,7 +210,7 @@ leftovers had separated independently. The texts do not show which capability
 the ergo data was in. Placing it in IF raised the private score twice
 (Table~\ref{tab:private}, rows A and D).
 
-\begin{figure}[H]
+\begin{figure}[!tb]
 \fig{figures/fig5_variant_minus_anchor.png}{4.5cm}
 \caption{Variant minus anchor, relative drop per teacher on math text.}
 \end{figure}
@@ -222,21 +226,21 @@ Hedging a variant whose loss improvement was weak lowered the score (B), and
 raising confidence in the swap and in the cells inherited from the anchor
 raised it (D, E).
 
-\begin{table}[H]
+\begin{table}[!tb]
 \small\centering
-\begin{tabular}{@{}lp{3.6cm}r@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
 \toprule
 File & Change & Private \\
 \midrule
 base & clustering, prior, floor & 78.38 \\
-A & variants' IF cells (maverick/ergo) & 80.86 \\
+A & variants' IF cells (swap) & 80.86 \\
 A$'$ & A + agentic column (E.C.) & 81.00 \\
-B & A$'$ + hedge one variant (7d6c3686) & 80.93 \\
-D & A$'$ + higher confidence in the swap & 81.39 \\
-E & D + higher confidence in inherited cells & 81.74 \\
-F & E + one math cell (9e85d3ec) & -- \\
+B & A$'$ + hedge one variant & 80.93 \\
+D & A$'$ + more confidence in swap & 81.39 \\
+E & D + more confidence in inherited cells & 81.74 \\
+F & E + one math cell & -- \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Each row changes only the cells named. B: \texttt{5c86a76b}; D:
 \texttt{15f58733}; E: \texttt{98f8bcfb}. A dash means the score was not
 available at writing; see \texttt{vector\_math/results/official\_receipts.md}.}
@@ -245,7 +249,7 @@ available at writing; see \texttt{vector\_math/results/official\_receipts.md}.}
 
 \subsection{Use of Reference Models}
 
-\begin{table}[H]
+\begin{table}[!tb]
 \small\centering
 \begin{tabular}{@{}lcc@{}}
 \toprule
