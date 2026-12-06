@@ -61,3 +61,11 @@ User excluded Gemma31 and Llama70, explicitly retaining Gemma12. Cancel this
 workstream's outstanding Gemma31 scoring; preserve all trained/scored artifacts
 and other workstreams' jobs. Blend only Gemma12 (19), GPT-OSS (3), Apertus (5).
 The five Gemma31 and two Llama70 private rubric entries remain unchanged.
+
+## Final restriction: Gemma12 and GPT-OSS only
+
+User stopped everything else in this pipeline. Cancel outstanding Apertus
+scorers and exclude its five private students from blending as well. Final
+coverage is 22 private math entries: 19 Gemma12 and 3 GPT-OSS. The remaining
+12 private entries retain the input rubric exactly. Completed excluded scores
+are preserved, not used in the output. No unrelated workstream is interrupted.

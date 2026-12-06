@@ -89,8 +89,8 @@ def main():
         excluded = {}
         for name, c in private.items():
             alias = REFS[c["reference_name"]]
-            if alias in {"g31", "l70"}:
-                excluded[name] = "Excluded by user: Gemma31 and Llama70"
+            if alias in {"ap8", "g31", "l70"}:
+                excluded[name] = "Excluded by user: keep only Gemma12 and GPT-OSS"
                 continue
             c = dict(
                 c,
