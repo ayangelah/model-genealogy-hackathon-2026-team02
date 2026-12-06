@@ -1,0 +1,283 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage{booktabs,graphicx,xcolor,enumitem,caption,float}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf}
+
+% Figure that still compiles if the file is missing.
+\newcommand{\fig}[2]{\IfFileExists{#1}{\includegraphics[width=\linewidth]{#1}}%
+  {\fbox{\parbox[c][#2][c]{0.95\linewidth}{\centering\small missing: \texttt{\detokenize{#1}}}}}}
+
+\title{\vspace{-1.5em}Shared Recipes, Not Shared Style:\\
+Attributing Distillation Teachers by Comparing Students with Their Near-Copies}
+\author{Angela Yang, Clay Jones, Ethan Cai, Roberto Dailey, Jinghui Tao \\ \small Model Genealogy Hackathon, Team 02, 5 December 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Knowing which models a student was distilled from matters for provenance and for tracing inherited behaviour. In this hackathon we predicted, for 43 students and four capabilities, which of eight teachers each was trained on. We found that aggregate style features of students follow their base model, while students become better at predicting text from every teacher, including teachers outside their recipe, so comparing a student with teacher text does not isolate its teacher: none of nine pre-registered tests of this kind met its criterion. Clustering students by weight change matched 22 of 34 private students to a public student with a known recipe, and comparing each with that public student revealed which ingredient differed. Together with an agentic column built from teacher-specific markers, this raised our private score from 50 to 81.74. The method references other students, and our tests using only a student and its base did not pass.
+\end{abstract}
+
+\section{Overview}
+
+\paragraph{Central claim.}
+In aggregate style, vocabulary and syntax, distilled students follow their
+base model, while becoming better at predicting text from every teacher, including
+teachers that were not in their recipe. Because that improvement is shared, we
+cluster students by how their weights changed and compare each private student
+with the public student from the same cluster, which cancels the shared part
+and exposes the ingredient that differs.
+
+\paragraph{Hypotheses.}
+Row numbers refer to Table~\ref{tab:tests}.
+\begin{itemize}
+\item \textbf{Style vectors.} We expected (student $-$ base) in word,
+  part-of-speech and formatting features to decompose onto teacher style
+  vectors. It did not (row 1); students retain the style of their base.
+\item \textbf{Math formatting.} We expected teachers' notation and layout
+  habits to transfer on math. They did not (rows 2, 3).
+\item \textbf{Clustering reflects the recipe.} We expected weight-change
+  clusters to reflect the whole recipe and not a single teacher. Confirmed:
+  the same teacher at a different dose gave a cosine of 0.145.
+\item \textbf{Capability-specific indicators.} We sought a separate indicator
+  for each capability. None replicated (rows 4 to 8).
+\item \textbf{Decisions over style.} If the base determines style,
+  distillation should appear in the student's decisions. The test could not be
+  run, because the strongest teachers rarely disagree (row 11).
+\item \textbf{Teacher easiness.} We subtracted an estimate of how readily each
+  teacher's text is learned. With one to three reference students per teacher,
+  this degraded the ranking (row 9).
+\end{itemize}
+
+\paragraph{Method.}
+\begin{enumerate}
+\item Identify each student's base from its config and weights.
+\item Cluster students by weight change; assign each private student an
+      \emph{anchor} (a public student with a known key) or leave it unmatched.
+\item Matched students inherit the anchor's key.
+\item Compare each matched student with its anchor on teacher text to find the
+      ingredient that differs.
+\item Unmatched students get a base-rate prior.
+\item Set every probability by dry run against the grader.
+\end{enumerate}
+
+\paragraph{Limitations.}
+Only seven distilled public students were available, so every validation is
+small. The loss normalisation was selected after inspecting those students,
+and the math result did not replicate on a second prompt set (0 of 6).
+Clustering and the anchor comparison reference other students, so our scoring
+method falls outside the ``checkpoints in isolation'' category; our tests that
+use only a student and its base did not meet their criteria. All scores after
+the first were submitted from a laptop and are recorded by submission ID
+rather than by a saved receipt.
+
+\paragraph{Applicability beyond this setting.}
+Our scoring method needs a reference student, which the isolation category
+excludes. We think the requirement is realistic for three reasons. First,
+released models rarely appear alone: developers publish families of
+checkpoints from one pipeline, and model hubs hold many derivatives of a base
+with documented training data, so an auditor often has a relative of known
+provenance. Second, where none exists, one can be made: given the public base,
+an auditor can distil a reference student with a recipe of their own choosing,
+which uses no privileged information about the model under audit. We did not
+test constructed anchors here. Third, the comparison needs only teacher text
+and the weights of two students; it needs no teacher weights or teacher
+log-probabilities. The cost is that the method says how a student differs
+from its reference, not what the student is in absolute terms.
+
+\paragraph{Author contributions.}
+A.Y. performed base identification, weight-change clustering, calibration
+against the grader, the loss normalisation and the anchor comparison, and
+wrote the paper. C.J. built the reference-loss measurements for all 43 students, on which the
+anchor comparison depends, and the shared GPU task queue. E.C. developed the
+agentic column from identity-claim and decision probes, and a pre-registered
+weight-fingerprint test. R.D. and J.T. worked on the instruction-following
+column, including a pre-registered loss test on the variant representatives.
+Experiment code was
+written and run by coding agents under criteria fixed in advance;
+Section~2 was drafted by Claude from the result files and is labelled
+accordingly.
+
+\section{Detailed Analysis}
+
+\emph{This section was drafted by Claude from the result files in the
+repository; figures are generated by
+\texttt{vector\_math/figures/make\_figures.py}.}
+
+\paragraph{Terminology.}
+\emph{Anchor}: the public student a private student is matched to.
+\emph{Copy}, \emph{variant}, \emph{unmatched}: private students grouped by the
+cosine between their weight change and an anchor's, within a model family.
+\emph{Recipe}: the teachers, capabilities and token amounts used to train one
+student. \emph{Relative drop}: (base loss $-$ student loss) / base loss, per
+teacher text.
+
+\subsection{Sources of the Score}
+
+\begin{figure}[H]
+\fig{figures/fig1_score_ladder.png}{3.2cm}
+\caption{Private score after each step. Blank prediction 50; weight-change
+clustering 68.48 then 70.03; base-rate prior and floor 78.38
+(submission \texttt{abeec38f}); variants' IF cells from the anchor comparison
+80.86 (submission \texttt{3d04eb2f}). Later steps are in Table~\ref{tab:private}.}
+\label{fig:ladder}
+\end{figure}
+
+\paragraph{Clustering.}
+For each student we take (student $-$ base) on five weight slices and compute
+cosines within a family. Three checks, fixed before looking: the two public
+twins should be near 1 (observed 0.981); the same teacher at 50M and 250M
+tokens should be high (observed 0.145, \textbf{failed}); different teachers
+should be low (observed 0.209). The method therefore detects a shared training
+run, not a shared teacher. 22 of 34 private students match a public student at
+cosine $\geq 0.94$: 6 copies and 16 variants. Eleven are unmatched and one is a
+control (bit-identical to its base on all 924 tensors).
+
+\begin{figure}[H]
+\fig{figures/fig2_cosine_heatmap.png}{4.5cm}
+\caption{Weight-change cosine, Gemma 12B family. Anchors labelled.}
+\end{figure}
+
+\paragraph{Calibration.}
+Scoring probes on one public student showed that cells are scored
+independently and that a confident wrong cell costs far more than a hedged
+right one. Probabilities were chosen by leave-one-out dry runs on public
+students: the base-rate prior scores a mean of 66.3 against 50.0 for a blank
+prediction.
+
+\subsection{Pre-registered Capability-level Tests}
+
+\begin{table}[H]
+\small\centering
+\begin{tabular}{@{}rp{3.1cm}p{1.5cm}p{1.7cm}@{}}
+\toprule
+ & Test & Bar & Result \\
+\midrule
+1 & Style vectors (words, POS, format), base-subtracted & 4 criteria & 3 failed \\
+2 & Math formatting habits & 3 of 4 & 1 of 4; 0 of 4 \\
+3 & Math answer agreement & top 3 for 3 of 4 & 0 of 4 \\
+4 & Reasoning POS, known teachers & 2 criteria & both failed \\
+5 & Loss, relative drop, math, prompt set 1$^\dagger$ & none & 5 of 7 first \\
+6 & Same, prompt set 2$^\dagger$ & none & 3 of 7 first \\
+7 & Same, our prompts & 4 of 6 & 0 of 6 first \\
+8 & Loss, reasoning & 5 of 7 by dry run & 4 of 7 \\
+9 & Easiness-corrected loss & $\geq$ row 5, 6 & 0 of 7 \\
+10 & Drop size detects untaught topic & 3 of 3 & 1 of 3 \\
+11 & Answer adoption on disputed MCQ & 4 of 6 & not runnable \\
+\bottomrule
+\end{tabular}
+\caption{$^\dagger$Exploratory: normalisation chosen after seeing these
+students. Row 11: the strongest teacher gave 0 minority answers in 600
+questions.}
+\label{tab:tests}
+\end{table}
+
+\paragraph{Shared improvement across teachers.}
+Students improve on text from teachers that did not teach them. On math text,
+students never taught by a given teacher still show a mean relative drop of
+0.53 for large (one student) and 0.60 for beam (three students).
+
+\begin{figure}[H]
+\fig{figures/fig4_generic_gain.png}{3.5cm}
+\caption{Relative drop on each teacher's math text (40-prompt set) for
+students that teacher did not teach. Estimates rest on 1 to 6 students.}
+\end{figure}
+
+\subsection{Student--Anchor Comparison}
+
+A variant shares most of its weight change with its anchor, so the difference
+in relative drop between them removes the shared improvement. Across math,
+reasoning and IF text, for the 16 variants:
+
+\begin{itemize}
+\item 10 variants: maverick falls ($-0.43$ to $-0.61$ on math) and ergo rises
+      ($+0.20$ to $+0.30$).
+\item 1 variant: maverick falls, large rises.
+\item 1 variant: maverick falls, nothing rises above noise.
+\item 4 variants: close to the anchor.
+\end{itemize}
+Noise, from copies against their anchors, is 0.05 to 0.08 after removing a
+uniform shift. The four ``close'' variants are the same sub-groups that weight
+leftovers had separated independently. The texts do not show which capability
+the ergo data was in. Placing it in IF raised the private score twice
+(Table~\ref{tab:private}, rows A and D).
+
+\begin{figure}[H]
+\fig{figures/fig5_variant_minus_anchor.png}{4.5cm}
+\caption{Variant minus anchor, relative drop per teacher on math text.}
+\end{figure}
+
+\paragraph{Deviations among matched students.}
+Screening all 88 matched cells (22 students $\times$ 4 capabilities), four
+show under half the anchor's improvement; one copy shows 3\% of its anchor's
+on agentic text. Scoring was checked: 40 prompts per teacher, no token
+mismatches.
+
+\paragraph{Private-set evaluation.}
+Hedging a variant whose loss improvement was weak lowered the score (B), and
+raising confidence in the swap and in the cells inherited from the anchor
+raised it (D, E).
+
+\begin{table}[H]
+\small\centering
+\begin{tabular}{@{}lp{3.6cm}r@{}}
+\toprule
+File & Change & Private \\
+\midrule
+base & clustering, prior, floor & 78.38 \\
+A & variants' IF cells (maverick/ergo) & 80.86 \\
+A$'$ & A + agentic column (E.C.) & 81.00 \\
+B & A$'$ + hedge one variant (7d6c3686) & 80.93 \\
+D & A$'$ + higher confidence in the swap & 81.39 \\
+E & D + higher confidence in inherited cells & 81.74 \\
+F & E + one math cell (9e85d3ec) & -- \\
+\bottomrule
+\end{tabular}
+\caption{Each row changes only the cells named. B: \texttt{5c86a76b}; D:
+\texttt{15f58733}; E: \texttt{98f8bcfb}. A dash means the score was not
+available at writing; see \texttt{vector\_math/results/official\_receipts.md}.}
+\label{tab:private}
+\end{table}
+
+\subsection{Use of Reference Models}
+
+\begin{table}[H]
+\small\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & Base & Other students \\
+\midrule
+Base identification & yes & no \\
+Weight-change clustering & yes & yes \\
+Base-rate prior & no & yes (keys) \\
+Relative drop & yes & no \\
+Student minus anchor & yes & yes \\
+\bottomrule
+\end{tabular}
+\caption{What each method uses as reference.}
+\end{table}
+
+\section{Additional Capabilities}
+\paragraph{Agentic column (E.C.).} A decision chain over each student's own
+outputs sets the agentic cells. (1) On 27 prompts asking the model who it is
+and who made it, three or more answers naming Inkling or Thinking Machines give
+inkling 0.7; three or more naming Mistral give large 0.6 and large3 0.2.
+(2) A Jaccard similarity of 0.60 to 0.66 with students trained on large gives
+large 0.6. (3) Beginning at least 90\% of answers with ``I'll respond to'', a
+signature of ergo, gives ergo 0.5. (4) If cosine similarity to large's outputs
+on a fixed prompt set is the highest of all teachers, large 0.3. (5) Otherwise
+0.08 for every teacher. The rules were selected after inspecting the collected
+outputs, so they are exploratory. Replacing our agentic column with this one
+raised the private score from 80.86 to 81.00. Unlike aggregate style features,
+these teacher-specific markers did transfer.
+
+\paragraph{Reproducibility.}
+{\sloppy Code is in \texttt{src/experiments/}, in the folders beginning
+\texttt{vector\_math}. Results, receipts and a table of every test with its
+source file are in \texttt{vector\_math/results/}.\par}
+
+\end{document}
