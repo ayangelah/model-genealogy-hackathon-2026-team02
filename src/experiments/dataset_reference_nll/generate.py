@@ -16,7 +16,8 @@ from common import DATASETS, TEACHERS, append, atomic, digest, read_rows
 from concurrency import TeacherLimiter, worker_counts, retry_delay
 
 
-def generate(root, workers=64, datasets=None, limit=200, balanced=False):
+def generate(root, workers=64, datasets=None, limit=200, balanced=False,
+             allow_subset=False, dynamic_workers=False):
     datasets = DATASETS if datasets is None else datasets
     assert 1 <= limit <= 200
     expected = len(datasets) * limit * len(TEACHERS)
@@ -25,12 +26,14 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
     output.mkdir(parents=True, exist_ok=True)
     all_probes = []
     manifests = json.loads((root / "probes/manifest.json").read_text())
+    if allow_subset:
+        manifests = [m for m in manifests if m["dataset"] in datasets]
     assert {m["dataset"] for m in manifests} == set(datasets)
     for manifest in manifests:
         path = root / "probes" / (manifest["dataset"] + ".jsonl")
         assert digest(path.read_bytes()) == manifest["sha256"]
         probes = read_rows(path)
-        assert len(probes) == 200
+        assert len(probes) == manifest.get("prompts", len(probes)) and len(probes) >= limit
         all_probes.extend(probes[:limit])
     prompt_ids = {p["prompt_id"] for p in all_probes}
     done_rows = [r for r in read_rows(output / "responses.jsonl") if r["prompt_id"] in prompt_ids]
@@ -38,6 +41,7 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
     assert len(done_rows) == len(done)
     requested = {
         (r["teacher"], r["prompt_id"]) for r in read_rows(output / "requests.jsonl")
+        if r["prompt_id"] in prompt_ids
     }
     retry_allowed = {
         (r["teacher"], r["prompt_id"])
@@ -99,6 +103,7 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
         dict(
             workers=workers,
             per_teacher_workers=limits,
+            dynamic_workers=dynamic_workers,
             initial_minimum_interval_seconds=0.5,
             rate_control="double rate every 10 successful seconds; halve rate on 429; honor Retry-After",
             max_tokens=4096,
@@ -119,6 +124,7 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     pending = {t: iter([j for j in jobs if j[1] == t]) for t in TEACHERS}
+    shared_pending = iter(jobs)
     limiters = {t: TeacherLimiter(0.5) for t in TEACHERS}
     previous_progress = root / "generation_progress.json"
     if previous_progress.exists():
@@ -155,7 +161,7 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
         session = requests.Session()
         while not stop.is_set():
             with lock:
-                job = next(pending[assigned_teacher], None)
+                job = next(shared_pending if dynamic_workers else pending[assigned_teacher], None)
                 if job is None:
                     return
                 probe, teacher, model = job
@@ -287,7 +293,7 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
 
     progress()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [
+        futures = [pool.submit(worker, None) for _ in range(workers)] if dynamic_workers else [
             pool.submit(worker, teacher)
             for teacher, count in limits.items()
             for _ in range(count)
@@ -306,7 +312,8 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False):
         )
         return False
     atomic(
-        root / ("generation_complete.json" if limit == 200 else f"generation_complete_{limit}.json"),
+        root / (f"completed/{'-'.join(sorted(datasets))}-{limit}.json" if allow_subset else
+                ("generation_complete.json" if limit == 200 else f"generation_complete_{limit}.json")),
         dict(
             responses=expected,
             api_cost=spent,
