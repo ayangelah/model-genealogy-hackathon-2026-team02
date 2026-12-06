@@ -70,9 +70,20 @@ twin held out, when it picks `struct_G_IF_IF_k1.5`.
 | d3b3835d | GH_IF_IF_k1.5 | 72.12 | 70.30 | +1.82 |
 | fe289b95 | GH_IF_IF_k1.5 | 59.20 | 59.20 | 0 (by construction) |
 
-The mean gain is **+5.0 points per student**. Holding out the twin pairs
-378bfb1c/d0f25bd6 and 397bf05a/5ea7dcfd together (`--pairs`) gives the same
-picks and the same +5.0.
+The mean gain is **+5.0 points per student**.
+
+Two checks on that estimate, from the same receipts (`struct_loso.py`):
+
+- The three later k = 1.5 runs (G, H, TGH) were chosen after the first batch had
+  been seen. Using only the 18 planned variants, every fold picks
+  `struct_GH_IF_IF_k1.5`, for **+6.1**.
+- The three pairs 378bfb1c/d0f25bd6, 397bf05a/5ea7dcfd and fc7a68f0/d3b3835d have
+  near-identical method rows, so a held-out student's twin sits in its selection
+  fold. `--pairs` holds each pair out together. With all 21 variants this gives
+  **+5.0** with the same picks. With the 18 planned variants it gives **+4.1**:
+  the 397bf05a/5ea7dcfd fold picks `struct_G_IF_IF_raw`, +4.9 and +6.1.
+
+The honest range is +4 to +6 per trained student, with fe289b95 at 0.
 
 ## Verdict
 
@@ -88,10 +99,16 @@ That is +5.1 at k = 1.5, and the held-out estimate is +5.0 per trained student.
 The gain comes from four students in two twin pairs (+6.6 to +9.6). On
 fc7a68f0 and d3b3835d it is small (+0.3, +1.8), and H alone hurts there.
 
-The IF cell carries the signal. Pooling across capabilities (mean or max) is worse
-than the IF cell alone in every comparison, and argmax placement is worse than
-IF placement. Plain r = 0.08 also helps: `struct_GH_IF_IF_raw` scores 68.07,
-against 66.30 for the current `ens_IF_GH`, whose other cells sit at 0.22.
+The IF cell carries the signal. Pooling across capabilities (mean or max) scores
+below the IF cell alone in every comparison. This is not a spread artefact: the
+mean-pooled evidence has 0.93 times the IF cell's per-student SD on average, and
+`GH_mean_k1.5` (66.79) still trails `GH_IF_k1` (68.16). Argmax placement is no
+better than IF placement; the 0.1 to 0.2 difference is within noise.
+
+Against the current `ens_IF_GH` (66.30, other cells 0.22), `struct_GH_IF_IF_raw`
+scores 68.07. That gain has two parts. r = 0.08 instead of 0.22 adds +0.3 to +1.8
+on each of the six trained students with method rows. The constant fallback lifts
+fe289b95 from 55.97 to 59.20.
 
 There are effectively only ~4 independent trained students, so differences under
 about 0.5 between sources (GH vs H vs TGH at k = 1.5) are not resolvable. The
@@ -101,3 +118,8 @@ k was not pushed further, because that would tune on public.
 **Best:** `predictions/struct_GH_IF_IF_k1.5.json` (69.67). It holds public rows only.
 A private payload needs G and H private IF rows. Students without them fall back
 to the constant shape.
+
+Not run: calibrated max-pooling, and k below 1.5 for G, H and TGH alone. Four
+dry runs of the 25 are left unspent on purpose. `struct.py` builds public rows
+only. A private build must also handle students where only G or only H has a row,
+because the GH mean currently fills a missing source with 0.22.
