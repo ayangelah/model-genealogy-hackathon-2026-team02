@@ -30,10 +30,10 @@ def encode(job, tokenizer, prompt, response, limit):
 
 def load_model(job):
     import torch
+    import transformers
     from transformers import (
         AutoModelForCausalLM,
         AutoModelForImageTextToText,
-        Mxfp4Config,
     )
 
     from genealogy.model_cache import find_cached_snapshot
@@ -46,7 +46,9 @@ def load_model(job):
     assert torch.cuda.device_count() == count
     options = {}
     if base.get("dequantize_mxfp4"):
-        options["quantization_config"] = Mxfp4Config(dequantize=True)
+        options["quantization_config"] = getattr(transformers, "Mxfp4Config")(
+            dequantize=True
+        )
     if count > 1:
         options["max_memory"] = {i: "36GiB" for i in range(count)}
     cls = (
