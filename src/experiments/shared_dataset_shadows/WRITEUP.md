@@ -153,3 +153,14 @@ When2Call Muse/Nemotron need queue jobs. Reuse original base/public scores and
 all successful shadow scores. Same-dataset generation remains stopped and its
 partial responses are preserved separately. This cross-dataset comparison is now
 explicitly requested; it does not establish same-dataset results.
+
+## Completed cached-category comparison
+
+All 32 new shadows and 32 cached-evaluation shadow scorers completed. Sparse,
+NNLS and nearest each improve top-teacher accuracy from 3/8 to 5/8 across the two
+non-null Gemma public students × four categories; null remains correct 4/4.
+Per category old→new: FOLIO→BBH 1/2→1/2; Algebra→OMI2 1/2→2/2;
+IFBench→IFEval 0/2→1/2; When2Call→Glaive 1/2→1/2. IF credit means the top
+prediction is one of the two true teachers, not recovery of both teachers.
+Final report: final_report.html. Frozen results and provenance:
+results/cached_categories_{attribution,comparison,provenance}.json.

@@ -1,0 +1,910 @@
+{
+  "totals": {
+    "sparse": {
+      "old": 3,
+      "new": 5,
+      "n": 8,
+      "null_correct": 4,
+      "null_n": 4
+    },
+    "nnls": {
+      "old": 3,
+      "new": 5,
+      "n": 8,
+      "null_correct": 4,
+      "null_n": 4
+    },
+    "nearest": {
+      "old": 3,
+      "new": 5,
+      "n": 8,
+      "null_correct": 4,
+      "null_n": 4
+    }
+  },
+  "records": [
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "sparse",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nnls",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nearest",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "sparse",
+      "truth": [
+        "beam"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.10380299084230624,
+      "new_test_rmse": 0.1202853888260891,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.2805232167729241,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.2562804570867686,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nnls",
+      "truth": [
+        "beam"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.10462176728922472,
+      "new_test_rmse": 0.12111432513569365,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.1928100175915861,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.4047746710454421,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nearest",
+      "truth": [
+        "beam"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.10671045120491608,
+      "new_test_rmse": 0.12409607103604454,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.472468683210089,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "sparse",
+      "truth": [
+        "muse"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.09508681396825001,
+      "new_test_rmse": 0.08751784991799456,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.1251061252869847,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.49925633120348284,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nnls",
+      "truth": [
+        "muse"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.09668640761801958,
+      "new_test_rmse": 0.090661696975672,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.0364581568089377,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.6493330645023908,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "bbh",
+      "training_dataset": "folio",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nearest",
+      "truth": [
+        "muse"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.10651561784307124,
+      "new_test_rmse": 0.09474163071967096,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.4850821230558908,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "sparse",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nnls",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nearest",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "sparse",
+      "truth": [
+        "beam"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.10092542575824746,
+      "new_test_rmse": 0.09798414973500214,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.4079411671952111,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nnls",
+      "truth": [
+        "beam"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.10302039054974706,
+      "new_test_rmse": 0.10171835200244592,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.4222025390458857,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nearest",
+      "truth": [
+        "beam"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.10342214779873962,
+      "new_test_rmse": 0.10171835200244599,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.422202539045886,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "sparse",
+      "truth": [
+        "large"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "large",
+      "old_correct": false,
+      "new_correct": true,
+      "old_test_rmse": 0.08300650449590556,
+      "new_test_rmse": 0.08490865227347172,
+      "weights": {
+        "large": 1.133714493073259,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.1669469388029903,
+        "ergo": 0.0,
+        "maverick": 0.10074071310077957,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nnls",
+      "truth": [
+        "large"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "large",
+      "old_correct": false,
+      "new_correct": true,
+      "old_test_rmse": 0.08315061606413755,
+      "new_test_rmse": 0.08475159332009577,
+      "weights": {
+        "large": 1.0683083434170533,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.15475555677980282,
+        "ergo": 0.0,
+        "maverick": 0.23851618184077958,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "omi2",
+      "training_dataset": "math_algebra",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nearest",
+      "truth": [
+        "large"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "large",
+      "old_correct": false,
+      "new_correct": true,
+      "old_test_rmse": 0.09264297086738592,
+      "new_test_rmse": 0.09819021820449249,
+      "weights": {
+        "large": 1.3735378261223692,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "sparse",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nnls",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nearest",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "sparse",
+      "truth": [
+        "inkling",
+        "maverick"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "inkling",
+      "old_correct": false,
+      "new_correct": true,
+      "old_test_rmse": 0.11281195476268104,
+      "new_test_rmse": 0.11789414241414707,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.2155523449600501,
+        "inkling": 1.1177627935332242,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nnls",
+      "truth": [
+        "inkling",
+        "maverick"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "inkling",
+      "old_correct": false,
+      "new_correct": true,
+      "old_test_rmse": 0.1131787645129039,
+      "new_test_rmse": 0.11818773855782731,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.24121303258314097,
+        "inkling": 1.0990311946286275,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0077188189773164054,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nearest",
+      "truth": [
+        "inkling",
+        "maverick"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "inkling",
+      "old_correct": false,
+      "new_correct": true,
+      "old_test_rmse": 0.11604804820019887,
+      "new_test_rmse": 0.11861410422573335,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 1.3461928999270738,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "sparse",
+      "truth": [
+        "large",
+        "maverick"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.080513552343645,
+      "new_test_rmse": 0.08091205833053305,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.1074122735783931,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.22432413707374926,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nnls",
+      "truth": [
+        "large",
+        "maverick"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.0805068577487504,
+      "new_test_rmse": 0.07982398028083716,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.097112710175459,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.2518413355068134,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "ifeval",
+      "training_dataset": "ifbench",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nearest",
+      "truth": [
+        "large",
+        "maverick"
+      ],
+      "old_predicted": "beam",
+      "new_predicted": "beam",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.08168382828741524,
+      "new_test_rmse": 0.09165823018047614,
+      "weights": {
+        "large": 0.0,
+        "beam": 1.3127028366631452,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "sparse",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nnls",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "1332faafd21c4f19a6ed208fd74dd9dd",
+      "method": "nearest",
+      "truth": [],
+      "old_predicted": null,
+      "new_predicted": null,
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.0,
+      "new_test_rmse": 0.0,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.0,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "sparse",
+      "truth": [
+        "inkling"
+      ],
+      "old_predicted": "inkling",
+      "new_predicted": "inkling",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.032777256590576974,
+      "new_test_rmse": 0.06715674550831616,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 1.1427020574861655,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nnls",
+      "truth": [
+        "inkling"
+      ],
+      "old_predicted": "inkling",
+      "new_predicted": "inkling",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.03209325651674612,
+      "new_test_rmse": 0.06812698053003298,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 1.1415733804685424,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.018807370786168728,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "378bfb1c096146f58c5224584dffc505",
+      "method": "nearest",
+      "truth": [
+        "inkling"
+      ],
+      "old_predicted": "inkling",
+      "new_predicted": "inkling",
+      "old_correct": true,
+      "new_correct": true,
+      "old_test_rmse": 0.08286679278923402,
+      "new_test_rmse": 0.06779939504337054,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 1.1542445025112784,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "sparse",
+      "truth": [
+        "large"
+      ],
+      "old_predicted": "muse",
+      "new_predicted": "inkling",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.06775425242264399,
+      "new_test_rmse": 0.07325949916604484,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.5089617886982934,
+        "muse": 0.49985371172380477,
+        "ergo": 0.0,
+        "maverick": 0.1425054394173736,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nnls",
+      "truth": [
+        "large"
+      ],
+      "old_predicted": "muse",
+      "new_predicted": "muse",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.06727657615568766,
+      "new_test_rmse": 0.07370877699843226,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 0.4333788938377974,
+        "muse": 0.5754804647775773,
+        "ergo": 0.0,
+        "maverick": 0.17399509938787644,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    },
+    {
+      "dataset": "glaive",
+      "training_dataset": "when2call",
+      "student": "d0f25bd646a345d3823c4b1b238c7103",
+      "method": "nearest",
+      "truth": [
+        "large"
+      ],
+      "old_predicted": "muse",
+      "new_predicted": "inkling",
+      "old_correct": false,
+      "new_correct": false,
+      "old_test_rmse": 0.12908696314610588,
+      "new_test_rmse": 0.09228072019016526,
+      "weights": {
+        "large": 0.0,
+        "beam": 0.0,
+        "inkling": 1.0437348508338165,
+        "muse": 0.0,
+        "ergo": 0.0,
+        "maverick": 0.0,
+        "large3": 0.0,
+        "nemotron": 0.0
+      }
+    }
+  ],
+  "complete": true
+}
