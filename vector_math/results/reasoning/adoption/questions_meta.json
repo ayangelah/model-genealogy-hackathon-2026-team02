@@ -1,0 +1,48 @@
+{
+ "source": {
+  "repo": "TIGER-Lab/MMLU-Pro",
+  "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+  "file": "data/test-00000-of-00001.parquet",
+  "path": "/home/team02/hf-cache/hub/datasets--TIGER-Lab--MMLU-Pro/snapshots/b189ec765aa7ed75c8acfea42df31fdae71f97be/data/test-00000-of-00001.parquet",
+  "bytes": 4144185
+ },
+ "seed": 0,
+ "n_per_capability": 300,
+ "instruction": "Answer with the letter of the correct option only (A to J). Do not explain.",
+ "rule": "exactly ten options; math = category math; reasoning = all categories except math and computer science",
+ "pool_sizes": {
+  "math": 1237,
+  "reasoning": 8427
+ },
+ "sampled_categories": {
+  "math": {
+   "math": 300
+  },
+  "reasoning": {
+   "business": 32,
+   "health": 24,
+   "economics": 23,
+   "biology": 25,
+   "chemistry": 35,
+   "physics": 49,
+   "law": 28,
+   "psychology": 24,
+   "philosophy": 14,
+   "engineering": 28,
+   "other": 12,
+   "history": 6
+  }
+ },
+ "key_letter_counts": {
+  "A": 72,
+  "B": 67,
+  "C": 51,
+  "D": 66,
+  "E": 54,
+  "F": 48,
+  "G": 62,
+  "H": 51,
+  "I": 75,
+  "J": 54
+ }
+}

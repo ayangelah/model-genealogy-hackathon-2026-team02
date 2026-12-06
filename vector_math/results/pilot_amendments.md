@@ -1,0 +1,6 @@
+Both amendments were decided by the user on 2026-12-05 at about 20:31 UTC, before any gpt_oss group result or any teacher output had been analysed.
+
+- **A1 (gpt_oss family only: base openai/gpt-oss-20b, students 397bf05a and 5ea7dcfd).** max_new_tokens raised from 400 to 1500. Reason: in a 6-prompt smoke test of 5ea7dcfd at 400 tokens, 4 of 6 outputs never reached the final-answer channel, so the drop rule would have removed most prompts. Main features still come from the final-answer channel only; the analysis/thinking channel is saved and analysed as a separate, exploratory feature set. The Gemma base and students keep 400.
+- **A2 (OpenRouter teachers).** max_tokens raised from 400 to 2000, reasoning left at each model's default and stored separately. Reason: six of the eight teachers reason before answering, and a 400-token limit would starve the visible answer. The 250-word truncation still applies to every answer.
+- **Base for 397bf05a and 5ea7dcfd.** Their configs are GptOssForCausalLM (24 layers, hidden size 2880), not Gemma 4 31B, so their base is openai/gpt-oss-20b and teacher arrows are computed separately against each base. Decided at the same time.
+- **llama405 not evaluated.** No Llama 3.1 405B Instruct listing was found on OpenRouter; eight teachers are used and the top-two chance level is 25%.
