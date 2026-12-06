@@ -12,7 +12,8 @@ class SharedInputTests(unittest.TestCase):
     def test_matched_baseline_comparison(self):
         import json
         from pathlib import Path
-        from experiments.shared_dataset_shadows.collect import compare, FETCH
+
+        from experiments.shared_dataset_shadows.collect import FETCH, compare
 
         compile(FETCH, "fetch", "exec")
         source = Path(__file__).resolve().parents[1]
