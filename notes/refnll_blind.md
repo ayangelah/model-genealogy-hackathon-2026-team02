@@ -82,3 +82,16 @@ Private ref evidence comes from the teammates' finished private run
 (`/home/team02/clay-dataset-reference-nll/2026-12-05-private-20-v1/rankings.json`, read-only;
 IF = mean of the ifeval and tuluif `mean_nll_drop`); the extract sits in
 `outputs/tier2_autoresearch/refnll/private_if.json` (gitignored). That file holds no answer keys.
+
+## Teammates' category shadows on top of refmix (2026-12-06 ~01:20 UTC)
+
+`category_shadows/results/attribution.json` has NNLS shadow-attribution weights for the two public
+Gemma-12B students only (no private students, no other bases yet). `shadow_mix.py` swaps them into
+refmix's IF rows for that pair, all other rows unchanged (refmix 74.31: 378bfb1c 68.2, d0f25bd6 57.1):
+
+| variant | public | 378bfb1c | d0f25bd6 |
+|---|---:|---:|---:|
+| shadow IFEval weights alone | 73.72 | 66.4 | 49.6 |
+| mean(z shadow, refmix z) | 74.15 | 68.5 | 53.9 |
+
+Neither beats refmix; shadows are not added to the proposal.

@@ -282,3 +282,12 @@
 | 2026-12-06 00:53:54 UTC | ref_GH_IF_s0.15 |  | 73.5087 | 9 public |
 | 2026-12-06 00:54:32 UTC | ref_IF_s0.15_resid |  | 69.9564 | 9 public |
 | 2026-12-06 00:55:59 UTC | refmix |  | 74.3149 | 9 public |
+| 2026-12-06 01:04:38 UTC | mine_agentic |  | 66.2282 | 9 public |
+| 2026-12-06 01:04:39 UTC | const_agentic_recheck |  | 63.8189 | 9 public |
+| 2026-12-06 01:05:06 UTC | refmix |  | 74.3149 | 9 public |
+| 2026-12-06 01:05:07 UTC | refmix_A_mine |  | 76.8698 | 9 public |
+| 2026-12-06 01:05:08 UTC | refmix_B_avg |  | 74.4594 | 9 public |
+| 2026-12-06 01:05:08 UTC | refmix_C_refag |  | 71.9899 | 9 public |
+| 2026-12-06 01:05:09 UTC | refmix_D_mine_c35 |  | 74.3847 | 9 public |
+| 2026-12-06 01:09:36 UTC | refmix_shadow_shadow |  | 73.7217 | 9 public |
+| 2026-12-06 01:09:37 UTC | refmix_shadow_mix |  | 74.1463 | 9 public |
