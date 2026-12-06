@@ -136,3 +136,18 @@
 | 2026-12-05 22:34:23 UTC | ens_IF_TGH |  | 66.0727 | 9 public |
 
 - 00:15 UTC tier2 final: payloads rebuilt with G's final private file (15 private IF rows) and H's (28 + de732cc1). Public rows identical to `ens_IF_GH` (66.30); private rows cannot be dry-run. Not submitted.
+| 2026-12-06 00:21:37 UTC | const_IF0.25_r0.08 |  | 63.9523 | 9 public |
+| 2026-12-06 00:21:38 UTC | const_IF0.25_r0.12 |  | 63.9249 | 9 public |
+| 2026-12-06 00:21:39 UTC | const_IF0.25_r0.16 |  | 63.7217 | 9 public |
+| 2026-12-06 00:21:40 UTC | const_IF0.35_r0.08 |  | 64.4366 | 9 public |
+| 2026-12-06 00:21:41 UTC | const_IF0.35_r0.12 |  | 64.4092 | 9 public |
+| 2026-12-06 00:21:41 UTC | const_IF0.35_r0.16 |  | 64.2060 | 9 public |
+| 2026-12-06 00:21:42 UTC | const_IF0.45_r0.08 |  | 62.1143 | 9 public |
+| 2026-12-06 00:21:44 UTC | const_IF0.45_r0.12 |  | 62.0868 | 9 public |
+| 2026-12-06 00:21:45 UTC | const_IF0.45_r0.16 |  | 61.8837 | 9 public |
+| 2026-12-06 00:21:54 UTC | const_reasoning0.35_r0.08 |  | 63.8189 | 9 public |
+| 2026-12-06 00:21:55 UTC | const_math0.35_r0.08 |  | 64.2822 | 9 public |
+| 2026-12-06 00:21:56 UTC | const_agentic0.35_r0.08 |  | 63.8189 | 9 public |
+| 2026-12-06 00:21:57 UTC | const_IF0.35_r0.04 |  | 64.2884 | 9 public |
+| 2026-12-06 00:21:58 UTC | const_IF0.3_r0.08 |  | 64.5453 | 9 public |
+| 2026-12-06 00:21:59 UTC | const_IF0.4_r0.08 |  | 63.6263 | 9 public |
