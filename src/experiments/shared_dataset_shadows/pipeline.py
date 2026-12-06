@@ -41,6 +41,18 @@ def cycle(q, root, commit, enqueue):
     ]
     superseded = {t["job"].get("supersedes_task_id") for t in own}
     own = [t for t in own if t["id"] not in superseded]
+    deferred = [
+        t
+        for t in own
+        if (t.get("error") or "").startswith("Deferred pending category report:")
+    ]
+    own = [t for t in own if t not in deferred]
+    gate_path = root / "category_gate.json"
+    released = (
+        set(json.loads(gate_path.read_text())["released"])
+        if gate_path.exists()
+        else set(DATASETS)
+    )
     old = [
         t
         for t in all_tasks
@@ -77,6 +89,19 @@ def cycle(q, root, commit, enqueue):
         return found[0] if found else None
 
     def submit(job, script):
+        held = [
+            t
+            for t in deferred
+            if t["job"].get("stage") == job["stage"]
+            and t["job"].get("variant") == job["variant"]
+            and t["job"].get("teacher") == job.get("teacher")
+        ]
+        if held:
+            job = dict(
+                job,
+                supersedes_task_id=held[-1]["id"],
+                repair_reason="Released deferred category after prior result delivery",
+            )
         priority_file = root / "category_priorities.json"
         if priority_file.exists():
             priorities = json.loads(priority_file.read_text())
@@ -112,6 +137,11 @@ def cycle(q, root, commit, enqueue):
         submitted.append(receipt)
 
     for ds, probe in DATASETS.items():
+        if ds not in released:
+            waiting.append(
+                dict(dataset=ds, stage="held until previous category results delivered")
+            )
+            continue
         prompts = rows(SHARED / "prompts" / (ds + ".jsonl"))
         selected = select_prompts(prompts, forbidden)
         splitpath = root / "inputs" / ds / "selection.json"
