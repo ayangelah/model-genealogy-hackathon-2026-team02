@@ -188,3 +188,31 @@ GPU-hours for Tier 2 total about 3.9 (H100), and API cost is $1.66.
 Proposed payloads (not sent; both have 43 students and 1,376 cells):
 - `predictions/proposed_tier2.json`: public rows from `ens_IF_GH`. Every private student gets 0.22, except de732cc1, which gets 0.02.
 - `predictions/proposed_tier2_private_rows.json`: the same, plus G/H IF rows for the 28 private students at least one method covers (the other 5 stay at 0.22).
+
+## Score structure and blind predictiveness (autoresearch, 2026-12-06)
+
+Dry runs only, all 9 public students in every payload, and the public answer key was not
+read: no single-cell probes and nothing fitted to receipts. Details are in
+`notes/brier_structure.md` and `notes/predictiveness.md`.
+
+- **The shape matters.** The score's per-teacher max term rewards one high cell per
+  teacher. A constant with 0.30 in IF and 0.08 elsewhere scores 64.55 with no method at
+  all, against 62.39 for flat 0.22.
+- **The methods add signal beyond that shape.** G and H's IF scores in that shape,
+  spread 1.5× around 0.30 (`struct_GH_IF_IF_k1.5`), score 69.67. A held-out estimate,
+  choosing the variant on the other students and scoring the one left out, gives +4 to
+  +6 per trained student over the constant.
+- **The methods know which teacher.** Shuffling teacher labels within each student drops
+  every IF method to about 62.4. The real rows beat all 20 shuffles: ens_IF_GH 66.30 against
+  62.40 ± 0.86, G 65.80, H 66.24. Replacing each row with the teacher average loses
+  about 2.4 points.
+- **The signal sits in two of three base families.** It is clear on gpt-oss and present on
+  Gemma-12B. On Gemma-31B it is weak for G and absent for H. Public data can't tell
+  "this student" from "this base family"; about 3 independent pairs support everything here.
+- Proposed payload `predictions/proposed_struct.json` (not sent):
+  - Public rows are the 69.67 rows.
+  - Private students get the same transform:
+    - 13 get G and H together.
+    - 8 get one source: 2 Gemma-31B students on G only, and 6 Gemma-12B students on H only.
+    - 12 get the constant: Apertus (proxy base untested), Gemma-31B students without G, gpt-oss, and weights-only.
+    - de732cc1 gets 0.02.

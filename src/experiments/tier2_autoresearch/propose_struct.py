@@ -7,6 +7,8 @@ that exist for it (G: covered_IF list; H: a non-flat IF row), per student
 cell. A student with no evidence gets the constant (0.30 in IF, 0.08 elsewhere);
 de732cc1 (weights equal its base) gets 0.02. The four Apertus students get the
 constant too: their G/H rows use a proxy base that no public student validates.
+Gemma-31B students use G only: on the public 31B pair H scored below its own
+teacher-shuffle null (notes/predictiveness.md).
 
 usage: propose_struct.py --out predictions/proposed_struct.json
 """
@@ -22,6 +24,7 @@ CAPS = ("reasoning", "math", "IF", "agentic")
 Q, R, K, NULL = 0.30, 0.08, 1.5, 0.02
 NULL_PRIVATE = "de732cc1b66d4e2388c9749966b3ca4f"
 APERTUS = ("9bce30de", "7bfc4833", "62760775", "f4d6b90b")
+GEMMA31 = ("13b7febb", "7713b7e2", "bf24beec", "f1a05bbd", "379dbc2a")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", type=Path, required=True)
@@ -57,7 +60,7 @@ for sid, v in roster.items():
     srcs = []
     if s[:8] in g_cov:
         srcs.append(g[s]["IF"])
-    if s in h and len(set(h[s]["IF"].values())) > 1:
+    if s[:8] not in GEMMA31 and s in h and len(set(h[s]["IF"].values())) > 1:
         srcs.append(h[s]["IF"])
     if s[:8] in APERTUS:
         srcs = []
