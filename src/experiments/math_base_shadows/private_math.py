@@ -72,7 +72,6 @@ def main():
         bases = {}
         for alias, name in [
             ("g12", "ref-gemma-4-12B-it"),
-            ("g31", "ref-gemma-4-31B-it"),
             ("oss20", "ref-gpt-oss-20b"),
         ]:
             bases[alias] = json.loads(
@@ -89,8 +88,8 @@ def main():
         excluded = {}
         for name, c in private.items():
             alias = REFS[c["reference_name"]]
-            if alias == "l70":
-                excluded[name] = "No completed Llama70 algebra shadows"
+            if alias in {"g31", "l70"}:
+                excluded[name] = "Excluded by user: Gemma31 and Llama70"
                 continue
             c = dict(
                 c,
@@ -346,7 +345,8 @@ def main():
                 blocked=blocked,
                 scoring_waiting=waiting,
                 shadow_counts={a: len(v) for a, v in shadows.items()},
-                complete=len(fits) == len(private),
+                complete=len(fits) == len(private) - len(excluded),
+                included=len(private) - len(excluded),
             )
             atomic(ROOT / "status.json", status)
             print(json.dumps(status), flush=True)

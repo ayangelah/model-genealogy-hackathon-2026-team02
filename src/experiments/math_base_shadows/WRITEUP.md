@@ -54,3 +54,10 @@ and private math entries lacking complete fits are preserved. The input file is
 untouched; the separate local output is final_81.74_math_blend50.json in outputs.
 The local collector updates it as matched-base fits arrive and saves a coverage
 manifest distinguishing completed updates from unchanged fallback entries.
+
+## Final private coverage: 27 students
+
+User excluded Gemma31 and Llama70, explicitly retaining Gemma12. Cancel this
+workstream's outstanding Gemma31 scoring; preserve all trained/scored artifacts
+and other workstreams' jobs. Blend only Gemma12 (19), GPT-OSS (3), Apertus (5).
+The five Gemma31 and two Llama70 private rubric entries remain unchanged.
