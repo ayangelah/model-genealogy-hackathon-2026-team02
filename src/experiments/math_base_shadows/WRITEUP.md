@@ -19,3 +19,7 @@ Fourteen original jobs completed all 15 updates. GPT-OSS Large3 and Muse exhaust
 ## Larger bases authorized
 
 The user subsequently requested the previously skipped bases. Add eight MATH-Algebra shadows each for Gemma-4-31B-it and the official cached meta-llama/Llama-3.1-70B-Instruct reference, preserving the same frozen inputs and recipe. Use two GPUs for Gemma31 and four for Llama70 with balanced BF16 placement and checkpointing off. Total reservation estimates are 900 and 1800 seconds respectively. Both retain priority 1; no pilots. The official Llama pinned reference matches the existing public/private reference-NLL configs. Root: `/home/team02/clay-math-base-shadows/2026-12-05-algebra-large-bases-v1`. Configs: configs_large/. Launch: `python3 src/experiments/math_base_shadows/launch.py --group large`. Receipts: results/launch_large_receipt.json.
+
+## Verified launch status
+
+All 16 smaller-base adapters completed all 15 updates, including both two-GPU GPT-OSS recoveries; immutable completion records are in results/small_bases_status.json. Eight Gemma31 algebra jobs were submitted. Llama70 was not submitted: the live queue now classifies estimates below 3600 seconds as short jobs and caps them at two GPUs. Its four-GPU / 1800-second request was rejected. A user decision on a narrow four-GPU exception versus a two-GPU attempt is pending; no runtime estimate was inflated. Partial launch evidence is in results/launch_large_receipt.json.

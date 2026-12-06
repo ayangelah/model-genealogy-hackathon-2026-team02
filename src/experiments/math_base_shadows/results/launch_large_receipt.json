@@ -1,0 +1,47 @@
+{
+  "tasks": [
+    {
+      "id": "ebd286e89aa84fb19736187bdda7a952",
+      "status": "running",
+      "name": "mathalg-g31-beam"
+    },
+    {
+      "id": "52f3a6b0c7f144e9bd9a57572baf68a8",
+      "status": "running",
+      "name": "mathalg-g31-ergo"
+    },
+    {
+      "id": "ccf6be04011e4400ac1fca223a8f605f",
+      "status": "running",
+      "name": "mathalg-g31-inkling"
+    },
+    {
+      "id": "7aea6224b14840b183e8887f8a2fab0c",
+      "status": "running",
+      "name": "mathalg-g31-large"
+    },
+    {
+      "id": "a6e1150a75834ebcb1b7d029694045a4",
+      "status": "queued",
+      "name": "mathalg-g31-large3"
+    },
+    {
+      "id": "e0e35727def146989915cd3a78aca99e",
+      "status": "queued",
+      "name": "mathalg-g31-maverick"
+    },
+    {
+      "id": "7b93fbde09f242548903c83e85710e49",
+      "status": "queued",
+      "name": "mathalg-g31-muse"
+    },
+    {
+      "id": "81a43fbc459446b0a3ef18c102bdf9a4",
+      "status": "queued",
+      "name": "mathalg-g31-nemotron"
+    }
+  ],
+  "priority": 1,
+  "root": "/home/team02/clay-math-base-shadows/2026-12-05-algebra-large-bases-v1",
+  "llama_submission": "blocked by live queue two-GPU limit for sub-hour jobs"
+}
