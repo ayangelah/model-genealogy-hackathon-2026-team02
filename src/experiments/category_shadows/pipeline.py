@@ -84,6 +84,11 @@ def cycle(queue, root, commit, enqueue=False):
     cache_sources = {name: [] for name in models}
     for task in tasks:
         c = task["job"]
+        if task["script"] not in {
+            "src/experiments/dataset_reference_nll/score_dataset.py",
+            "src/experiments/category_shadows/score.py",
+        }:
+            continue
         if (
             task["status"] != "succeeded"
             or not task["output_dir"]
@@ -98,7 +103,10 @@ def cycle(queue, root, commit, enqueue=False):
                 c["tokenizer"]
             ) != identity(spec["tokenizer"]):
                 continue
-            if not (Path(task["output_dir"]) / "scores.jsonl").exists():
+            if not all(
+                (Path(task["output_dir"]) / name).exists()
+                for name in ("scores.jsonl", "result.json")
+            ):
                 continue
             for r in completed_rows(task):
                 if identity(r["model"]) != identity(spec["model"]) or identity(
