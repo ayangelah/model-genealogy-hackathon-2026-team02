@@ -92,3 +92,20 @@ class CorrectedMathTests(unittest.TestCase):
             & {normalized(r["prompt"]) for r in train}
         )
         self.assertEqual(held, select_heldout(list(reversed(prompts)), train))
+
+
+class GsmSplitTests(unittest.TestCase):
+    def test_disjoint_unique_shared_split(self):
+        from experiments.shared_dataset_shadows.gsm8k import split_prompts
+
+        prompts = [dict(prompt_id=str(i), prompt=f"Problem {i}") for i in range(200)]
+        prompts[199]["prompt"] = " PROBLEM 0 "
+        split = split_prompts(prompts)
+        self.assertEqual(
+            [len(split[k]) for k in ["train", "calibration", "test"]], [80, 20, 20]
+        )
+        selected = sum(split.values(), [])
+        self.assertEqual(len(set(selected)), 120)
+        by_id = {p["prompt_id"]: p for p in prompts}
+        self.assertEqual(len({normalized(by_id[p]["prompt"]) for p in selected}), 120)
+        self.assertEqual(split, split_prompts(list(reversed(prompts))))

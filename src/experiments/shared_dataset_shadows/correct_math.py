@@ -118,14 +118,14 @@ def prepare(root, trained):
     return probes, split
 
 
-def cycle(q, root, trained, commit, split):
+def cycle(q, root, trained, commit, split, dataset="math_algebra"):
     responses = rows(root / "generation/responses.jsonl")
     expected = {(t, p) for t in TEACHERS for p in split["calibration"] + split["test"]}
     assert (
         len(responses) == 320
         and {(r["teacher"], r["prompt_id"]) for r in responses} == expected
     )
-    assert all(r["dataset"] == "math_algebra" for r in responses)
+    assert all(r["dataset"] == dataset for r in responses)
     responses.sort(key=lambda r: (r["prompt_id"], r["teacher"]))
     source = root / "evaluation/responses.jsonl"
     sha = freeze(source, responses)
@@ -134,6 +134,7 @@ def cycle(q, root, trained, commit, split):
             dict(t)
             for t in db.execute("select * from tasks")
             if json.loads(t["config"]).get("experiment_root") == str(root)
+            and json.loads(t["config"]).get("stage") == "score"
         ]
     configs = SOURCE.parent / "reference_nll/configs"
     specs = {
@@ -158,9 +159,9 @@ def cycle(q, root, trained, commit, split):
         cfg = dict(
             experiment_root=str(root),
             stage="score",
-            dataset="math_algebra",
-            training_dataset="math_algebra",
-            name="mathfix-algebra-" + name,
+            dataset=dataset,
+            training_dataset=dataset,
+            name="mathfix-" + dataset + "-" + name,
             model_name=name,
             model=spec["model"],
             tokenizer=spec["tokenizer"],
@@ -211,9 +212,7 @@ def cycle(q, root, trained, commit, split):
     complete = len(scores) == 12
     if complete:
         bundle = dict(
-            datasets=dict(
-                math_algebra=dict(splits=split, scores=scores, provenance=provenance)
-            )
+            datasets={dataset: dict(splits=split, scores=scores, provenance=provenance)}
         )
         atomic(root / "bundle.json", bundle)
         atomic(root / "attribution.json", evaluate(bundle))

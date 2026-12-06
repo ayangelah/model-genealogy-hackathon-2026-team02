@@ -83,3 +83,14 @@ shadows, base, and three matched public students scores the identical 320
 responses. Existing OMI2 scores cannot be reused for different algebra responses.
 The three attribution methods and their hyperparameters remain fixed.
 Artifacts: math-same-dataset-v2 under the original remote experiment root.
+
+## GSM8K replacement
+
+User chose existing complete GSM8K data instead of generating algebra evaluation
+responses. `gsm8k.py` freezes a shared, normalized-text-deduplicated 80/20/20
+training/calibration/test split (seed 20261205). Eight Gemma shadows use the same
+80 prompts, 240 presentations and 15 updates, microbatch 1/effective batch 16,
+with backbone and head activation checkpointing off. No pilots or API generation.
+The continuation queues scoring of the same 320 held-out GSM8K teacher responses
+by the eight shadows, base, and three Gemma public students, then computes all
+three attribution methods. Other categories and algebra correction remain stopped.
