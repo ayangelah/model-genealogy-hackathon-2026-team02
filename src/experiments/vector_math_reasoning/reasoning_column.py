@@ -46,3 +46,52 @@ elif sys.argv[1] == "grid":
         ('prior_math={s[8:16]: prior[s][0].get("math", {}) for s in studs}', 'prior_reasoning={s[8:16]: prior[s][0].get("reasoning", {}) for s in studs}'),
         ('(R / "bases/math_column.json")', '(R / "results/reasoning/loss_grid.json")'),
     ])
+elif sys.argv[1] == "taught":
+    # Does the size of the drop show whether a capability was taught at all? Read-only, CPU.
+    import contextlib
+    import io
+    import json
+
+    CAPS = ["reasoning", "math", "IF", "agentic"]
+    rk = {}
+    for cap in CAPS:
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_patched("clay_private.py", [
+                ('if r["category"] != "math": continue', f'if r["category"] != "{cap}": continue'),
+                ('(R / "bases/clay_private.json")', f'(R / "results/reasoning/taught_rank_{cap}.json")'),
+            ])
+        rk[cap] = json.loads((OUT / f"taught_rank_{cap}.json").read_text())
+    keys = {f.stem[:8]: json.loads(f.read_text())["ground_truth"] for f in (VM / "results/answer_keys").glob("*.json")}
+    group = {k.split("/")[1][:8]: v for k, v in json.loads((VM / "results/assembly/assembly_meta.json").read_text())["group_of"].items()}
+    rows = {}
+    for s in rk["math"]:
+        if rk["math"][s]["identical_to_base"] or not all(s in rk[c] for c in CAPS):
+            continue
+        top, top2 = {}, {}
+        for c in CAPS:
+            v = sorted(rk[c][s]["relative"].values(), reverse=True)
+            top[c], top2[c] = v[0], (v[0] + v[1]) / 2
+        taught = {c: sorted(t for t, y in keys[s][c].items() if y) for c in CAPS} if s in keys else None
+        rows[s] = dict(private=rk["math"][s]["private"], reference=rk["math"][s]["reference"], group=group.get(s), n={c: rk[c][s]["n_prompts"] for c in CAPS},
+                       top=top, top2=top2, taught=taught,
+                       ratio={c: top[c] / (sum(top.values()) / 4) for c in CAPS}, ratio2={c: top2[c] / (sum(top2.values()) / 4) for c in CAPS})
+    NO_TEACHER = [("397bf05a", "reasoning"), ("5ea7dcfd", "reasoning"), ("fe289b95", "agentic")]
+    FULL = ["d3b3835d", "fc7a68f0", "d0f25bd6", "378bfb1c"]
+    verdict = {}
+    for name in ("ratio", "ratio2"):
+        lowest = {s: min(rows[s][name], key=rows[s][name].get) == c for s, c in NO_TEACHER}
+        thr = max(rows[s][name][c] for s, c in NO_TEACHER)
+        below = [(s, c, rows[s][name][c]) for s in FULL for c in CAPS if rows[s][name][c] <= thr]
+        verdict[name] = dict(lowest_in_own_student=lowest, threshold=thr, fully_taught_cells_at_or_below=below, passed=all(lowest.values()) and not below)
+    (OUT / "taught_check.json").write_text(json.dumps(dict(rows=rows, verdict=verdict), indent=1))
+
+    def line(s):
+        r = rows[s]
+        cells = " | ".join(f"{r['top'][c]:.3f} / {r['ratio'][c]:.2f} / {r['ratio2'][c]:.2f}" + ("" if r["taught"] is None else (" (none)" if not r["taught"][c] else "")) for c in CAPS)
+        return f"| {s} | {'private ' + str(r['group']) if r['private'] else 'public'} | {r['reference']} | {cells} |"
+
+    print("cells: top relative drop / ratio (top) / ratio (mean of top two); '(none)' = no teacher for that capability")
+    print("| student | set | reference | " + " | ".join(CAPS) + " |\n|---|---|---|---|---|---|---|")
+    for s in sorted(rows, key=lambda s: (rows[s]["private"], str(rows[s]["group"]), s)):
+        print(line(s))
+    print(json.dumps(verdict, indent=1))
