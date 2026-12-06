@@ -180,9 +180,6 @@ def analyze():
         out["prior_per_student"] = {
             s: round(scores(pr)[1][s] - r_per[s], 3) for p in PAIRS for s in p
         }
-        out["pairswap_per_student"] = {
-            s: round(scores(swap)[1][s] - r_per[s], 3) for p in PAIRS for s in p
-        }
         summary[m] = out
     path = Path(__file__).with_name("blind_summary.json")
     path.write_text(json.dumps(summary, indent=1) + "\n")

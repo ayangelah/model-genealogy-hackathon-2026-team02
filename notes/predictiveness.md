@@ -68,7 +68,7 @@ singled out.
 ## Results (2026-12-06 00:30 UTC, 66 dry runs, all pre-registered)
 
 One roster GET timed out before its POST and was resumed, so 66 POSTs went out in
-total. The null students and fe289b95 scored the same in every run. Summaries are
+total. The null students and fe289b95 scored the same in every permutation run. Summaries are
 in `src/experiments/tier2_autoresearch/blind_summary.json` and
 `blind_agreement.json`. Per-permutation receipts stay in `outputs/` and were not
 inspected one by one.
@@ -81,7 +81,9 @@ inspected one by one.
 | G on IF | 65.80 | 62.39 ± 1.19 | +3.42 (2.9 SD) | 1 | 0.048 (floor) |
 | H on IF | 66.24 | 61.83 ± 1.01 | +4.41 (4.3 SD) | 1 | 0.048 (floor) |
 
-Per student: real − perm mean, with the p-value in brackets.
+Per student: real − perm mean, with the p-value in brackets. Rank and p can disagree for one
+student, e.g. H on fc7a68f0 is rank 17 with p = 1.00, because some permutations tie the real
+score and the pre-registered rule counts ties (≥) against the method.
 
 | Pair (base) | Student | `ens_IF_GH` | G on IF | H on IF |
 |---|---|---:|---:|---:|
@@ -109,7 +111,8 @@ The prior beats the permutation mean, so the methods' average teacher profile
 carries some global information. Real still beats the prior by about 2.2–2.4. The
 prior loses most on the gpt-oss pair (−5.7 and −8.5 for `ens_IF_GH`) and the
 Gemma-12B pair (about −4 each), and is about level on the Gemma-31B pair. The prior
-is in-sample, so this gap understates the true one.
+is in-sample, so this gap understates the true one. The prior also moves fe289b95 off its
+flat 0.22 row, so real − prior isn't only about the six covered students.
 
 ### Added control: pair swap
 
@@ -140,7 +143,7 @@ Not pre-registered: the top-1 and top-2 overlap, the private same-base mismatche
   gain is 0.94, and 0.83 on 32 cells. With three pairs this is closer to 3 points
   than 6.
 - On the Gemma-31B pair, G and H disagree outright (G picks large3 or large, H picks
-  maverick or ergo), and neither gains. On the Gemma-12B pair both pick maverick. On
+  maverick or ergo), and the ensemble gains nothing. On the Gemma-12B pair both pick maverick. On
   gpt-oss, G picks beam and H picks large, and both have ergo second.
 - The 8-cell Spearman is dominated by near-0.22 noise; G has many exact 0.22s. So
   the top-1 and top-2 overlap is the more relevant column.
@@ -166,8 +169,12 @@ Not pre-registered: the top-1 and top-2 overlap, the private same-base mismatche
 - **It lives in two of three base families, and only on IF.** It is clear on the
   gpt-oss pair (397bf05a, 5ea7dcfd), present on the Gemma-12B pair (378bfb1c,
   d0f25bd6: +4 to +6 over the permutation mean, though one spike moves only 1 time in
-  8, so per-student p is weak by construction), and absent on the Gemma-31B pair. Only
-  IF was tested here, since all three files put 0.22 elsewhere.
+  8, so per-student p is weak by construction). On the Gemma-31B pair it is weak for
+  G (rank 1 on both students, +2.2 and +2.8, p 0.19–0.24) and absent for H and the
+  ensemble. Only
+  IF was permutation-tested, since all three files put 0.22 elsewhere. The existing
+  single-capability receipts for reasoning, math and agentic have not been split into shape
+  and which-teacher.
 - **Student-specific or base-specific: unresolved on public.** The pair swap leaves
   the score unchanged, so public data can't tell "knows this student" from "knows
   this base family" (or partners sharing teachers). The private Gemma-12B agreement
