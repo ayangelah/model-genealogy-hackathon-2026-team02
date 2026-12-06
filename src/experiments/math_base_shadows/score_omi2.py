@@ -50,6 +50,9 @@ def cycle(q, commit):
     for train in training:
         c = train["job"]
         alias = ALIASES[c["base"]["repo"]]
+        exclusion = ROOT / "excluded_bases.json"
+        if exclusion.exists() and alias in json.loads(exclusion.read_text()):
+            continue
         if train["status"] != "succeeded":
             waiting.append(
                 dict(

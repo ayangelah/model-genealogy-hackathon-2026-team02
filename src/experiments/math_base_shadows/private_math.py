@@ -47,7 +47,8 @@ def all_tasks(q):
         ts = [dict(t) for t in db.execute("select * from tasks")]
     for t in ts:
         t["job"] = json.loads(t["config"])
-    return ts
+    superseded = {t["job"].get("supersedes_task_id") for t in ts}
+    return [t for t in ts if t["id"] not in superseded]
 
 
 def main():
@@ -72,7 +73,6 @@ def main():
         bases = {}
         for alias, name in [
             ("g12", "ref-gemma-4-12B-it"),
-            ("g31", "ref-gemma-4-31B-it"),
             ("oss20", "ref-gpt-oss-20b"),
         ]:
             bases[alias] = json.loads(
@@ -89,8 +89,8 @@ def main():
         excluded = {}
         for name, c in private.items():
             alias = REFS[c["reference_name"]]
-            if alias == "l70":
-                excluded[name] = "No completed Llama70 algebra shadows"
+            if alias in {"g31", "l70"}:
+                excluded[name] = "Excluded by user: Gemma31 and Llama70"
                 continue
             c = dict(
                 c,
@@ -99,7 +99,9 @@ def main():
                 base_alias=alias,
             )
             if alias == "ap8":
-                c["model"].update(model_class=ap["model_class"], multimodal=True)
+                c["model"].update(
+                    model_class="Apertus1p5TextForCausalLM", multimodal=False
+                )
             models[name] = c
         atomic(ROOT / "models.json", models)
         source = BASELINE / "evaluation/omi2/responses.jsonl"
@@ -346,7 +348,8 @@ def main():
                 blocked=blocked,
                 scoring_waiting=waiting,
                 shadow_counts={a: len(v) for a, v in shadows.items()},
-                complete=len(fits) == len(private),
+                complete=len(fits) == len(private) - len(excluded),
+                included=len(private) - len(excluded),
             )
             atomic(ROOT / "status.json", status)
             print(json.dumps(status), flush=True)
