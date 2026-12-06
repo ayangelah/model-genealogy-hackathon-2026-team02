@@ -65,3 +65,13 @@ missing/duplicate coverage, token mismatch, and frozen-input rejection; embedded
 remote-script compilation. GPU native-loss validation runs on median and longest
 sequences in each scoring task. New adapter inference still requires that runtime
 validation; CPU tests alone do not establish GPU compatibility.
+
+## Completed attribution results
+
+All four categories are available in `results/attribution.json` and
+`reports/attribution.html`. Sparse fit, NNLS, and nearest baseline agree on all
+top predictions: 3 of 8 non-null student/category pairs match a true teacher.
+All four null-student category fits have zero weights. Correct non-null cases
+are student 378bfb1c on reasoning, math, and agentic; neither student has a
+correct top teacher for instruction following. Student d0f25bd6 is incorrect
+in all four categories. Fit weights are not calibrated probabilities.
