@@ -143,3 +143,13 @@ Generate only those held-out teacher responses in isolated run directories,
 without restarting the shared survey generator. Automatically queue base,
 three Gemma public students and eight existing adapters against the same 320
 responses, then sparse/NNLS/nearest fits. No pilots or changed training settings.
+
+## Original cached evaluations restored by explicit request
+
+User stopped new evaluation generation and selected original cached evaluation
+sets: FOLIO→BBH, IFBench→IFEval, When2Call→Glaive. Existing training is complete.
+At resume, 21/24 shadow scorers were already complete; only IFBench Muse and
+When2Call Muse/Nemotron need queue jobs. Reuse original base/public scores and
+all successful shadow scores. Same-dataset generation remains stopped and its
+partial responses are preserved separately. This cross-dataset comparison is now
+explicitly requested; it does not establish same-dataset results.
