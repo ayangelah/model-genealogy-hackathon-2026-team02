@@ -1,0 +1,146 @@
+{
+  "pilots": [
+    {
+      "id": "ab39c32bd23d4450899103735d301975",
+      "name": "catshadow-g31-bbh-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "842c66fac3ca44df997e1ed48823b4d1",
+      "name": "catshadow-g31-omi2-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "e41472f8e2954521ad2449c3d1f0c1d5",
+      "name": "catshadow-g31-ifeval-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "36151c3f505b41749137052526dd1328",
+      "name": "catshadow-g31-glaive-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "c9bad39dd49248d894b1bbaa93686cb2",
+      "name": "catshadow-oss20-bbh-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "7d509a34e768486eb624aa618744bb07",
+      "name": "catshadow-oss20-omi2-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "ec8257129939410dbf3ea3062dfdf0d1",
+      "name": "catshadow-oss20-ifeval-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    },
+    {
+      "id": "ef68e76be259453eb16eede756d0bacc",
+      "name": "catshadow-oss20-glaive-pilot",
+      "stage": "pilot",
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+      "status": "enqueued"
+    }
+  ],
+  "planned_training": 64,
+  "continuation": "active",
+  "root": "/home/team02/clay-category-shadows/2026-12-05-other-bases-80-v1",
+  "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac",
+  "verified_status": {
+    "tasks": [
+      {
+        "id": "ab39c32bd23d4450899103735d301975",
+        "status": "queued",
+        "name": "catshadow-g31-bbh-pilot"
+      },
+      {
+        "id": "842c66fac3ca44df997e1ed48823b4d1",
+        "status": "queued",
+        "name": "catshadow-g31-omi2-pilot"
+      },
+      {
+        "id": "e41472f8e2954521ad2449c3d1f0c1d5",
+        "status": "queued",
+        "name": "catshadow-g31-ifeval-pilot"
+      },
+      {
+        "id": "36151c3f505b41749137052526dd1328",
+        "status": "queued",
+        "name": "catshadow-g31-glaive-pilot"
+      },
+      {
+        "id": "c9bad39dd49248d894b1bbaa93686cb2",
+        "status": "queued",
+        "name": "catshadow-oss20-bbh-pilot"
+      },
+      {
+        "id": "7d509a34e768486eb624aa618744bb07",
+        "status": "queued",
+        "name": "catshadow-oss20-omi2-pilot"
+      },
+      {
+        "id": "ec8257129939410dbf3ea3062dfdf0d1",
+        "status": "queued",
+        "name": "catshadow-oss20-ifeval-pilot"
+      },
+      {
+        "id": "ef68e76be259453eb16eede756d0bacc",
+        "status": "queued",
+        "name": "catshadow-oss20-glaive-pilot"
+      }
+    ],
+    "continuation": {
+      "states": [
+        {
+          "name": "catshadow-g31-bbh-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-g31-omi2-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-g31-ifeval-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-g31-glaive-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-oss20-bbh-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-oss20-omi2-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-oss20-ifeval-pilot",
+          "status": "queued"
+        },
+        {
+          "name": "catshadow-oss20-glaive-pilot",
+          "status": "queued"
+        }
+      ],
+      "commit": "e304d3725f12081e924b62d4bb6a3166c1ffabac"
+    },
+    "service": "active"
+  }
+}
