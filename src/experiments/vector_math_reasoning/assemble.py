@@ -548,9 +548,52 @@ def cmd_sharp3(a):
         print("  ", c["student"].split("/")[1][:8], c["capability"], c["teacher"], c["before"], "->", c["after"])
 
 
+def cmd_v4(a):
+    """From final_sharp_v3.json: G1 final_v4_main (variants' 0.8 cells in reasoning, math, IF -> 0.95),
+    M1 final_v4_math1 (9e85d3ec math cell), G2 final_v4_main_math1 (both). Not submitted; no network."""
+    import hashlib
+    outdir = Path(a.out)
+    src = outdir / "final_sharp_v3.json"
+    base = json.loads(src.read_text())
+    validate(base)
+    _, group = load_cluster(a.cluster, a.cluster_meta)
+    variants = [s for s in ROSTER if group[s] == "variant"]
+    assert len(variants) == 16
+
+    def raise_main(p):
+        for sid in variants:
+            for cap in ("reasoning", "math", "IF"):
+                for t, v in p[sid].get(cap, {}).items():
+                    if v == 0.8:
+                        p[sid][cap][t] = 0.95
+
+    def math1(p):
+        p[resolve_student("9e85d3ec")]["math"].update({"beam": 0.7, "inkling": 0.3, "large": 0.25})
+
+    for name, steps in (("final_v4_main", [raise_main]), ("final_v4_math1", [math1]), ("final_v4_main_math1", [raise_main, math1])):
+        new = json.loads(json.dumps(base))
+        for f in steps:
+            f(new)
+        if any(new[s] != base[s] for s in PUBLIC_IDS):
+            raise ValueError("public part changed")
+        changed = [dict(student=sid, capability=cap, teacher=t, before=base[sid].get(cap, {}).get(t), after=v)
+                   for sid in ROSTER for cap in CAPS for t, v in new[sid].get(cap, {}).items() if base[sid].get(cap, {}).get(t) != v]
+        assert all(c["capability"] != "agentic" for c in changed)
+        assert all(new[s].get("agentic") == base[s].get("agentic") for s in ROSTER)
+        write_validated(new, outdir / f"{name}.json")
+        meta = dict(status="NOT SUBMITTED", built_from=str(src), built_from_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),
+                    public_part_identical_to_source=True, students_changed=len({c["student"] for c in changed}),
+                    cells_changed=len(changed), changed_cells=changed)
+        (outdir / f"{name}_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+        by = {}
+        for c in changed:
+            by[c["capability"]] = by.get(c["capability"], 0) + 1
+        print(f"{outdir / (name + '.json')}: validated, {meta['students_changed']} students and {len(changed)} cells differ from final_sharp_v3.json {by}; public part and agentic identical")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants", "rebase", "sharp3"])
+    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants", "rebase", "sharp3", "v4"])
     ap.add_argument("--cluster", default=str(VM / "results/submission_v3.json"))
     ap.add_argument("--cluster-meta", default=str(VM / "results/submission_v2_meta.json"))
     ap.add_argument("--topic")
@@ -568,4 +611,4 @@ if __name__ == "__main__":
     args = ap.parse_args()
     if len(ROSTER) != 43:
         sys.exit(f"roster has {len(ROSTER)} students, expected 43")
-    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants, "rebase": cmd_rebase, "sharp3": cmd_sharp3}[args.command](args)
+    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants, "rebase": cmd_rebase, "sharp3": cmd_sharp3, "v4": cmd_v4}[args.command](args)
