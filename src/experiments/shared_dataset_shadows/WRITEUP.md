@@ -132,3 +132,14 @@ Sparse held-out OMI2 RMSE is .09005/.08017, versus .10093/.08301 for original
 OMI2 shadows. Teacher accuracy does not reproduce algebra→OMI2's 2/2 result.
 Shadow recovery is 6/8 sparse and 7/8 NNLS/nearest. Comparison tables/matrices:
 reports/math_comparison.html. Execution commit bd30a839d5f6b0759cf52d3f9f242ea7650d6572.
+
+## Other categories resumed with corrected evaluation
+
+All 24 FOLIO, IFBench and When2Call shadows had completed before resumption;
+none need retraining. User requested resuming their pipelines. Each category
+uses a separate `*-same-dataset-v2` run: 40 fixed prompts from source indices
+100–199, excluding all training prompt IDs and normalized texts, split 20/20.
+Generate only those held-out teacher responses in isolated run directories,
+without restarting the shared survey generator. Automatically queue base,
+three Gemma public students and eight existing adapters against the same 320
+responses, then sparse/NNLS/nearest fits. No pilots or changed training settings.
