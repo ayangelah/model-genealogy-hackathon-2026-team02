@@ -11,9 +11,9 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "omi2_single_teacher"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from common import (
+from experiments.omi2_single_teacher.common import (
     BASE,
     append,
     atomic,
