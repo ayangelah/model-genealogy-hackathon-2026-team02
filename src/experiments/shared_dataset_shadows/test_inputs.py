@@ -70,3 +70,25 @@ class SharedInputTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CorrectedMathTests(unittest.TestCase):
+    def test_heldout_excludes_every_teachers_training_and_duplicate_text(self):
+        from experiments.shared_dataset_shadows.correct_math import select_heldout
+
+        prompts = [
+            dict(sample_index=i, prompt_id=str(i), prompt=f"Problem {i}")
+            for i in range(200)
+        ]
+        prompts[101]["prompt"] = "  PROBLEM 0 "
+        prompts[102]["prompt"] = prompts[103]["prompt"]
+        train = [prompts[0], prompts[100]]
+        held = select_heldout(prompts, train)
+        self.assertEqual(len(held), 40)
+        self.assertEqual(len({normalized(r["prompt"]) for r in held}), 40)
+        self.assertTrue(all(r["sample_index"] >= 100 for r in held))
+        self.assertFalse(
+            {normalized(r["prompt"]) for r in held}
+            & {normalized(r["prompt"]) for r in train}
+        )
+        self.assertEqual(held, select_heldout(list(reversed(prompts)), train))

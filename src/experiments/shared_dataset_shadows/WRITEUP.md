@@ -68,3 +68,18 @@ Scoring uses separate queue priority groups above all four training groups;
 within each stage, math precedes reasoning, IF, and agentic. Previously deferred
 entries are superseded with auditable replacements. Running jobs are uninterrupted.
 The CPU collector produces results as each category's eight scores finish.
+
+## Superseding correction: math only
+
+The user identified the cross-dataset evaluation as an error. Its apparent math
+2/2 result is not the requested same-dataset result. All original continuation
+and collection processes are stopped; other categories remain stopped.
+`correct_math.py` reuses the eight completed algebra shadows and selects 40
+unique algebra prompts from source indices 100–199, excluding normalized text
+and IDs used by any shadow (including Muse). The first 20 selected prompts are
+calibration and the remaining 20 test. It generates all eight teacher responses
+in an isolated directory, leaving the shared generator paused. Each of the eight
+shadows, base, and three matched public students scores the identical 320
+responses. Existing OMI2 scores cannot be reused for different algebra responses.
+The three attribution methods and their hyperparameters remain fixed.
+Artifacts: math-same-dataset-v2 under the original remote experiment root.
