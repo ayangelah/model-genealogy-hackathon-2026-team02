@@ -145,6 +145,8 @@ def main():
             if target.get("multimodal")
             else AutoModelForCausalLM
         )
+        if target.get("model_class"):
+            cls = getattr(transformers, target["model_class"])
         model = cls.from_pretrained(
             target.get("snapshot_path", target["repo"]),
             revision=target["revision"],

@@ -16,3 +16,5 @@ User requested 40 additional examples beyond the 50-prompt survey. Reuse first-9
 ## MATH–Algebra extension to 160 prompts
 
 User increased the target to 160 per teacher (1,280 responses). Union of the stopped expansion and completed 90-prompt extension supplies 790 unique responses; generate 490 missing pairs. Preserve all earlier artifacts. New run root `/home/team02/clay-dataset-survey64/2026-12-05-math-algebra160-v1`, shared view `/home/team02/teacher-datasets/math_algebra160.jsonl`, execution commit `d821b35` (full SHA in launch_receipt.json). 256 workers, same reasoning and adaptive rate-limit settings; the 64-dataset survey remains independent.
+
+User explicitly stopped the 64-dataset survey to prioritize algebra160; its `generation_pause_requested.json` remains present and its generator has exited. Do not resume the survey without a later user request. The algebra160 extension then completed successfully: 1,280 responses, exactly 160 per teacher, $0.7220599 new recorded API cost. Full completion receipt is in the algebra160 run root `finished.json`.

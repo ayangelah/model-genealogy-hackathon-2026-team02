@@ -81,13 +81,23 @@ def validate_estimate(config: dict) -> None:
     seconds = config.get("estimated_runtime_seconds")
     if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
         raise ValueError("estimated_runtime_seconds must be a positive finite number")
-    capacity = 2 if seconds < 3600 else 6
+    lane = config.get("scheduling_lane")
+    if lane is not None:
+        if lane != "long":
+            raise ValueError("Only an explicit long-lane override is supported")
+        approval = config.get("scheduling_lane_approval")
+        if not isinstance(approval, str) or not approval.strip():
+            raise ValueError("A long-lane override requires explicit user approval")
+    capacity = 2 if is_fast(config) else 6
     count = config.get("gpu_count", 1)
     if type(count) is not int or not 1 <= count <= capacity:
         raise ValueError(f"gpu_count must be between 1 and {capacity} for this lane")
 
 
 def is_fast(config: dict) -> bool:
+    # Explicit opt-in can restrict a short job to the long lane, never vice versa.
+    if config.get("scheduling_lane") == "long":
+        return False
     seconds = config.get("estimated_runtime_seconds")
     return type(seconds) in (int, float) and 0 < seconds < 3600
 

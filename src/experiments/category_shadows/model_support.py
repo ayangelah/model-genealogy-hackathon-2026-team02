@@ -56,6 +56,8 @@ def load_model(job):
         if base.get("multimodal", False)
         else AutoModelForCausalLM
     )
+    if base.get("model_class"):
+        cls = getattr(transformers, base["model_class"])
     model = cls.from_pretrained(
         str(snapshot),
         torch_dtype=torch.bfloat16,

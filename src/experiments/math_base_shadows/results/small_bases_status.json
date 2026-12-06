@@ -1,0 +1,402 @@
+[
+  {
+    "id": "4b50b59a9a6b49649192048b44c4e656",
+    "name": "mathalg-ap8-beam",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/4b50b59a9a6b49649192048b44c4e656",
+    "result": {
+      "stage": "trained",
+      "teacher": "beam",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "c5e08ff02d73123fceb769c3662dabee15cf53bc53a6f66e7a1d147c957150f2",
+      "elapsed_seconds": 52.77274948699778
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "beam",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.7198875173926353,
+      "unclipped_grad_norm": 0.2436113953590393,
+      "learning_rate": 0.0001,
+      "response_tokens": 3841,
+      "elapsed_seconds": 52.032201899997744
+    }
+  },
+  {
+    "id": "ee9374aed59f48d8b8486e5a4807f569",
+    "name": "mathalg-ap8-ergo",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/ee9374aed59f48d8b8486e5a4807f569",
+    "result": {
+      "stage": "trained",
+      "teacher": "ergo",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "28f491426bf9fec420f1d559cd5373055e94b84b51a93fd97c69e243b3dc7b0f",
+      "elapsed_seconds": 55.71875157899922
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "ergo",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.8701726421713829,
+      "unclipped_grad_norm": 0.13718566298484802,
+      "learning_rate": 0.0001,
+      "response_tokens": 6379,
+      "elapsed_seconds": 54.9746887729998
+    }
+  },
+  {
+    "id": "06b0d8bd64c84d89b201246a5ddf0a47",
+    "name": "mathalg-ap8-inkling",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/06b0d8bd64c84d89b201246a5ddf0a47",
+    "result": {
+      "stage": "trained",
+      "teacher": "inkling",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "f7142f5298dc21da802e215d54c98e5303e7d5936b83609597b8ed752f0e71a3",
+      "elapsed_seconds": 55.62009323700113
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "inkling",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.5842839181423187,
+      "unclipped_grad_norm": 0.11747534573078156,
+      "learning_rate": 0.0001,
+      "response_tokens": 6890,
+      "elapsed_seconds": 54.88842899500014
+    }
+  },
+  {
+    "id": "b1d5f30ed2b448cd8dae993e8d4907c9",
+    "name": "mathalg-ap8-large",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/b1d5f30ed2b448cd8dae993e8d4907c9",
+    "result": {
+      "stage": "trained",
+      "teacher": "large",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "7d71526b7a8091fd11ee940179f55389ab8e810b749e2326f540ec65099bc67c",
+      "elapsed_seconds": 55.89351336499749
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "large",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.638447854667902,
+      "unclipped_grad_norm": 0.1524098813533783,
+      "learning_rate": 0.0001,
+      "response_tokens": 6105,
+      "elapsed_seconds": 55.05302997099716
+    }
+  },
+  {
+    "id": "e616e64a2837412daf3d544abbf6b238",
+    "name": "mathalg-ap8-large3",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/e616e64a2837412daf3d544abbf6b238",
+    "result": {
+      "stage": "trained",
+      "teacher": "large3",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "4de31f4db4aca5ec67302184f6fc37a090968b93c8c57fabad135441981868c1",
+      "elapsed_seconds": 63.12633415399978
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "large3",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.2796504935249686,
+      "unclipped_grad_norm": 0.04081515967845917,
+      "learning_rate": 0.0001,
+      "response_tokens": 11950,
+      "elapsed_seconds": 62.37249697399966
+    }
+  },
+  {
+    "id": "9df7aab1b94646fe93d1658d961e4ad7",
+    "name": "mathalg-ap8-maverick",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/9df7aab1b94646fe93d1658d961e4ad7",
+    "result": {
+      "stage": "trained",
+      "teacher": "maverick",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "9c44ef8151698d1c99a36e887326da7f5bce0218fe794b8f9f231c1a92eba32f",
+      "elapsed_seconds": 54.012767674001225
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "maverick",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.2968928860500455,
+      "unclipped_grad_norm": 0.07277008146047592,
+      "learning_rate": 0.0001,
+      "response_tokens": 6282,
+      "elapsed_seconds": 53.28775366500122
+    }
+  },
+  {
+    "id": "516367d5e9784d7ea0a0f846a8576df0",
+    "name": "mathalg-ap8-muse",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/516367d5e9784d7ea0a0f846a8576df0",
+    "result": {
+      "stage": "trained",
+      "teacher": "muse",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "7b626c9325ddb4c950af550bb9b2910ff295419d498835e67eef8a2222776894",
+      "elapsed_seconds": 66.07686791400192
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "muse",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.8864432200789452,
+      "unclipped_grad_norm": 0.12838411331176758,
+      "learning_rate": 0.0001,
+      "response_tokens": 17332,
+      "elapsed_seconds": 65.31125231600163
+    }
+  },
+  {
+    "id": "c37bc12c55804f7a801bb680e3182c08",
+    "name": "mathalg-ap8-nemotron",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/c37bc12c55804f7a801bb680e3182c08",
+    "result": {
+      "stage": "trained",
+      "teacher": "nemotron",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "a3a124150b92f1d8e848cf2e495313680bd15bca3ab071cd0d3f5104919e51ec",
+      "elapsed_seconds": 55.210994737000874
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "nemotron",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.26524698082357645,
+      "unclipped_grad_norm": 0.07800613343715668,
+      "learning_rate": 0.0001,
+      "response_tokens": 7926,
+      "elapsed_seconds": 54.27735803100222
+    }
+  },
+  {
+    "id": "3dceee13495842dfa6fc728ea332c510",
+    "name": "mathalg-oss20-beam",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/3dceee13495842dfa6fc728ea332c510",
+    "result": {
+      "stage": "trained",
+      "teacher": "beam",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "5352d12fd4b755b86fe62da7e2accafacbf07a2fe782edf071ac5549a082ffff",
+      "elapsed_seconds": 43.46492694299741
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "beam",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.39357861783355474,
+      "unclipped_grad_norm": 0.8439388871192932,
+      "learning_rate": 0.0001,
+      "response_tokens": 3818,
+      "elapsed_seconds": 42.98444536600073
+    }
+  },
+  {
+    "id": "391e26314b3e4e2eb595eb3d8eb33840",
+    "name": "mathalg-oss20-ergo",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/391e26314b3e4e2eb595eb3d8eb33840",
+    "result": {
+      "stage": "trained",
+      "teacher": "ergo",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "97a0f90b2ab3242f77832eeb704ffe1889f3a0b8d305336f73eb7c5eab133795",
+      "elapsed_seconds": 45.406928018001054
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "ergo",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.7445253692567348,
+      "unclipped_grad_norm": 0.6209903359413147,
+      "learning_rate": 0.0001,
+      "response_tokens": 6293,
+      "elapsed_seconds": 44.96634423700016
+    }
+  },
+  {
+    "id": "f13b06a24b57424aa4ea373d599b48d7",
+    "name": "mathalg-oss20-inkling",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/f13b06a24b57424aa4ea373d599b48d7",
+    "result": {
+      "stage": "trained",
+      "teacher": "inkling",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "523a605fe7c7b4c28f6681a88e76bc55d59c18e6ec30e3f60845ac21f1631147",
+      "elapsed_seconds": 54.31711953299964
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "inkling",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.5117890937253833,
+      "unclipped_grad_norm": 0.4689846336841583,
+      "learning_rate": 0.0001,
+      "response_tokens": 6854,
+      "elapsed_seconds": 53.903341630000796
+    }
+  },
+  {
+    "id": "2deb177908cc4b1dad2e3e8753a63546",
+    "name": "mathalg-oss20-large",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/2deb177908cc4b1dad2e3e8753a63546",
+    "result": {
+      "stage": "trained",
+      "teacher": "large",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "46a6f9204e147f2d09c364c7873919988b3aec47f2be5bacd55f8c1e5b2cb25f",
+      "elapsed_seconds": 47.18338114699873
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "large",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.42500489205121994,
+      "unclipped_grad_norm": 0.829874575138092,
+      "learning_rate": 0.0001,
+      "response_tokens": 6051,
+      "elapsed_seconds": 46.80176554499849
+    }
+  },
+  {
+    "id": "8ec5c94916ed4394b53cd979f2af494d",
+    "name": "mathalg-oss20-maverick",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/8ec5c94916ed4394b53cd979f2af494d",
+    "result": {
+      "stage": "trained",
+      "teacher": "maverick",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "38046d2deb7461c5a5949ad77cbd134bcbedfd025a5029bbd71948a4673269b0",
+      "elapsed_seconds": 40.94085413499852
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "maverick",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.2547593070194125,
+      "unclipped_grad_norm": 0.3697957396507263,
+      "learning_rate": 0.0001,
+      "response_tokens": 6287,
+      "elapsed_seconds": 40.54091437899842
+    }
+  },
+  {
+    "id": "36957f4fb0484ccdb5d4e99c271bdf36",
+    "name": "mathalg-oss20-nemotron",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/36957f4fb0484ccdb5d4e99c271bdf36",
+    "result": {
+      "stage": "trained",
+      "teacher": "nemotron",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "1af8fd7618356b342e1bc2c1ece057ac510d792c7f8ceecc6662787c666b74fb",
+      "elapsed_seconds": 49.56609611000022
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "nemotron",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.20264239795506,
+      "unclipped_grad_norm": 0.38892966508865356,
+      "learning_rate": 0.0001,
+      "response_tokens": 7871,
+      "elapsed_seconds": 49.15628128900062
+    }
+  },
+  {
+    "id": "f430eed02666432aad0f4f5f6d741722",
+    "name": "mathalg-oss20-large3-r1",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/f430eed02666432aad0f4f5f6d741722",
+    "result": {
+      "stage": "trained",
+      "teacher": "large3",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "e5fbaa10eb17e8dd8d5c001e5376cc2c147b775e3c8d4633646d56c436e1e539",
+      "elapsed_seconds": 51.049735049004084
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "large3",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.25461353082209826,
+      "unclipped_grad_norm": 0.326459139585495,
+      "learning_rate": 0.0001,
+      "response_tokens": 11949,
+      "elapsed_seconds": 50.65249316300469
+    }
+  },
+  {
+    "id": "7c260261fbe945af93993f14a59001ae",
+    "name": "mathalg-oss20-muse-r1",
+    "status": "succeeded",
+    "output_dir": "/home/team02/model-genealogy/outputs/7c260261fbe945af93993f14a59001ae",
+    "result": {
+      "stage": "trained",
+      "teacher": "muse",
+      "dataset": "math_algebra",
+      "steps": 15,
+      "checkpoint_sha256": "74640d960ea4e6ed5d72c5cfb37c5bb1f3b7395aa673805beb35d5601d77f743",
+      "elapsed_seconds": 57.97668327999418
+    },
+    "progress": {
+      "stage": "training",
+      "teacher": "muse",
+      "step": 15,
+      "total_steps": 15,
+      "loss": 0.7170767299830914,
+      "unclipped_grad_norm": 0.8603733777999878,
+      "learning_rate": 0.0001,
+      "response_tokens": 17103,
+      "elapsed_seconds": 57.56583587099885
+    }
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+  "runtime": "/home/team02/clay-math-base-shadows/controller-09cd9f550739",
+  "previous_controller": "/home/team02/clay-fast-lane/controller-cd3991b0d5ec/src/genealogy/task_queue.py",
+  "dropin": "/home/team02/.config/systemd/user/genealogy-controller.service.d/zzz-approved-long-lane.conf",
+  "controller": "active",
+  "running_executor_ids_preserved": [
+    "c066e67913d948bfb4270a9d45459404",
+    "9da2e597c73343b088cb5ee6663f087d",
+    "7e4d898171184eac86a31147fe905d39",
+    "68a17aea88584df68bf4ac3b1deebed1",
+    "5c9a22ca4dff40c0bf5f8576fd0aeaea",
+    "53528f65f1674c0bbcb329cf837448d4",
+    "34452dd539b94391a4b728d970b3d97b",
+    "0ec9ee86a0e242e7bd0675f76d4224b3"
+  ]
+}

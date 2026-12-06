@@ -141,6 +141,36 @@ class TaskQueueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.enqueue({"estimated_runtime_seconds": seconds, "gpu_count": count})
 
+    def test_approved_short_estimate_can_use_long_lane(self):
+        config = dict(estimated_runtime_seconds=1800, gpu_count=4,
+                      scheduling_lane="long", scheduling_lane_approval="User approved four GPUs")
+        task_id = self.enqueue(config)
+        self.assertIsNone(self.queue.claim(
+            "host", "0", "worker", self.outputs,
+            available_gpus=["1", "2", "3", "4", "5"], fast_gpus=["0", "1"],
+        ))
+        self.assertIsNone(self.queue.claim(
+            "host", "2", "worker", self.outputs,
+            available_gpus=["0", "1", "3", "4"], fast_gpus=["0", "1"],
+        ))
+        task = self.queue.claim(
+            "host", "2", "worker", self.outputs,
+            available_gpus=["0", "1", "3", "4", "5"], fast_gpus=["0", "1"],
+        )
+        self.assertEqual(task["id"], task_id)
+        self.assertEqual(task["gpu"], "2,3,4,5")
+        self.assertEqual(json.loads(task["config"])["estimated_runtime_seconds"], 1800)
+
+    def test_lane_override_requires_approval_and_retains_capacity(self):
+        for approval in (None, "", "  ", True, 1):
+            with self.subTest(approval=approval), self.assertRaises(ValueError):
+                self.enqueue(dict(estimated_runtime_seconds=1800, gpu_count=4,
+                                  scheduling_lane="long", scheduling_lane_approval=approval))
+        for lane, count in (("fast", 1), ("other", 4), ("long", 7)):
+            with self.subTest(lane=lane, count=count), self.assertRaises(ValueError):
+                self.enqueue(dict(estimated_runtime_seconds=1800, gpu_count=count,
+                                  scheduling_lane=lane, scheduling_lane_approval="Approved"))
+
     def test_lanes_boundary_one_way_borrowing_and_legacy(self):
         slow = self.enqueue({"estimated_runtime_seconds": 3600})
         fast = self.enqueue({"estimated_runtime_seconds": 3599, "gpu_count": 2})

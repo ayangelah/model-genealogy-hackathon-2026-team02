@@ -1,0 +1,119 @@
+{
+  "tasks": [
+    {
+      "id": "ebd286e89aa84fb19736187bdda7a952",
+      "name": "mathalg-g31-beam",
+      "status": "succeeded",
+      "existing": true
+    },
+    {
+      "id": "52f3a6b0c7f144e9bd9a57572baf68a8",
+      "name": "mathalg-g31-ergo",
+      "status": "succeeded",
+      "existing": true
+    },
+    {
+      "id": "ccf6be04011e4400ac1fca223a8f605f",
+      "name": "mathalg-g31-inkling",
+      "status": "succeeded",
+      "existing": true
+    },
+    {
+      "id": "7aea6224b14840b183e8887f8a2fab0c",
+      "name": "mathalg-g31-large",
+      "status": "failed",
+      "existing": true
+    },
+    {
+      "id": "a6e1150a75834ebcb1b7d029694045a4",
+      "name": "mathalg-g31-large3",
+      "status": "failed",
+      "existing": true
+    },
+    {
+      "id": "e0e35727def146989915cd3a78aca99e",
+      "name": "mathalg-g31-maverick",
+      "status": "succeeded",
+      "existing": true
+    },
+    {
+      "id": "7b93fbde09f242548903c83e85710e49",
+      "name": "mathalg-g31-muse",
+      "status": "failed",
+      "existing": true
+    },
+    {
+      "id": "81a43fbc459446b0a3ef18c102bdf9a4",
+      "name": "mathalg-g31-nemotron",
+      "status": "succeeded",
+      "existing": true
+    },
+    {
+      "id": "195d1fbe8fde4b02ae94dc60cd53ddfc",
+      "name": "mathalg-l70-beam",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "beam"
+    },
+    {
+      "id": "df61459f43ff465ba639612fefbde25a",
+      "name": "mathalg-l70-ergo",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "ergo"
+    },
+    {
+      "id": "e2a8d480d4874ebcaab3ac7b48b35e93",
+      "name": "mathalg-l70-inkling",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "inkling"
+    },
+    {
+      "id": "a7f51f54e25344118566a87c76aab2e7",
+      "name": "mathalg-l70-large",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "large"
+    },
+    {
+      "id": "242c238f38d54766847b73e45677b97d",
+      "name": "mathalg-l70-large3",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "large3"
+    },
+    {
+      "id": "4f6bc4e9b4de40c3a9db7b207b5ca1d7",
+      "name": "mathalg-l70-maverick",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "maverick"
+    },
+    {
+      "id": "577341f4dcc844ae8dbde0b5021719bc",
+      "name": "mathalg-l70-muse",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "muse"
+    },
+    {
+      "id": "68942fdf5eaf4f978e490d64e0b9f44d",
+      "name": "mathalg-l70-nemotron",
+      "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a",
+      "status": "enqueued",
+      "base": "meta-llama/Llama-3.1-70B-Instruct",
+      "teacher": "nemotron"
+    }
+  ],
+  "priority": 1,
+  "root": "/home/team02/clay-math-base-shadows/2026-12-05-algebra-large-bases-v1",
+  "commit": "09cd9f5507396e41a9ebf58989093f93aba3f09a"
+}
