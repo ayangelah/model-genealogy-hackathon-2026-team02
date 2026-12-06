@@ -137,13 +137,13 @@ class TaskQueueTests(unittest.TestCase):
         for seconds in (None, True, 0, -1, "60", float("inf"), float("nan")):
             with self.subTest(seconds=seconds), self.assertRaises(ValueError):
                 self.enqueue({"estimated_runtime_seconds": seconds})
-        for seconds, count in ((119, 3), (120, 7)):
+        for seconds, count in ((239, 3), (240, 7)):
             with self.assertRaises(ValueError):
                 self.enqueue({"estimated_runtime_seconds": seconds, "gpu_count": count})
 
     def test_lanes_boundary_no_borrowing_and_legacy(self):
-        slow = self.enqueue({"estimated_runtime_seconds": 120})
-        fast = self.enqueue({"estimated_runtime_seconds": 119, "gpu_count": 2})
+        slow = self.enqueue({"estimated_runtime_seconds": 240})
+        fast = self.enqueue({"estimated_runtime_seconds": 239, "gpu_count": 2})
 
         def claim(gpu, available):
             return self.queue.claim(
