@@ -1,0 +1,13 @@
+# Math shadows on smaller additional bases
+
+## Methods & Config
+
+Train eight known-teacher MATH-Algebra shadows on each of GPT-OSS-20B and Apertus-v1.5-8B. GPT-OSS supplies references for two public and three private students; Apertus supplies references for five private students. Use the true pinned Apertus base, not its private-student proxy. Existing Gemma12 algebra adapters are retained. Gemma31 and Llama70 are excluded by the user's request to skip larger/slower bases. Previous cancelled four-category jobs remain cancelled.
+
+Copy the exact frozen per-teacher inputs, prompt split, seed and recipe from the eight completed Gemma12 MATH-Algebra jobs. Seven teachers have 80 unique examples and three shuffled epochs. Muse retains its original 75-example exception, repeated to 240 presentations. All have 15 AdamW updates at constant 1e-4, effective batch 16, microbatch 1, no weight decay, pre-clipping norm limit 1. Rank-16, alpha-32, dropout-zero LoRA covers text attention q/k/v/o projections. Backbone BF16, adapters FP32, completion-only per-example mean loss, 2048 response-token cap. Backbone/head activation checkpointing remain off. Save adapter, optimizer, RNG and sampler state every update.
+
+GPT-OSS uses BF16-dequantized cached experts and the corrected assistant-final response boundary. Apertus uses its declared conditional-generation model class and text-attention projections, with its native chat template. The shared loader validates actual GPU parameter placement, including models lacking optional `hf_device_map` metadata.
+
+No new teacher calls, downloads, memory benchmarks, or pilots: same direct-training formula as the completed algebra run. CPU preflight verifies every frozen response hash, prompt selection, tokenizer boundary, and 240-presentation schedule. Both models reserve one GPU per job. Total reservation estimates: 600 seconds per GPT-OSS job; 300 seconds per Apertus job, including loading, training, checkpoints and artifact writes. Priority remains the user's previously specified 1.
+
+Only training is queued here. No attribution or quality result is implied by successful submission. Execution IDs, pinned commit and names are preserved in results/launch_receipt.json. Frozen launch configs are under configs/. Remote root: `/home/team02/clay-math-base-shadows/2026-12-05-algebra-small-bases-v1`.
