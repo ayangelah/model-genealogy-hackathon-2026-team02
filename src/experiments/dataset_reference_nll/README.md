@@ -8,7 +8,7 @@ thresholding are superseded below.
 
 | Workstream | Verified status |
 | --- | --- |
-| Original 200-prompt experiment | Replaced by the user with a 20-prompt baseline; cancelled excess generation and scoring. Preserve artifacts; do not resume by default. |
+| Original 200-prompt experiment | User explicitly requested generation completion on 2026-12-05: all eight original datasets × 200 prompts × eight teachers. Generation-only resume running at commit `c136f861727aeee5cb976433047e7cb674df7ebb`; inspect `generation_resume_launch.json`, `generation_progress.json`, and `generation_resume_finished.json` in the original run root. Existing 10,344 responses retained; missing pairs retried with authorization receipts. |
 | Public 20-prompt baseline | Complete: 13/13 GPU tasks succeeded; nine students, four references, 72 dataset rankings, 11,520 paired student/reference responses. Server freeze receipt and answer-key evaluation exist. |
 | Public probability reports | Complete and published to main: pooled Dirichlet and separate pooled NLL-softmax reports. |
 | Private 20-prompt extension | Separate ongoing workstream: 30 succeeded, four running at this snapshot. Inspect live queue before acting; do not restart or cancel it. |
@@ -206,7 +206,8 @@ cache instructions. There are concurrent shared model-cache edits; preserve them
 ## Handoff boundaries
 
 No new GPU work or official submission is requested by this handoff. Public reports
-are finished; the private extension may still be active. Do not restart the original
-200-point run, cancel other agents' work, or submit official predictions implicitly.
+are finished; the private extension may still be active. The later explicit generation-completion request authorizes the original 200-point
+generation resume only. Do not restart scoring, cancel other agents' work, or
+submit official predictions implicitly.
 Read root `AGENTS.md` and private `AGENTS.local.md` first. Preserve unrelated dirty
 files and user research notes. Commit/push completed task edits to main by default.
