@@ -127,5 +127,7 @@
   },
   "runtime_estimate_basis": "15 updates / 240 presentations. Prior two-GPU Gemma31 runs completed in minutes; allow 900s total for Gemma31 and 1800s for larger four-GPU Llama70 including cached loading, training, checkpoint and adapter writes.",
   "source_training_task_id": "08186ec0b310460f8bc210a2e5a52fb8",
-  "source_training_base": "google/gemma-4-12B-it"
+  "source_training_base": "google/gemma-4-12B-it",
+  "scheduling_lane": "long",
+  "scheduling_lane_approval": "User explicitly approved four GPUs for these eight Llama70 MATH-Algebra shadows after being informed of the sub-hour two-GPU limit. Use GPUs 2\u20137; preserve priority 1 and the 1800-second runtime estimate."
 }

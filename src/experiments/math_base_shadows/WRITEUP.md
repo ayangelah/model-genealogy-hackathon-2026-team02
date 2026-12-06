@@ -23,3 +23,7 @@ The user subsequently requested the previously skipped bases. Add eight MATH-Alg
 ## Verified launch status
 
 All 16 smaller-base adapters completed all 15 updates, including both two-GPU GPT-OSS recoveries; immutable completion records are in results/small_bases_status.json. Eight Gemma31 algebra jobs were submitted. Llama70 was not submitted: the live queue now classifies estimates below 3600 seconds as short jobs and caps them at two GPUs. Its four-GPU / 1800-second request was rejected. A user decision on a narrow four-GPU exception versus a two-GPU attempt is pending; no runtime estimate was inflated. Partial launch evidence is in results/launch_large_receipt.json.
+
+## Four-GPU Llama approval
+
+User approved the four-GPU exception. The eight Llama70 configs explicitly select the long lane with recorded approval; estimates remain 1800 seconds and priority remains 1. They may reserve only GPUs 2–7. The shared queue defaults and existing tasks are unchanged. The systemd controller receives the tested scheduler update through an isolated pinned worktree; independent task executors survive the controller restart.

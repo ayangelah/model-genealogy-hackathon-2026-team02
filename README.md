@@ -158,6 +158,11 @@ mixed GPU groups. Tasks estimated at **≥3600 seconds** may use only GPUs **2�
 finish undisturbed. Estimates do not impose a kill timeout. Generic controllers
 can enable this split with `--fast-gpus 0,1` alongside their full `--gpus` list.
 
+An explicitly user-approved task may set `scheduling_lane: "long"` with a nonempty
+`scheduling_lane_approval` recording that approval. This keeps its honest runtime
+estimate while restricting it to GPUs 2–7 and allowing up to six GPUs. It never
+permits access to reserved GPUs 0–1. Do not set this override without user approval.
+
 Runnable example configs live in `src/experiments/queue_example/`. After pulling
 this commit on the GPU host, submit both with:
 
