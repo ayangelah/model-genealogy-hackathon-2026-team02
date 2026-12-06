@@ -11,11 +11,14 @@ constant-prior dry runs that set the priors):
    are gated out). Copies of their base get COPY_P everywhere.
 2. Cell evidence (methods A, B, C, E, F). Each gives z per (student, capability,
    teacher): student-minus-base shift over its bootstrap SE. Per method, z over all
-   trained cells is fitted by EM as (1 - 0.28) N(mu0, s0) + 0.28 N(mu1, s1), with
-   mu1 >= mu0 and s1 >= s0. If the upper tails don't separate,
-   (mu1 + s1 - mu0 - s0) / s0 < MIN_SEP, the method is uninformative and contributes
-   nothing. (Amended before any dry run: the first gate, (mu1 - mu0) / s0, missed
-   methods whose present cells show as a wider upper tail rather than a shifted mean.)
+   trained cells is fitted as (1 - 0.28) N(mu0, s0) + 0.28 N(mu1, s1), with
+   mu1 >= mu0 and s1 >= s0: mu0, s0 are the median and MAD of all z, and mu1, s1
+   are fitted by grid ML on z >= mu0 only, the mixture truncated at mu0 (amended
+   after the audit: EM on all z let a negative tail widen s1 until mu1 = mu0). If
+   the upper tails don't separate, (mu1 + s1 - mu0 - s0) / s0 < MIN_SEP, the
+   method is uninformative and contributes nothing. (Amended before any dry run:
+   the first gate, (mu1 - mu0) / s0, missed methods whose present cells show as a
+   wider upper tail rather than a shifted mean.)
    z below mu0 is raised to mu0 (one-sided: being pushed
    away from a teacher is not evidence of absence, since fine-tuning moves every
    teacher). log LR = log N1(z) / N0(z), clipped to +-log(LR_CAP).
@@ -34,7 +37,10 @@ constant-prior dry runs that set the priors):
    (W_T P_T + W_C P_T q_j) / (W_T + W_C).
 
 6. Per-capability variants (opt_<method>_<cap>): the method's evidence is used in
-   that one capability only; every other capability gets the no-evidence values.
+   that one capability only; every other capability gets the no-evidence cell
+   value PI_C, and the teacher-max cell sits on the evidenced capability. (Amended
+   after the audit: off capabilities used to copy opt_prior, whose teacher-max cell
+   sits on reasoning, so every non-reasoning variant carried a second max cell.)
 
 usage: calibrate.py  (writes predictions/opt_*.json; sends nothing)
 """
@@ -82,20 +88,24 @@ def normal_logpdf(x, mu, s):
 
 
 def fit(zs):
+    """One-sided fit: the null is the robust bulk (median, MAD of all z), and
+    mu1, s1 maximise the likelihood of the z >= mu0 cells under the mixture
+    truncated at mu0, so a strong negative tail (fine-tuning pushes some students far
+    from every teacher) cannot widen s1, and a pure null fits mu1 = mu0, s1 = s0."""
     z = np.asarray(zs, float)
     mu0 = float(np.median(z))
     s0 = max(1.4826 * float(np.median(np.abs(z - mu0))), 1e-3)
-    mu1, s1 = float(np.quantile(z, 0.85)), s0
-    for _ in range(500):
-        l1 = PI_C * np.exp([normal_logpdf(x, mu1, s1) for x in z])
-        l0 = (1 - PI_C) * np.exp([normal_logpdf(x, mu0, s0) for x in z])
-        g = l1 / (l0 + l1 + 1e-300)
-        mu0 = float(np.sum((1 - g) * z) / np.sum(1 - g))
-        s0 = max(
-            math.sqrt(float(np.sum((1 - g) * (z - mu0) ** 2) / np.sum(1 - g))), 1e-3
-        )
-        mu1 = max(float(np.sum(g * z) / np.sum(g)), mu0)
-        s1 = max(math.sqrt(float(np.sum(g * (z - mu1) ** 2) / np.sum(g))), s0)
+    up = z[z >= mu0]
+    l0 = (1 - PI_C) * np.exp(normal_logpdf(up, mu0, s0))
+    best = (-math.inf, mu0, s0)
+    for mu1 in np.linspace(mu0, float(up.max()), 200):
+        for s1 in np.linspace(s0, max(s0, float(up.max()) - mu0), 200):
+            l1 = PI_C * np.exp(normal_logpdf(up, mu1, s1))
+            # mixture mass above mu0: the null puts half its weight there
+            mass = (1 - PI_C) / 2 + PI_C * math.erfc((mu0 - mu1) / (s1 * 2**0.5)) / 2
+            ll = float(np.sum(np.log(l0 + l1))) - len(up) * math.log(mass)
+            best = max(best, (ll, float(mu1), float(s1)))
+    _, mu1, s1 = best
     return {
         "mu0": mu0,
         "s0": s0,
@@ -133,8 +143,10 @@ def identity_lr(counts):
     return out
 
 
-def submit_values(p_t, q):
-    j = max(q, key=q.get)
+def submit_values(p_t, q, caps_on=CAPS):
+    # the teacher-max cell goes to an evidenced capability; ties break in caps_on
+    # order, so a one-capability variant never puts it on a no-evidence capability
+    j = max(caps_on, key=q.get)
     cells = {c: p_t * q[c] for c in CAPS}
     cells[j] = (W_T * p_t + W_C * p_t * q[j]) / (W_T + W_C)
     return {c: min(0.99, max(0.01, v)) for c, v in cells.items()}
@@ -184,14 +196,9 @@ def main():
                 w1 = PI_T * lr_t * math.prod(R * x + 1 - R for x in lr_c.values())
                 p_t = w1 / (w1 + 1 - PI_T)
                 q = {c: R * x / (R * x + 1 - R) for c, x in lr_c.items()}
-                for c, v in submit_values(p_t, q).items():
-                    out[s][c][t] = v
-        if caps_on != CAPS:
-            base = predict(set())
-            for s in out:
-                for c in CAPS:
-                    if c not in caps_on:
-                        out[s][c] = base[s][c]
+                for c, v in submit_values(p_t, q, caps_on).items():
+                    # off capabilities get the symmetric no-evidence cell value
+                    out[s][c][t] = v if c in caps_on else PI_C
         return out
 
     variants = {
