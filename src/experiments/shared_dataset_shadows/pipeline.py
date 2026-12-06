@@ -33,7 +33,12 @@ def cycle(q, root, commit, enqueue):
         all_tasks = [dict(r) for r in db.execute("select * from tasks")]
     for t in all_tasks:
         t["job"] = json.loads(t["config"])
-    own = [t for t in all_tasks if t["job"].get("experiment_root") == str(root)]
+    own = [
+        t
+        for t in all_tasks
+        if t["job"].get("experiment_root") == str(root)
+        or t["job"].get("parent_experiment_root") == str(root)
+    ]
     superseded = {t["job"].get("supersedes_task_id") for t in own}
     own = [t for t in own if t["id"] not in superseded]
     old = [
@@ -72,6 +77,15 @@ def cycle(q, root, commit, enqueue):
         return found[0] if found else None
 
     def submit(job, script):
+        priority_file = root / "category_priorities.json"
+        if priority_file.exists():
+            priorities = json.loads(priority_file.read_text())
+            if job["variant"] in priorities:
+                job = dict(
+                    job,
+                    experiment_root=str(root / job["variant"]),
+                    parent_experiment_root=str(root),
+                )
         planned.append(job["name"])
         if not enqueue:
             return
@@ -148,7 +162,7 @@ def cycle(q, root, commit, enqueue):
         complete_scores = {}
         score_tasks = []
         for teacher in TEACHERS:
-            if missing[teacher]:
+            if missing[teacher] and teacher != "muse":
                 waiting.append(
                     dict(
                         dataset=ds,
@@ -160,7 +174,27 @@ def cycle(q, root, commit, enqueue):
                 continue
             training = find("train", ds, teacher)
             if not training:
-                train_rows = [available[teacher, p] for p in selected]
+                train_rows = [
+                    available[teacher, p] for p in selected if (teacher, p) in available
+                ]
+                if teacher == "muse":
+                    path = root / "inputs" / ds / "muse.jsonl"
+                    if path.exists():
+                        train_rows = rows(path)
+                    else:
+                        allowed = {
+                            r["prompt_id"]
+                            for r in prompts
+                            if r["sample_index"] < 100
+                            and normalized(r["prompt"]) not in forbidden
+                        }
+                        train_rows = [
+                            r
+                            for (t, p), r in sorted(available.items())
+                            if t == teacher and p in allowed
+                        ]
+                    assert 1 <= len(train_rows) <= 100
+
                 path = root / "inputs" / ds / (teacher + ".jsonl")
                 train_sha = freeze(path, train_rows)
                 cfg = dict(
@@ -172,6 +206,20 @@ def cycle(q, root, commit, enqueue):
                     response_sha256=train_sha,
                     estimated_runtime_seconds=300,
                 )
+                if teacher == "muse":
+                    cfg.update(
+                        training_examples=len(train_rows),
+                        target_steps=15,
+                        splits=dict(
+                            train=[r["prompt_id"] for r in train_rows],
+                            calibration=[],
+                            test=[],
+                        ),
+                        data_exception=(
+                            "User requested available Muse responses; "
+                            "repeat to match 15 updates / 240 presentations"
+                        ),
+                    )
                 cfg["scientific_config_sha256"] = digest(
                     json.dumps(cfg, sort_keys=True).encode()
                 )

@@ -1,4 +1,4 @@
-"""Complete 50 paired prompts across eight teachers dataset by dataset."""
+"""Independent teacher queues race through a shared dataset priority order."""
 
 import argparse
 import collections
@@ -32,28 +32,25 @@ def run(root, workers):
         order = sorted(manifest, key=lambda m: (
             400 - sum(initial["by_dataset_teacher"][m["dataset"]].values()),
             m.get("mean_prompt_bytes", 0), m["dataset"]))
-        atomic(root / "schedule.json", dict(dataset_order=[m["dataset"] for m in order],
-            policy="One dataset at a time; missing pair count then mean input bytes; dynamic workers concentrate on stragglers",
+        dataset_order = [m["dataset"] for m in order]
+        atomic(root / "schedule.json", dict(dataset_order=dataset_order,
+            policy="Independent teacher queues; no dataset barrier; each teacher finishes its current dataset before proceeding",
             workers=workers, reasoning=True, target_per_teacher=50))
-        for m in order:
-            status = coverage(root, manifest)
-            status["active_dataset"] = m["dataset"]
-            atomic(root / "survey_progress.json", status)
-            if all(n == 50 for n in status["by_dataset_teacher"][m["dataset"]].values()):
-                continue
-            for attempt in range(3):
-                if (root / "generation_pause_requested.json").exists():
-                    return False
-                done = {(r["teacher"],r["prompt_id"]) for r in read_rows(root / "generation/responses.jsonl")}
-                requested = {(r["teacher"],r["prompt_id"]) for r in read_rows(root / "generation/requests.jsonl") if r["dataset"]==m["dataset"]}
-                for teacher, prompt_id in sorted(requested-done):
-                    append(root / "retry_authorizations.jsonl", dict(teacher=teacher,prompt_id=prompt_id,
-                        reason="user_requested_completion_of_missing_responses",time=time.time(),attempt=attempt,
-                        authorization="Generate 50 prompts per dataset across all teachers; maximize completed datasets"))
-                if generate(root,workers,datasets={m["dataset"]:m["category"]},limit=50,
-                            balanced=True,allow_subset=True,dynamic_workers=True):
-                    break
-            # Unresolved failures do not prevent finishing other datasets.
+        status = coverage(root, manifest)
+        status["mode"] = "independent_teacher_queues"
+        atomic(root / "survey_progress.json", status)
+        for attempt in range(3):
+            if (root / "generation_pause_requested.json").exists():
+                return False
+            done = {(r["teacher"],r["prompt_id"]) for r in read_rows(root / "generation/responses.jsonl")}
+            requested = {(r["teacher"],r["prompt_id"]) for r in read_rows(root / "generation/requests.jsonl")}
+            for teacher, prompt_id in sorted(requested-done):
+                append(root / "retry_authorizations.jsonl", dict(teacher=teacher,prompt_id=prompt_id,
+                    reason="user_requested_completion_of_missing_responses",time=time.time(),attempt=attempt,
+                    authorization="Complete 50 prompts per teacher; user requests independent teachers racing ahead"))
+            if generate(root,workers,datasets={m["dataset"]:m["category"] for m in manifest},
+                        limit=50,dataset_order=dataset_order):
+                break
         status=coverage(root,manifest)
         atomic(root / "survey_progress.json",status)
         atomic(root / "finished.json",dict(status,complete=status["completed_datasets"]==64))

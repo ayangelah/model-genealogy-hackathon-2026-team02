@@ -89,3 +89,26 @@ def assert_gpu_resident(model, count):
             raise ValueError("Model parameters are outside assigned GPUs")
     if not seen:
         raise ValueError("Loaded model has no parameters")
+
+
+def build_schedule(keys, seed, epochs, batch, target_steps=None):
+    import random
+
+    if not keys or len(set(keys)) != len(keys):
+        raise ValueError("Training keys must be nonempty and unique")
+    generator = random.Random(seed)
+    schedule = []
+    for _ in range(epochs):
+        epoch = list(keys)
+        generator.shuffle(epoch)
+        schedule.extend(epoch)
+    if target_steps is not None:
+        target = target_steps * batch
+        while len(schedule) < target:
+            epoch = list(keys)
+            generator.shuffle(epoch)
+            schedule.extend(epoch)
+        schedule = schedule[:target]
+    if len(schedule) % batch:
+        raise ValueError("Schedule does not fill effective batches")
+    return schedule
