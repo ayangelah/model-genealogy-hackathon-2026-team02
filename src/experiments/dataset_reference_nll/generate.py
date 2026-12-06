@@ -17,7 +17,7 @@ from concurrency import TeacherLimiter, worker_counts, retry_delay
 
 
 def generate(root, workers=64, datasets=None, limit=200, balanced=False,
-             allow_subset=False, dynamic_workers=False):
+             allow_subset=False, dynamic_workers=False, dataset_order=None):
     datasets = DATASETS if datasets is None else datasets
     assert 1 <= limit <= 200
     expected = len(datasets) * limit * len(TEACHERS)
@@ -82,7 +82,11 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False,
         for t, m in TEACHERS.items()
         if (t, p["prompt_id"]) not in done | held
     ]
-    if balanced:
+    if dataset_order is not None:
+        assert set(dataset_order) == set(datasets) and len(dataset_order) == len(datasets)
+        priority = {name: index for index, name in enumerate(dataset_order)}
+        jobs.sort(key=lambda j: (priority[j[0]["dataset"]], j[0]["sample_index"], j[1]))
+    elif balanced:
         jobs.sort(key=lambda j: (j[0]["sample_index"], j[0]["dataset"], j[1]))
     else:
         random.Random(20261205).shuffle(jobs)
@@ -104,6 +108,7 @@ def generate(root, workers=64, datasets=None, limit=200, balanced=False,
             workers=workers,
             per_teacher_workers=limits,
             dynamic_workers=dynamic_workers,
+            dataset_order=dataset_order,
             initial_minimum_interval_seconds=0.5,
             rate_control="double rate every 10 successful seconds; halve rate on 429; honor Retry-After",
             max_tokens=4096,
