@@ -111,7 +111,9 @@ def generate(root, workers=64):
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     pending = {t: iter([j for j in jobs if j[1] == t]) for t in TEACHERS}
-    limiters = {t: TeacherLimiter(3.0 if t == "large3" else 0.0) for t in TEACHERS}
+    limiters = {t: TeacherLimiter(3.0 if t == "large3" else 0.0,
+                                recovery_floor=1.0 if t == "large3" else 0.25)
+                for t in TEACHERS}
     # Carry provider cooldowns across a generation process restart.
     for event in read_rows(output / "rate_limits.jsonl"):
         limiter = limiters[event["teacher"]]
@@ -136,6 +138,7 @@ def generate(root, workers=64):
                 timestamp=time.time(),
                 workers=workers,
                 held_requests=len(held),
+                per_teacher_minimum_interval={t: limiter.minimum_interval for t, limiter in limiters.items()},
             ),
         )
 
@@ -245,6 +248,7 @@ def generate(root, workers=64):
                     done.add((teacher, probe["prompt_id"]))
                     counts[probe["dataset"]] += 1
                     progress()
+                    limiters[teacher].succeeded()
                     if len(done) % 100 == 0:
                         print(
                             json.dumps(
