@@ -100,7 +100,7 @@ def cycle(q, root, commit, enqueue):
             job = dict(
                 job,
                 supersedes_task_id=held[-1]["id"],
-                repair_reason="Released deferred category under updated scheduling preference",
+                repair_reason="User requested releasing all categories",
             )
         priority_file = root / "category_priorities.json"
         if priority_file.exists():
