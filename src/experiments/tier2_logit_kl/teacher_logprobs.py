@@ -86,11 +86,10 @@ def call(model, prompt):
 def run(teacher):
     global spent
     p = a.out / f"teacher_{teacher}.jsonl"
-    done = (
-        {json.loads(x)["pid"] for x in p.read_text().splitlines()}
-        if p.exists()
-        else set()
-    )
+    rows = [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+    done = {r["pid"] for r in rows if r["http"] == 200 and not r["error"]}
+    if len(done) < len(rows):  # drop failed rows so they are retried
+        p.write_text("".join(json.dumps(r) + "\n" for r in rows if r["pid"] in done))
 
     def one(q):
         global spent
