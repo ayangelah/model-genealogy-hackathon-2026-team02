@@ -166,7 +166,7 @@ Not pre-registered: the top-1 and top-2 overlap, the private same-base mismatche
   sit 3.4–4.4 points, or 3–4.5 permutation SDs, above them, and the permuted shape
   alone scores the same as gated 0.22. The methods also beat their own global
   teacher profile by about 2.4.
-- **It lives in two of three base families, and only on IF.** It is clear on the
+- **It lives in two of three base families, and only in IF-cell evidence.** It is clear on the
   gpt-oss pair (397bf05a, 5ea7dcfd), present on the Gemma-12B pair (378bfb1c,
   d0f25bd6: +4 to +6 over the permutation mean, though one spike moves only 1 time in
   8, so per-student p is weak by construction). On the Gemma-31B pair it is weak for
@@ -175,6 +175,15 @@ Not pre-registered: the top-1 and top-2 overlap, the private same-base mismatche
   IF was permutation-tested, since all three files put 0.22 elsewhere. The existing
   single-capability receipts for reasoning, math and agentic have not been split into shape
   and which-teacher.
+- **Which teacher, not which capability.** Each permutation moves a teacher's label in
+  all four capabilities at once, so these tests show the methods know which teachers a
+  student used. They do not show distillation on IF. The score's teacher term takes each
+  teacher's largest cell, so an IF spike earns it whatever capability the teacher was
+  used for. In the structure shape (calibrated GH IF evidence at q 0.35, r 0.08), moving
+  the evidence into reasoning, math or agentic keeps 93 to 99% of its gain over the
+  matched constant (`notes/brier_structure.md`, teacher-level vs cell-level gain). The
+  IF-specific part is about 0.06 to 0.35 points, almost all on the Gemma-12B pair.
+  `ens_IF_GH` was not re-placed.
 - **Student-specific or base-specific: unresolved on public.** The pair swap leaves
   the score unchanged, so public data can't tell "knows this student" from "knows
   this base family" (or partners sharing teachers). The private Gemma-12B agreement
@@ -228,4 +237,6 @@ None of the three capabilities adds signal in this shape.
   is noise.
 
 IF remains the only capability whose GH evidence beats its own shuffles and the
-structure baseline.
+structure baseline. That is a statement about where the evidence is read, not where
+the teachers were distilled: the IF evidence's gain is mostly teacher-level (see
+"Which teacher, not which capability" above).

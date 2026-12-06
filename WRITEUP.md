@@ -151,7 +151,8 @@ the full ensemble toward 0.22 (64.15, 63.59).
 Tier 1 + G + H 64.78, G + H 64.84, G with IF = mean(G, H) 65.76. Each scores below
 the best single method. Restricting to IF is the only change that helps:
 `ens_IF_GH` reaches 66.30 and beats gated 0.22 on 5 of 6 trained public students
-(+6.1, +7.2, +8.1, +10.9, +0.5; fc7a68f0 −0.6).
+(+6.1, +7.2, +8.1, +10.9, +0.5; fc7a68f0 −0.6). That gain is mostly teacher-level, not
+IF-specific (see "IF placement detects teachers" below).
 
 **Where the +3.9 over gated 0.22 comes from.** Against the Tier 1 ensemble (64.08) the gain is
 +2.22. Of that, +1.32 comes from restricting to IF alone (Tier 1 on IF only scores 65.40) and
@@ -201,7 +202,15 @@ read: no single-cell probes and nothing fitted to receipts. Details are in
 - **The methods add signal beyond that shape.** G and H's IF scores in that shape,
   spread 1.5× around 0.30 (`struct_GH_IF_IF_k1.5`), score 69.67. A held-out estimate,
   choosing the variant on the other students and scoring the one left out, gives +4 to
-  +6 per trained student over the constant.
+  +6 per trained student over the constant. The constant's 0.30 / 0.08 was itself picked
+  on all public students. Choosing it inside each fold as well, with twin pairs held out
+  together, gives +4.4 to +5.0 over the fold's own constant and +2.6 to +3.3 over the
+  fixed 64.55 baseline.
+- **IF placement detects teachers, not IF distillation.** Moving the same evidence into
+  reasoning, math or agentic keeps 4.8 to 5.1 of its 5.1-point gain over the matched
+  constant. The gain comes from the per-teacher max term, so it says which teachers were
+  used, not in which capability. Only about 0.06 to 0.35 points (about 1.5 per student on
+  the Gemma-12B pair) are specific to IF.
 - **The methods know which teacher.** Shuffling teacher labels within each student drops
   every IF method to about 62.4. The real rows beat all 20 shuffles: ens_IF_GH 66.30 against
   62.40 ± 0.86, G 65.80, H 66.24. Replacing each row with the teacher average loses
@@ -213,6 +222,10 @@ read: no single-cell probes and nothing fitted to receipts. Details are in
   - Public rows are the 69.67 rows.
   - Private students get the same transform:
     - 13 get G and H together.
-    - 8 get one source: 2 Gemma-31B students on G only, and 6 Gemma-12B students on H only.
-    - 12 get the constant: Apertus (proxy base untested), Gemma-31B students without G, gpt-oss, and weights-only.
+    - 20 get the constant: Apertus (proxy base untested), all 5 Gemma-31B students (H fails its
+      shuffle null there and their G and H rows disagree), the 6 Gemma-12B students with H only
+      (k = 1.5 was tuned on the G and H mean; H alone at k = 1.5 lost 3.0 and 1.6 on public
+      Gemma-31B but gained 4.7 and 8.6 on public Gemma-12B), gpt-oss, and
+      weights-only. A student whose G and H IF rows correlate at −0.3 or below would also
+      get the constant; no other private student does.
     - de732cc1 gets 0.02.
