@@ -13,7 +13,7 @@ from typing import Any
 
 import requests
 from common import DATASETS, TEACHERS, append, atomic, digest, read_rows
-from concurrency import TeacherLimiter, worker_counts
+from concurrency import TeacherLimiter, worker_counts, retry_delay
 
 
 def generate(root, workers=64):
@@ -92,7 +92,8 @@ def generate(root, workers=64):
         dict(
             workers=workers,
             per_teacher_workers=limits,
-            large3_initial_minimum_interval_seconds=3,
+            initial_minimum_interval_seconds=0.5,
+            rate_control="double rate every 10 successful seconds; halve rate on 429; honor Retry-After",
             max_tokens=4096,
             temperature=0,
             include_reasoning=True,
@@ -111,17 +112,16 @@ def generate(root, workers=64):
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     pending = {t: iter([j for j in jobs if j[1] == t]) for t in TEACHERS}
-    limiters = {t: TeacherLimiter(3.0 if t == "large3" else 0.0,
-                                recovery_floor=1.0 if t == "large3" else 0.25)
-                for t in TEACHERS}
-    # Carry provider cooldowns across a generation process restart.
+    limiters = {t: TeacherLimiter(0.5) for t in TEACHERS}
+    previous_progress = root / "generation_progress.json"
+    if previous_progress.exists():
+        previous_intervals = json.loads(previous_progress.read_text()).get("per_teacher_minimum_interval", {})
+        for teacher, interval in previous_intervals.items():
+            limiters[teacher].minimum_interval = interval
+    # Preserve all outstanding provider cooldowns across restarts.
     for event in read_rows(output / "rate_limits.jsonl"):
         limiter = limiters[event["teacher"]]
-        limiter.minimum_interval = min(6.0, max(0.25, limiter.minimum_interval * 1.2))
-        try:
-            delay = max(2.0, float(event.get("retry_after") or 10))
-        except ValueError:
-            delay = 10.0
+        delay = retry_delay(event.get("retry_after"), now=event["time"])
         remaining = event["time"] + delay - time.time()
         if remaining > 0:
             limiter.blocked_until = max(limiter.blocked_until, time.monotonic() + remaining)
@@ -193,10 +193,7 @@ def generate(root, workers=64):
                                 time=time.time(),
                             ),
                         )
-                    try:
-                        delay = float(response.headers.get("Retry-After", 10))
-                    except ValueError:
-                        delay = 10.0
+                    delay = retry_delay(response.headers.get("Retry-After"))
                     limiters[teacher].rate_limited(max(2, delay))
                 response.raise_for_status()
                 raw = response.json()

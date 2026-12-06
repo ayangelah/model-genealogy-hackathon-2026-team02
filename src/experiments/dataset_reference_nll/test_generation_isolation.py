@@ -59,6 +59,7 @@ class IsolationChecks(unittest.TestCase):
                     generation, "worker_counts", return_value=dict.fromkeys(calls, 1)
                 ),
                 patch.object(generation.signal, "signal"),
+                patch.object(generation.TeacherLimiter, "wait", return_value=True),
                 patch.dict(generation.os.environ, OPENROUTER_API_KEY="test"),
                 patch.object(
                     generation.requests,

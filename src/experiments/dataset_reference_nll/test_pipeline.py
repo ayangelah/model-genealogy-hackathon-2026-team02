@@ -44,12 +44,12 @@ class ScientificChecks(unittest.TestCase):
     def test_independent_teacher_limits(self):
         counts = worker_counts(128)
         self.assertEqual(sum(counts.values()), 128)
-        self.assertEqual(counts["large3"], 8)
-        self.assertTrue(all(n in (17, 18) for t, n in counts.items() if t != "large3"))
+        self.assertEqual(counts["large3"], 16)
+        self.assertTrue(all(n == 16 for t, n in counts.items() if t != "large3"))
         active = worker_counts(120, {"muse", "ergo", "large3"})
         self.assertEqual(sum(active.values()), 120)
-        self.assertEqual((active["muse"], active["ergo"], active["large3"]), (56, 56, 8))
-        self.assertEqual(worker_counts(120, {"large3"})["large3"], 8)
+        self.assertEqual((active["muse"], active["ergo"], active["large3"]), (40, 40, 40))
+        self.assertEqual(worker_counts(120, {"large3"})["large3"], 120)
         a, b = TeacherLimiter(3), TeacherLimiter()
         stop = threading.Event()
         with patch("concurrency.time.monotonic", return_value=100):
@@ -70,13 +70,13 @@ class ScientificChecks(unittest.TestCase):
             limiter.rate_limited(120)
         with patch("concurrency.time.monotonic", return_value=161):
             limiter.succeeded()
-            self.assertEqual(limiter.minimum_interval, 6)
+            self.assertEqual(limiter.minimum_interval, 12)
         with patch("concurrency.time.monotonic", return_value=221):
             limiter.succeeded()
-            self.assertAlmostEqual(limiter.minimum_interval, 4.8)
+            self.assertAlmostEqual(limiter.minimum_interval, 6)
             self.assertEqual(limiter.blocked_until, 220)
             limiter.succeeded()
-            self.assertAlmostEqual(limiter.minimum_interval, 4.8)
+            self.assertAlmostEqual(limiter.minimum_interval, 6)
 
     def test_gptoss_boundary_and_response_limit(self):
         tokenizer = FakeTokenizer()
