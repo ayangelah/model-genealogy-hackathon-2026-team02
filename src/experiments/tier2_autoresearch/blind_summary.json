@@ -1,0 +1,216 @@
+{
+ "gate022": 62.3949,
+ "ifgh": {
+  "aggregate": {
+   "real": 66.2997,
+   "perm_mean": 62.4043,
+   "perm_sd": 0.8589,
+   "rank": 1,
+   "p": 0.048
+  },
+  "per_student": {
+   "fc7a68f0": {
+    "real": 72.6954,
+    "perm_mean": 72.1141,
+    "perm_sd": 0.7941,
+    "rank": 5,
+    "p": 0.429
+   },
+   "d3b3835d": {
+    "real": 73.7637,
+    "perm_mean": 72.6652,
+    "perm_sd": 0.7477,
+    "rank": 1,
+    "p": 0.19
+   },
+   "378bfb1c": {
+    "real": 58.6077,
+    "perm_mean": 54.2875,
+    "perm_sd": 4.5292,
+    "rank": 7,
+    "p": 0.333
+   },
+   "d0f25bd6": {
+    "real": 59.7149,
+    "perm_mean": 53.3459,
+    "perm_sd": 4.1208,
+    "rank": 3,
+    "p": 0.143
+   },
+   "397bf05a": {
+    "real": 64.1094,
+    "perm_mean": 56.1796,
+    "perm_sd": 2.8548,
+    "rank": 1,
+    "p": 0.048
+   },
+   "5ea7dcfd": {
+    "real": 66.8889,
+    "perm_mean": 55.709,
+    "perm_sd": 3.576,
+    "rank": 1,
+    "p": 0.048
+   }
+  },
+  "prior": 63.8551,
+  "pairswap": 66.2481,
+  "prior_per_student": {
+   "fc7a68f0": 0.823,
+   "d3b3835d": -0.31,
+   "378bfb1c": -4.128,
+   "d0f25bd6": -4.019,
+   "397bf05a": -5.682,
+   "5ea7dcfd": -8.461
+  },
+  "pairswap_per_student": {
+   "fc7a68f0": 1.134,
+   "d3b3835d": -1.134,
+   "378bfb1c": -0.345,
+   "d0f25bd6": -0.585,
+   "397bf05a": 2.78,
+   "5ea7dcfd": -2.78
+  }
+ },
+ "Gif": {
+  "aggregate": {
+   "real": 65.8049,
+   "perm_mean": 62.3857,
+   "perm_sd": 1.1922,
+   "rank": 1,
+   "p": 0.048
+  },
+  "per_student": {
+   "fc7a68f0": {
+    "real": 73.6958,
+    "perm_mean": 71.453,
+    "perm_sd": 1.7073,
+    "rank": 1,
+    "p": 0.238
+   },
+   "d3b3835d": {
+    "real": 75.252,
+    "perm_mean": 72.4721,
+    "perm_sd": 1.7493,
+    "rank": 1,
+    "p": 0.19
+   },
+   "378bfb1c": {
+    "real": 60.321,
+    "perm_mean": 54.7699,
+    "perm_sd": 5.4368,
+    "rank": 9,
+    "p": 0.429
+   },
+   "d0f25bd6": {
+    "real": 59.9786,
+    "perm_mean": 53.5327,
+    "perm_sd": 4.9717,
+    "rank": 2,
+    "p": 0.286
+   },
+   "397bf05a": {
+    "real": 62.6537,
+    "perm_mean": 56.3904,
+    "perm_sd": 3.5089,
+    "rank": 2,
+    "p": 0.095
+   },
+   "5ea7dcfd": {
+    "real": 63.8869,
+    "perm_mean": 55.8862,
+    "perm_sd": 4.1837,
+    "rank": 2,
+    "p": 0.095
+   }
+  },
+  "prior": 63.4432,
+  "pairswap": 65.8019,
+  "prior_per_student": {
+   "fc7a68f0": -1.471,
+   "d3b3835d": -3.093,
+   "378bfb1c": -4.721,
+   "d0f25bd6": -5.348,
+   "397bf05a": -4.901,
+   "5ea7dcfd": -6.134
+  },
+  "pairswap_per_student": {
+   "fc7a68f0": 1.622,
+   "d3b3835d": -1.622,
+   "378bfb1c": -0.468,
+   "d0f25bd6": 0.415,
+   "397bf05a": 1.233,
+   "5ea7dcfd": -1.233
+  }
+ },
+ "Hif": {
+  "aggregate": {
+   "real": 66.2389,
+   "perm_mean": 61.8321,
+   "perm_sd": 1.0133,
+   "rank": 1,
+   "p": 0.048
+  },
+  "per_student": {
+   "fc7a68f0": {
+    "real": 71.4016,
+    "perm_mean": 72.0656,
+    "perm_sd": 1.1023,
+    "rank": 17,
+    "p": 1.0
+   },
+   "d3b3835d": {
+    "real": 71.943,
+    "perm_mean": 72.5151,
+    "perm_sd": 1.1238,
+    "rank": 12,
+    "p": 0.714
+   },
+   "378bfb1c": {
+    "real": 56.5291,
+    "perm_mean": 54.0754,
+    "perm_sd": 3.1455,
+    "rank": 9,
+    "p": 0.429
+   },
+   "d0f25bd6": {
+    "real": 59.1852,
+    "perm_mean": 53.421,
+    "perm_sd": 3.1111,
+    "rank": 3,
+    "p": 0.143
+   },
+   "397bf05a": {
+    "real": 64.2902,
+    "perm_mean": 54.6694,
+    "perm_sd": 4.8424,
+    "rank": 1,
+    "p": 0.048
+   },
+   "5ea7dcfd": {
+    "real": 68.2504,
+    "perm_mean": 54.2909,
+    "perm_sd": 4.171,
+    "rank": 1,
+    "p": 0.048
+   }
+  },
+  "prior": 64.0922,
+  "pairswap": 66.1473,
+  "prior_per_student": {
+   "fc7a68f0": 3.207,
+   "d3b3835d": 2.601,
+   "378bfb1c": -3.374,
+   "d0f25bd6": -2.513,
+   "397bf05a": -5.392,
+   "5ea7dcfd": -9.352
+  },
+  "pairswap_per_student": {
+   "fc7a68f0": 0.607,
+   "d3b3835d": -0.607,
+   "378bfb1c": -0.122,
+   "d0f25bd6": -1.526,
+   "397bf05a": 3.96,
+   "5ea7dcfd": -3.96
+  }
+ }
+}

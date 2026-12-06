@@ -24,6 +24,7 @@ CAPS = ("reasoning", "math", "IF", "agentic")
 NULL = ("1332faaf", "f1321ca9")
 PAIRS = (("fc7a68f0", "d3b3835d"), ("378bfb1c", "d0f25bd6"), ("397bf05a", "5ea7dcfd"))
 FLAT = "fe289b95"
+GEMMA31 = ("13b7febb", "7713b7e2")  # the other 13 covered private are Gemma-12B
 METHODS = {
     "ifgh": "ens_IF_GH",
     "Gif": "logit_kl_family_only_IF",
@@ -214,6 +215,15 @@ def cells(row, caps=CAPS):
     return [row[c][t] for c in caps for t in sorted(row[c])]
 
 
+def top(row, k):
+    return set(sorted(row["IF"], key=row["IF"].get, reverse=True)[:k])
+
+
+def overlap(a, b):
+    """IF top-1 match (chance 1/8) and top-2 overlap (chance 0.5 of 2)."""
+    return int(top(a, 1) == top(b, 1)), len(top(a, 2) & top(b, 2))
+
+
 def agree():
     G, H, T = (public_rows(n) for n in ("logit_kl_family", "llm_dna", "ens_tier1"))
     full = {short(s): s for s in G}
@@ -230,6 +240,7 @@ def agree():
                 "TH_32": spearman(cells(t), cells(h)),
                 "TG_IF": spearman(cells(t, ["IF"]), cells(g, ["IF"])),
                 "TH_IF": spearman(cells(t, ["IF"]), cells(h, ["IF"])),
+                "GH_IF_top1_top2": overlap(g, h),
                 "ens_IF_GH_gain": round(ens[s] - gate[s], 2),
             }
     same, diff = [], []
@@ -242,19 +253,58 @@ def agree():
             (same if any({i, j} == set(p) for p in PAIRS) else diff).append(rho)
     Gp = json.loads((PRED / "logit_kl_family_private.json").read_text())
     Hp = json.loads((PRED / "llm_dna_private.json").read_text())["students"]
-    priv = {}
+    priv, priv_top = {}, {}
     for s in sorted(Gp["students"]):
         if short(s) in Gp["covered_IF"] and s in Hp:
             g = cells(Gp["students"][s], ["IF"])
             priv[short(s)] = spearman(g, cells(Hp[s], ["IF"]))
+            priv_top[short(s)] = overlap(Gp["students"][s], Hp[s])
+    # private Gemma-12B students: G of i against H of j, i != j (same base)
+    g12 = [s for s in Gp["students"] if short(s) in priv and short(s) not in GEMMA31]
+    mis_rho, mis_top = [], []
+    for i in g12:
+        for j in g12:
+            if i != j:
+                gi = Gp["students"][i]
+                mis_rho.append(spearman(cells(gi, ["IF"]), cells(Hp[j], ["IF"])))
+                mis_top.append(overlap(gi, Hp[j]))
+    # pairing-shuffle p for the 12B matched top-2 overlap and Spearman
+    def pairing_stats(order):
+        pairs = [(Gp["students"][i], Hp[j]) for i, j in zip(g12, order)]
+        return (
+            mean(overlap(g, h)[1] for g, h in pairs),
+            mean(spearman(cells(g, ["IF"]), cells(h, ["IF"])) for g, h in pairs),
+        )
+
+    real12 = pairing_stats(g12)
+    rng, hits = random.Random(0), [0, 0]
+    for _ in range(2000):
+        draw = pairing_stats(rng.sample(g12, len(g12)))
+        hits = [h + (d >= r - 1e-12) for h, d, r in zip(hits, draw, real12)]
     matched = [pub[s]["GH_IF"] for s in six]
+    gains = [pub[s]["ens_IF_GH_gain"] for s in six]
     out = {
         "public": pub,
+        "agreement_vs_gain_spearman": {
+            k: spearman([pub[s][k] for s in six], gains)
+            for k in ("GH_32", "GH_IF", "TG_32", "TH_32", "TG_IF", "TH_IF")
+        },
         "public_GH_IF_matched_mean": round(mean(matched), 3),
         "mismatched_GH_IF_same_base_mean": round(mean(same), 3),
         "mismatched_GH_IF_diff_base_mean": round(mean(diff), 3),
         "private_GH_IF": priv,
         "private_GH_IF_mean": round(mean(v for v in priv.values() if v == v), 3),
+        "private_GH_IF_top1_top2": priv_top,
+        "private_matched_top1_rate": round(mean(v[0] for v in priv_top.values()), 3),
+        "private_matched_top2_mean": round(mean(v[1] for v in priv_top.values()), 3),
+        "private12B_mismatched_GH_IF_mean": round(mean(mis_rho), 3),
+        "private12B_mismatched_top1_rate": round(mean(v[0] for v in mis_top), 3),
+        "private12B_mismatched_top2_mean": round(mean(v[1] for v in mis_top), 3),
+        "private12B_matched_top2_mean": round(real12[0], 3),
+        "private12B_shuffle_p_top2_rho": [round((1 + h) / 2001, 4) for h in hits],
+        "private12B_matched_GH_IF_mean": round(
+            mean(priv[short(s)] for s in g12), 3
+        ),
     }
     path = Path(__file__).with_name("blind_agreement.json")
     path.write_text(json.dumps(out, indent=1) + "\n")

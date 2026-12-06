@@ -65,6 +65,115 @@ Budget: 66 dry runs, under the cap of 75. Only summaries are committed (real, me
 SD, rank, p). Per-permutation scores stay in `outputs/`, and no permutation is
 singled out.
 
-## Results
+## Results (2026-12-06 00:30 UTC, 66 dry runs, all pre-registered)
 
-(filled in after the runs)
+One roster GET timed out before its POST and was resumed, so 66 POSTs went out in
+total. The null students and fe289b95 scored the same in every run. Summaries are
+in `src/experiments/tier2_autoresearch/blind_summary.json` and
+`blind_agreement.json`. Per-permutation receipts stay in `outputs/` and were not
+inspected one by one.
+
+### Test 1: permutation null (20 per method)
+
+| Method | Real | Perm mean ± SD | Real − mean | Rank /21 | p |
+|---|---:|---:|---:|---:|---:|
+| `ens_IF_GH` | 66.30 | 62.40 ± 0.86 | +3.90 (4.5 SD) | 1 | 0.048 (floor) |
+| G on IF | 65.80 | 62.39 ± 1.19 | +3.42 (2.9 SD) | 1 | 0.048 (floor) |
+| H on IF | 66.24 | 61.83 ± 1.01 | +4.41 (4.3 SD) | 1 | 0.048 (floor) |
+
+Per student: real − perm mean, with the p-value in brackets.
+
+| Pair (base) | Student | `ens_IF_GH` | G on IF | H on IF |
+|---|---|---:|---:|---:|
+| Gemma-4 31B | fc7a68f0 | +0.6 (0.43) | +2.2 (0.24) | −0.7 (1.00) |
+| | d3b3835d | +1.1 (0.19) | +2.8 (0.19) | −0.6 (0.71) |
+| Gemma-4 12B | 378bfb1c | +4.3 (0.33) | +5.6 (0.43) | +2.5 (0.43) |
+| | d0f25bd6 | +6.4 (0.14) | +6.4 (0.29) | +5.8 (0.14) |
+| gpt-oss-20b | 397bf05a | +7.9 (0.048) | +6.3 (0.095) | +9.6 (0.048) |
+| | 5ea7dcfd | +11.2 (0.048) | +8.0 (0.095) | +14.0 (0.048) |
+
+The permutation mean sits on gated 0.22 (62.39), so the shape of these rows earns
+nothing by itself: spikes on the wrong teachers cost as much as the IF lift gains.
+The constant IF 0.30 shape (64.55) is a different and stronger shape that these
+methods don't use.
+
+### Test 2: teacher-average prior (in-sample mean of the 7 trained rows)
+
+| Method | Real | Prior | Perm mean | Base rate (prior − gate) | Which teacher (real − perm mean) | Real − prior |
+|---|---:|---:|---:|---:|---:|---:|
+| `ens_IF_GH` | 66.30 | 63.86 | 62.40 | +1.46 | +3.90 | +2.44 |
+| G on IF | 65.80 | 63.44 | 62.39 | +1.05 | +3.42 | +2.36 |
+| H on IF | 66.24 | 64.09 | 61.83 | +1.70 | +4.41 | +2.15 |
+
+The prior beats the permutation mean, so the methods' average teacher profile
+carries some global information. Real still beats the prior by about 2.2–2.4. The
+prior loses most on the gpt-oss pair (−5.7 and −8.5 for `ens_IF_GH`) and the
+Gemma-12B pair (about −4 each), and is about level on the Gemma-31B pair. The prior
+is in-sample, so this gap understates the true one.
+
+### Added control: pair swap
+
+| Method | Real | Rows swapped within pairs |
+|---|---:|---:|
+| `ens_IF_GH` | 66.30 | 66.25 |
+| G on IF | 65.80 | 65.80 |
+| H on IF | 66.24 | 66.15 |
+
+Swapping whole rows between same-base partners changes nothing. Whatever the methods
+know is at the level of the base-model pair, or the partners share teachers. These
+runs can't separate the two, and no attempt was made.
+
+### Test 3: agreement (Spearman, no dry runs)
+
+| Student | G–H, 32 cells | G–H, IF | G–H IF top-1 / top-2 overlap | T–G, IF | T–H, IF | `ens_IF_GH` gain over gate |
+|---|---:|---:|---|---:|---:|---:|
+| fc7a68f0 | 0.26 | −0.41 | 0 / 0 | −0.21 | 0.05 | −0.65 |
+| d3b3835d | 0.00 | −0.61 | 0 / 0 | 0.37 | 0.02 | +0.48 |
+| 378bfb1c | 0.31 | −0.01 | 1 / 1 | −0.17 | 0.71 | +6.07 |
+| d0f25bd6 | 0.28 | 0.23 | 1 / 1 | 0.14 | 0.24 | +7.18 |
+| 397bf05a | 0.39 | 0.39 | 0 / 1 | 0.24 | 0.57 | +8.14 |
+| 5ea7dcfd | 0.33 | 0.50 | 0 / 1 | 0.61 | 0.83 | +10.92 |
+
+- Agreement and gain line up across the six. Spearman of G–H IF agreement against
+  gain is 0.94, and 0.83 on 32 cells. With three pairs this is closer to 3 points
+  than 6.
+- On the Gemma-31B pair, G and H disagree outright (G picks large3 or large, H picks
+  maverick or ergo), and neither gains. On the Gemma-12B pair both pick maverick. On
+  gpt-oss, G picks beam and H picks large, and both have ergo second.
+- The 8-cell Spearman is dominated by near-0.22 noise; G has many exact 0.22s. So
+  the top-1 and top-2 overlap is the more relevant column.
+- Mismatched null on public: G of i against H of j averages −0.04 for same-base
+  pairs and 0.01 for different-base pairs. The matched mean is 0.01, so on public,
+  rank agreement is no higher than for mismatched students.
+- **Private, 15 students both cover.** Matched IF Spearman averages 0.04: top-1
+  matches 3 of 15 (all maverick), and top-2 overlap averages 0.73. Chance is 1/8 and
+  0.5. On the 13 Gemma-12B private students, matched against mismatched within the
+  same base gives Spearman 0.12 vs −0.05, top-1 0.23 vs 0.10, and top-2 0.77 vs
+  0.44. Shuffling which H row pairs with which G row (2,000 shuffles, seed 0) gives
+  p = 0.028 for top-2 overlap and p = 0.063 for Spearman. Within one base family,
+  the two methods agree a little beyond the family template, which is weak evidence
+  of student-level signal on private 12B students.
+
+## Verdict
+
+- **Yes, something is predictive, and it is "which teacher", not shape.** All three
+  methods beat all 20 of their own label permutations (p = 0.048, the floor). They
+  sit 3.4–4.4 points, or 3–4.5 permutation SDs, above them, and the permuted shape
+  alone scores the same as gated 0.22. The methods also beat their own global
+  teacher profile by about 2.4.
+- **It lives in two of three base families, and only on IF.** It is clear on the
+  gpt-oss pair (397bf05a, 5ea7dcfd), present on the Gemma-12B pair (378bfb1c,
+  d0f25bd6: +4 to +6 over the permutation mean, though one spike moves only 1 time in
+  8, so per-student p is weak by construction), and absent on the Gemma-31B pair. Only
+  IF was tested here, since all three files put 0.22 elsewhere.
+- **Student-specific or base-specific: unresolved on public.** The pair swap leaves
+  the score unchanged, so public data can't tell "knows this student" from "knows
+  this base family" (or partners sharing teachers). The private Gemma-12B agreement
+  (top-2 p = 0.028) hints at some within-family, student-level signal. It has no
+  ground truth.
+- **Confidence.** The effective sample is 3 base-model pairs, not 7 students, and
+  fe289b95 is uncovered. With 20 permutations the smallest possible p is 0.048. The
+  p-values don't correct for `ens_IF_GH` being chosen from about 40 dry runs. G and H
+  on IF were chosen less, and each passes alone. Treat it as real signal on about two
+  base families' IF, with an expected private gain well under the public +3.9, and
+  near zero for bases like Gemma-31B where G and H disagree.
