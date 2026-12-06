@@ -11,3 +11,7 @@ GPT-OSS uses BF16-dequantized cached experts and the corrected assistant-final r
 No new teacher calls, downloads, memory benchmarks, or pilots: same direct-training formula as the completed algebra run. CPU preflight verifies every frozen response hash, prompt selection, tokenizer boundary, and 240-presentation schedule. Both models reserve one GPU per job. Total reservation estimates: 600 seconds per GPT-OSS job; 300 seconds per Apertus job, including loading, training, checkpoints and artifact writes. Priority remains the user's previously specified 1.
 
 Only training is queued here. No attribution or quality result is implied by successful submission. Execution IDs, pinned commit and names are preserved in results/launch_receipt.json. Frozen launch configs are under configs/. Remote root: `/home/team02/clay-math-base-shadows/2026-12-05-algebra-small-bases-v1`.
+
+## Two-GPU recovery
+
+Fourteen original jobs completed all 15 updates. GPT-OSS Large3 and Muse exhausted single-GPU memory after update 3 in eager attention. Replacements `mathalg-oss20-{large3,muse}-r1` resume the saved adapter/optimizer/RNG/schedule checkpoints on two assigned GPUs. The original scientific configuration hash, objective, precision, learning rate, example schedule and checkpointing-off policy are preserved; device placement and reservation count change. Original failed attempts remain in the queue history. Receipt: results/resume_two_gpu_receipt.json.

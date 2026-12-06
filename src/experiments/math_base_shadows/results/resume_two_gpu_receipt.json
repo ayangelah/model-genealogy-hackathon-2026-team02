@@ -1,0 +1,20 @@
+[
+  {
+    "id": "f430eed02666432aad0f4f5f6d741722",
+    "name": "mathalg-oss20-large3-r1",
+    "status": "enqueued",
+    "supersedes_task_id": "8841ee612cf14a008b27f977867175b1",
+    "resume_step": 3,
+    "gpu_count": 2,
+    "commit": "d3d39412b55eed07bf4075647a8e83330b6381d9"
+  },
+  {
+    "id": "7c260261fbe945af93993f14a59001ae",
+    "name": "mathalg-oss20-muse-r1",
+    "status": "enqueued",
+    "supersedes_task_id": "e00ab23e722e40aeb3547813cf4cef30",
+    "resume_step": 3,
+    "gpu_count": 2,
+    "commit": "d3d39412b55eed07bf4075647a8e83330b6381d9"
+  }
+]
