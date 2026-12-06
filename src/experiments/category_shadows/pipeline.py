@@ -55,7 +55,12 @@ def cycle(queue, root, commit, enqueue=False):
         tasks = [dict(r) for r in db.execute("select * from tasks")]
     for t in tasks:
         t["job"] = json.loads(t["config"])
-    own = [t for t in tasks if t["job"].get("experiment_root") == str(root)]
+    own = [
+        t
+        for t in tasks
+        if t["job"].get("experiment_root")
+        in (str(root), str(root / "dependent-scoring"))
+    ]
     planned = []
     waiting = []
     bundle = {"datasets": {}}
@@ -120,6 +125,16 @@ def cycle(queue, root, commit, enqueue=False):
             cache_sources[name].append(task["id"])
 
     def propose(job, script):
+        priority_file = root / "dependency_priority.json"
+        if job.get("stage") == "score" and priority_file.exists():
+            priority = json.loads(priority_file.read_text())
+            if job.get("training_task_id") in priority["training_task_ids"]:
+                job = dict(
+                    job,
+                    experiment_root=str(root / "dependent-scoring"),
+                    parent_experiment_root=str(root),
+                )
+
         planned.append(
             dict(
                 name=job["name"],
