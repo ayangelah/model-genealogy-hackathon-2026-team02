@@ -203,7 +203,7 @@ def cycle(q, root, commit, enqueue):
                         ),
                         data_exception=(
                             "User requested available Muse responses; "
-                            "repeat shuffled examples to match 15 updates / 240 presentations"
+                            "repeat to match 15 updates / 240 presentations"
                         ),
                     )
                 cfg["scientific_config_sha256"] = digest(
