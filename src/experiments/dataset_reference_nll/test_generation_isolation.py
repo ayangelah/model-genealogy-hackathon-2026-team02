@@ -90,7 +90,7 @@ class IsolationChecks(unittest.TestCase):
                     teacher=holds["pairs"][0][0], prompt_id=holds["pairs"][0][1],
                     reason="user_requested_completion_of_missing_responses",
                 )) + "\n")
-                self.assertFalse(generation.generate(root, 2))
+                self.assertTrue(generation.generate(root, 2))
                 self.assertEqual(calls, {"good": 200, "bad": 201})
                 self.assertEqual(len(read_rows(root / "generation/responses.jsonl")), 400)
 
