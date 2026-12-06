@@ -15,3 +15,7 @@ Only training is queued here. No attribution or quality result is implied by suc
 ## Two-GPU recovery
 
 Fourteen original jobs completed all 15 updates. GPT-OSS Large3 and Muse exhausted single-GPU memory after update 3 in eager attention. Replacements `mathalg-oss20-{large3,muse}-r1` resume the saved adapter/optimizer/RNG/schedule checkpoints on two assigned GPUs. The original scientific configuration hash, objective, precision, learning rate, example schedule and checkpointing-off policy are preserved; device placement and reservation count change. Original failed attempts remain in the queue history. Receipt: results/resume_two_gpu_receipt.json.
+
+## Larger bases authorized
+
+The user subsequently requested the previously skipped bases. Add eight MATH-Algebra shadows each for Gemma-4-31B-it and the official cached meta-llama/Llama-3.1-70B-Instruct reference, preserving the same frozen inputs and recipe. Use two GPUs for Gemma31 and four for Llama70 with balanced BF16 placement and checkpointing off. Total reservation estimates are 900 and 1800 seconds respectively. Both retain priority 1; no pilots. The official Llama pinned reference matches the existing public/private reference-NLL configs. Root: `/home/team02/clay-math-base-shadows/2026-12-05-algebra-large-bases-v1`. Configs: configs_large/. Launch: `python3 src/experiments/math_base_shadows/launch.py --group large`. Receipts: results/launch_large_receipt.json.

@@ -1,4 +1,5 @@
 """Queue the matched algebra recipe on smaller additional student bases."""
+import argparse
 import json
 import subprocess
 import sys
@@ -11,7 +12,7 @@ CODE = r'''
 import json,sys,subprocess
 from pathlib import Path
 p=json.load(sys.stdin);repo=Path('/home/team02/model-genealogy')
-root=Path('/home/team02/clay-math-base-shadows/2026-12-05-algebra-small-bases-v1')
+root=Path(p['root'])
 subprocess.run(['git','fetch','origin','main'],cwd=repo,check=True,stdout=sys.stderr,stderr=sys.stderr,timeout=45)
 root.mkdir(parents=True,exist_ok=True)
 source=root/('source-'+p['commit'][:12])
@@ -20,7 +21,7 @@ sys.path.insert(0,str(source/'src'))
 from genealogy.task_queue import Queue
 from experiments.omi2_single_teacher.common import atomic,append,digest
 q=Queue(repo/'task_queue.sqlite3')
-configs=[json.loads(f.read_text()) for f in sorted((source/'src/experiments/math_base_shadows/configs').glob('*.json'))]
+configs=[json.loads(f.read_text()) for f in sorted((source/'src/experiments/math_base_shadows'/p['config_folder']).glob('*.json'))]
 assert len(configs)==16 and len({c['name'] for c in configs})==16
 # CPU-only input/tokenizer validation; no new generation, downloads, or GPU pilots.
 validation=r"""
@@ -78,9 +79,12 @@ print(json.dumps(result))
 '''
 
 if __name__ == '__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--group',choices=['small','large'],default='small')
+    args=parser.parse_args()
     commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-    result=remote(CODE,dict(commit=commit),timeout=220)
-    path=Path(__file__).parent/'results/launch_receipt.json'
+    result=remote(CODE,dict(commit=commit,root='/home/team02/clay-math-base-shadows/2026-12-05-algebra-'+args.group+'-bases-v1',config_folder='configs_large' if args.group=='large' else 'configs'),timeout=220)
+    path=Path(__file__).parent/'results'/('launch_large_receipt.json' if args.group=='large' else 'launch_receipt.json')
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
