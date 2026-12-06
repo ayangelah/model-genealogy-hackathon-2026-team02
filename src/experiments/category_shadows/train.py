@@ -1,4 +1,4 @@
-"""Queued BF16 LoRA pilot/training and held-out scoring; no teacher API calls."""
+"""Queued BF16 LoRA category shadows; no teacher API calls."""
 
 import argparse
 import importlib
@@ -17,11 +17,12 @@ from experiments.omi2_single_teacher.common import (
     append,
     atomic,
     digest,
-    legacy,
     load_policy,
     rows,
 )
 
+
+from experiments.category_shadows.model_support import encode, load_model, attention_target
 
 def main():
     parser = argparse.ArgumentParser()
@@ -38,7 +39,7 @@ def main():
     import torch
     import torch.nn.functional as F
     import transformers
-    from transformers import AutoModelForImageTextToText, AutoTokenizer
+    from transformers import AutoTokenizer
 
     peft = importlib.import_module("peft")
     LoraConfig = peft.LoraConfig
@@ -46,7 +47,7 @@ def main():
     set_peft_model_state_dict = peft.set_peft_model_state_dict
     get_peft_model = peft.get_peft_model
     assert peft.__version__ == job["dependencies"]["peft"]
-    assert torch.cuda.device_count() == 1
+    assert torch.cuda.device_count() == job.get("gpu_count", 1)
     output = Path(os.environ["TASK_OUTPUT_DIR"])
     atomic(
         output / "environment.json",
@@ -65,32 +66,25 @@ def main():
     assert {r["teacher"] for r in data} == {job["teacher"]}
     torch.manual_seed(job["seed"])
     random.seed(job["seed"])
+    base = job.get("base", BASE)
     tokenizer = AutoTokenizer.from_pretrained(
-        BASE["repo"], revision=BASE["revision"], local_files_only=True
+        base["repo"], revision=base["revision"], local_files_only=True
     )
-    scorer = legacy("score")
     prepared = {}
     for r in data:
         key = (r["teacher"], r["prompt_id"])
-        x, y = scorer.encode(
-            tokenizer, r["prompt"], r["response"], job["response_limit"]
+        x, y = encode(
+            job, tokenizer, r["prompt"], r["response"], job["response_limit"]
         )
         assert digest(r["response"].encode()) == r["response_sha256"]
         assert key not in prepared
         prepared[key] = (x, y)
-    model = AutoModelForImageTextToText.from_pretrained(
-        BASE["repo"],
-        revision=BASE["revision"],
-        torch_dtype=torch.bfloat16,
-        device_map={"": 0},
-        local_files_only=True,
-    )
+    model = load_model(job)
     targets = [
         n
         for n, m in model.named_modules()
         if isinstance(m, torch.nn.Linear)
-        and n.endswith(tuple("." + t for t in job["target_modules"]))
-        and "language_model" in n
+        and attention_target(n, job)
     ]
     if not targets:
         raise RuntimeError("No text attention projection targets found")
@@ -120,7 +114,7 @@ def main():
 
     def loss_for(key, builtin=False):
         x, y = prepared[key]
-        ids = torch.tensor([x + y], device="cuda")
+        ids = torch.tensor([x + y], device=model.get_input_embeddings().weight.device)
         if builtin:
             labels = ids.clone()
             labels[:, : len(x)] = -100
@@ -128,7 +122,7 @@ def main():
         logits = model(
             input_ids=ids, use_cache=False, logits_to_keep=len(y) + 1
         ).logits[0, -len(y) - 1 : -1]
-        target = ids[0, -len(y) :]
+        target = ids[0, -len(y) :].to(logits.device)
         return sum(
             F.cross_entropy(
                 logits[i : i + 32].float(), target[i : i + 32], reduction="sum"
