@@ -416,6 +416,11 @@ VARIANT_EDITS = {  # file stem -> list of (students, capability, {teacher: proba
     "final_variants_hedged_math1": [
         ("9e85d3ec", "math", {"beam": 0.7, "inkling": 0.3, "large": 0.25}),
     ],
+    "final_variants_sharp": [  # 7d6c3686 stays as in final_variants_hedged
+        ("e1242b3c db5bb7db fcc75b6a fa705e29 81ae97f2 9c7723b2 5ba3ff6b c7d39256 536a635e", "IF", {"ergo": 0.85, "maverick": 0.0}),
+        ("7bb2dbb1 c6777ca8", "IF", {"maverick": 0.0}),
+        ("b38a459a c65c6abf a39835e0 038c3edb", "IF", {"maverick": 0.85}),
+    ],
 }
 
 
@@ -427,6 +432,7 @@ def cmd_variants(a):
     validate(base)
     cur = json.loads(json.dumps(base))
     for name, edits in VARIANT_EDITS.items():
+        prev = json.loads(json.dumps(cur))
         for students, cap, cells in edits:
             for key in students.split():
                 sid = resolve_student(key)
@@ -439,15 +445,21 @@ def cmd_variants(a):
                    for sid in ROSTER for cap in CAPS for t, v in cur[sid].get(cap, {}).items() if base[sid].get(cap, {}).get(t) != v]
         removed = [(sid, cap, t) for sid in ROSTER for cap in base[sid] for t in base[sid][cap] if t not in cur[sid].get(cap, {})]
         assert not removed and list(cur) == list(base)
+        if a.only and name != a.only:
+            validate(cur)
+            continue
+        vs_prev = [dict(student=sid, capability=cap, teacher=t, before=prev[sid].get(cap, {}).get(t), after=v)
+                   for sid in ROSTER for cap in CAPS for t, v in cur[sid].get(cap, {}).items() if prev[sid].get(cap, {}).get(t) != v]
         write_validated(cur, outdir / f"{name}.json")
         import hashlib
         meta = dict(status="NOT SUBMITTED", built_from=str(src), built_from_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),
                     includes=list(VARIANT_EDITS)[: list(VARIANT_EDITS).index(name) + 1], public_part_identical_to_source=True,
-                    students_changed=len({c["student"] for c in changed}), cells_changed=len(changed), changed_cells=changed)
+                    students_changed=len({c["student"] for c in changed}), cells_changed=len(changed), changed_cells=changed,
+                    cells_changed_vs_previous_file=len(vs_prev), changed_cells_vs_previous_file=vs_prev)
         (outdir / f"{name}_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
         print(f"{name}.json: validated, {len(cur)} students, {meta['students_changed']} students and {len(changed)} cells differ from final_candidate.json, public part identical")
         if a.verbose:
-            for c in changed:
+            for c in vs_prev if a.only else changed:
                 print("  ", c["student"].split("/")[1][:8], c["capability"], c["teacher"], c["before"], "->", c["after"])
 
 
@@ -465,6 +477,7 @@ if __name__ == "__main__":
     ap.add_argument("--floor", type=float, default=0.05)
     ap.add_argument("--name", help="output file stem for the final command")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--only", help="variants: write only this file stem")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     if len(ROSTER) != 43:
