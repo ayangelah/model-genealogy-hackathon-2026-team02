@@ -15,6 +15,9 @@ Commands (run from the repo root on the node with the repo environment):
   assemble.py final [--floor 0.05]                      -> final_candidate.json (combined +
                                                           unmatched prior + floor on unfilled
                                                           variant cells), dry run of its public part
+  assemble.py variants [--verbose]                      -> final_variants.json, final_variants_hedged.json,
+                                                          final_variants_hedged_math1.json: fixed cell
+                                                          edits of final_candidate.json (no network)
 
 Layer 1, cluster prior: vector_math/results/submission_v3.json, with each student's
 group taken from submission_v2_meta.json:
@@ -397,9 +400,60 @@ def cmd_final(a):
     print("public mean:", result["public_mean"])
 
 
+VARIANT_EDITS = {  # file stem -> list of (students, capability, {teacher: probability}); each file includes the previous one
+    "final_variants": [
+        ("e1242b3c db5bb7db fcc75b6a fa705e29 81ae97f2 9c7723b2 5ba3ff6b c7d39256 536a635e 7d6c3686", "IF", {"ergo": 0.6, "maverick": 0.05}),
+        ("7bb2dbb1 c6777ca8", "IF", {"maverick": 0.05}),
+        ("b38a459a c65c6abf a39835e0 038c3edb", "IF", {"maverick": 0.6}),
+    ],
+    "final_variants_hedged": [
+        ("5ca812ab", "agentic", {"large": 0.3}),
+        ("3ebcc2a7", "agentic", {"large": 0.7}),
+        ("7d6c3686", "IF", {"inkling": 0.4, "ergo": 0.4}),
+        ("7d6c3686", "agentic", {"inkling": 0.4}),
+        ("7d6c3686", "reasoning", {"beam": 0.6}),
+    ],
+    "final_variants_hedged_math1": [
+        ("9e85d3ec", "math", {"beam": 0.7, "inkling": 0.3, "large": 0.25}),
+    ],
+}
+
+
+def cmd_variants(a):
+    """Three hand-specified edits of final_candidate.json, cumulative. Not submitted; no network."""
+    outdir = Path(a.out)
+    src = outdir / "final_candidate.json"
+    base = json.loads(src.read_text())
+    validate(base)
+    cur = json.loads(json.dumps(base))
+    for name, edits in VARIANT_EDITS.items():
+        for students, cap, cells in edits:
+            for key in students.split():
+                sid = resolve_student(key)
+                if sid in PUBLIC_IDS:
+                    raise ValueError(f"{key} is a public student")
+                cur[sid].setdefault(cap, {}).update(cells)
+        if any(cur[s] != base[s] for s in PUBLIC_IDS):
+            raise ValueError("public part changed")
+        changed = [dict(student=sid, capability=cap, teacher=t, before=base[sid].get(cap, {}).get(t), after=v)
+                   for sid in ROSTER for cap in CAPS for t, v in cur[sid].get(cap, {}).items() if base[sid].get(cap, {}).get(t) != v]
+        removed = [(sid, cap, t) for sid in ROSTER for cap in base[sid] for t in base[sid][cap] if t not in cur[sid].get(cap, {})]
+        assert not removed and list(cur) == list(base)
+        write_validated(cur, outdir / f"{name}.json")
+        import hashlib
+        meta = dict(status="NOT SUBMITTED", built_from=str(src), built_from_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),
+                    includes=list(VARIANT_EDITS)[: list(VARIANT_EDITS).index(name) + 1], public_part_identical_to_source=True,
+                    students_changed=len({c["student"] for c in changed}), cells_changed=len(changed), changed_cells=changed)
+        (outdir / f"{name}_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+        print(f"{name}.json: validated, {len(cur)} students, {meta['students_changed']} students and {len(changed)} cells differ from final_candidate.json, public part identical")
+        if a.verbose:
+            for c in changed:
+                print("  ", c["student"].split("/")[1][:8], c["capability"], c["teacher"], c["before"], "->", c["after"])
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["build", "selftest", "loo", "final"])
+    ap.add_argument("command", choices=["build", "selftest", "loo", "final", "variants"])
     ap.add_argument("--cluster", default=str(VM / "results/submission_v3.json"))
     ap.add_argument("--cluster-meta", default=str(VM / "results/submission_v2_meta.json"))
     ap.add_argument("--topic")
@@ -410,8 +464,9 @@ if __name__ == "__main__":
     ap.add_argument("--pause", type=float, default=5.0)
     ap.add_argument("--floor", type=float, default=0.05)
     ap.add_argument("--name", help="output file stem for the final command")
+    ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     if len(ROSTER) != 43:
         sys.exit(f"roster has {len(ROSTER)} students, expected 43")
-    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final}[args.command](args)
+    {"build": cmd_build, "selftest": cmd_selftest, "loo": cmd_loo, "final": cmd_final, "variants": cmd_variants}[args.command](args)
