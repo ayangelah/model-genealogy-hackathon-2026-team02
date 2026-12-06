@@ -118,7 +118,16 @@ def prepare(root, trained):
     return probes, split
 
 
-def cycle(q, root, trained, commit, split, dataset="math_algebra"):
+def cycle(
+    q,
+    root,
+    trained,
+    commit,
+    split,
+    dataset="math_algebra",
+    reference=None,
+    name_prefix=None,
+):
     responses = rows(root / "generation/responses.jsonl")
     expected = {(t, p) for t in TEACHERS for p in split["calibration"] + split["test"]}
     assert (
@@ -146,6 +155,22 @@ def cycle(q, root, trained, commit, split, dataset="math_algebra"):
     scores, waiting, submitted, provenance = {}, [], [], []
     template = next(iter(trained.values()))["job"]
     for name, spec in models.items():
+        if reference is not None and not name.startswith("shadow-"):
+            cached = reference["scores"][name]
+            by_key = {(r["teacher"], r["prompt_id"]): r for r in cached}
+            assert len(cached) == len(by_key) == len(responses)
+            for r in responses:
+                old = by_key[r["teacher"], r["prompt_id"]]
+                assert old["response_sha256"] == r["response_sha256"]
+                assert old["dataset"] == dataset
+                for key in ["model", "tokenizer"]:
+                    assert all(
+                        old[key][field] == spec[key][field]
+                        for field in ["repo", "revision"]
+                    )
+            scores[name] = cached
+            provenance.extend(reference["provenance"])
+            continue
         found = [t for t in tasks if json.loads(t["config"])["model_name"] == name]
         assert len(found) <= 1
         if found:
@@ -160,8 +185,8 @@ def cycle(q, root, trained, commit, split, dataset="math_algebra"):
             experiment_root=str(root),
             stage="score",
             dataset=dataset,
-            training_dataset=dataset,
-            name="mathfix-" + dataset + "-" + name,
+            training_dataset=template["dataset"],
+            name=(name_prefix or "mathfix-" + dataset) + "-" + name,
             model_name=name,
             model=spec["model"],
             tokenizer=spec["tokenizer"],

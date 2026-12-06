@@ -112,3 +112,13 @@ Beam; actual labels Beam and Large), and correctly return no teacher for the nul
 control. All three recover 8/8 held-out shadows. Same-dataset GSM8K does not
 reproduce the cross-dataset algebra-on-OMI2 2/2 result. Results are in
 results/gsm8k_attribution.json; tables and matrices in reports/gsm8k.html.
+
+## Explicit GSM8K → original OMI2 test
+
+User requested this cross-dataset comparison after the GSM8K same-dataset run.
+`gsm8k_omi2.py` reuses all eight GSM8K adapters, the original frozen 20/20 OMI2
+calibration/test prompts and responses, and the original base/public NLL scores.
+Only the eight shadow scorers run. Reuse checks pinned model/tokenizer revisions
+and response hashes; evaluation checks paired token hashes. Training provenance
+remains GSM8K. Compare public predictions against GSM8K→GSM8K, OMI2→OMI2, and
+algebra→OMI2; RMSE is directly comparable only across the same evaluation data.
