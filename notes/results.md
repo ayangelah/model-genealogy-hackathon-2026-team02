@@ -238,3 +238,5 @@
 | 2026-12-06 00:29:05 UTC | blind_prior_Gif |  | 63.4432 | 9 public |
 | 2026-12-06 00:29:06 UTC | blind_prior_Hif |  | 64.0922 | 9 public |
 | 2026-12-06 00:29:07 UTC | blind_prior_ifgh |  | 63.8551 | 9 public |
+| 2026-12-06 00:45:10 UTC | famlam0.5 |  | 69.5135 | 9 public |
+| 2026-12-06 00:45:11 UTC | famlam0.3 |  | 69.5881 | 9 public |

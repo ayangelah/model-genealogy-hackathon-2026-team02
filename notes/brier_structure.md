@@ -123,3 +123,19 @@ Not run: calibrated max-pooling, and k below 1.5 for G, H and TGH alone. Four
 dry runs of the 25 are left unspent on purpose. `struct.py` builds public rows
 only. A private build must also handle students where only G or only H has a row,
 because the GH mean currently fills a missing source with 0.22.
+
+## Family pooling (orchestrator, 2026-12-06 ~00:50 UTC; pre-registered lam 0.5 primary, 0.3 check; 2 dry runs)
+
+Each student's IF evidence was shrunk toward the mean evidence of its base family, over the
+public and private students that have evidence, then calibrated as in struct_GH_IF_IF_k1.5
+(script `src/experiments/tier2_autoresearch/family_pool.py`; lam 0 reproduces the base exactly).
+
+| variant | public | 378bfb1c | d0f25bd6 | 397bf05a | 5ea7dcfd | fc7a68f0 | d3b3835d |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base (lam 0) | 69.67 | 62.1 | 64.3 | 69.7 | 73.6 | 70.7 | 72.1 |
+| lam 0.3 | 69.59 | 61.2 | 62.6 | 70.3 | 73.1 | 71.3 | 72.3 |
+| lam 0.5 | 69.51 | 60.5 | 61.4 | 70.7 | 72.7 | 71.6 | 72.3 |
+
+Not adopted. Pooling lowers the Gemma-12B students (pulled toward the private 12B consensus),
+which argues their signal is partly student-specific, and helps Gemma-31B by under 1 point,
+too little on 2 students to select on.
