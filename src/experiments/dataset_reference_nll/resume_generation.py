@@ -14,6 +14,8 @@ def resume(root, workers=128, attempts=3):
     with (root / "resume_generation.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         for attempt in range(attempts):
+            if (root / "generation_pause_requested.json").exists():
+                return False
             done = {
                 (r["teacher"], r["prompt_id"])
                 for r in read_rows(root / "generation/responses.jsonl")
