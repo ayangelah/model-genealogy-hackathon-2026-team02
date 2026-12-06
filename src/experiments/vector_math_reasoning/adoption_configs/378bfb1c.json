@@ -1,0 +1,9 @@
+{
+ "label": "378bfb1c",
+ "repo": "henryac/378bfb1c096146f58c5224584dffc505",
+ "revision": "3bf50e2283038ee783cd4eb18e211b31695a998f",
+ "cache": "team",
+ "questions_path": "/home/team02/model-genealogy/vector_math/results/reasoning/adoption/questions.jsonl",
+ "out_dir": "/home/team02/model-genealogy/vector_math/results/reasoning/adoption/scores",
+ "batch": 8
+}

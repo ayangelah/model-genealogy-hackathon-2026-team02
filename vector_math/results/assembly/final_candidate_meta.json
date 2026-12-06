@@ -1,0 +1,19 @@
+{
+ "status": "NOT SUBMITTED",
+ "floor": 0.05,
+ "floored_cells": 432,
+ "students_changed_vs_combined": 27,
+ "public_students_changed": [],
+ "public_student_scores": {
+  "henryac/f1321ca9de0140ae86ae18a27c821e39": 100.0,
+  "henryac/fc7a68f0c333419bad1899a077b74179": 98.84611730200614,
+  "henryac/d3b3835d3dc148b9a89afae76e9b559a": 98.73266942375143,
+  "henryac/1332faafd21c4f19a6ed208fd74dd9dd": 100.0,
+  "henryac/d0f25bd646a345d3823c4b1b238c7103": 99.3881664376569,
+  "henryac/378bfb1c096146f58c5224584dffc505": 99.3881664376569,
+  "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 99.7901560401331,
+  "henryac/397bf05a05d141c2a3460640ebe2f226": 99.7901560401331,
+  "henryac/fe289b95ac2a4133860f62031ced63dd": 99.7901560401331
+ },
+ "public_mean": 99.52506530238561
+}

@@ -1,0 +1,172 @@
+{
+ "units": [
+  [
+   "henryac/fc7a68f0c333419bad1899a077b74179"
+  ],
+  [
+   "henryac/d3b3835d3dc148b9a89afae76e9b559a"
+  ],
+  [
+   "henryac/d0f25bd646a345d3823c4b1b238c7103"
+  ],
+  [
+   "henryac/378bfb1c096146f58c5224584dffc505"
+  ],
+  [
+   "henryac/fe289b95ac2a4133860f62031ced63dd"
+  ],
+  [
+   "henryac/397bf05a05d141c2a3460640ebe2f226",
+   "henryac/5ea7dcfd35dc4b9d82f3d8a801486928"
+  ]
+ ],
+ "scales": [
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "scores": {
+  "empty": {
+   "henryac/fc7a68f0c333419bad1899a077b74179": 50.0,
+   "henryac/d3b3835d3dc148b9a89afae76e9b559a": 50.0,
+   "henryac/d0f25bd646a345d3823c4b1b238c7103": 50.0,
+   "henryac/378bfb1c096146f58c5224584dffc505": 50.0,
+   "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 50.0,
+   "henryac/397bf05a05d141c2a3460640ebe2f226": 50.0,
+   "henryac/fe289b95ac2a4133860f62031ced63dd": 50.0
+  },
+  "s=0.25": {
+   "henryac/fc7a68f0c333419bad1899a077b74179": 61.04380183375046,
+   "henryac/d3b3835d3dc148b9a89afae76e9b559a": 61.01815197752631,
+   "henryac/d0f25bd646a345d3823c4b1b238c7103": 56.217970154501,
+   "henryac/378bfb1c096146f58c5224584dffc505": 53.797949999055824,
+   "henryac/fe289b95ac2a4133860f62031ced63dd": 59.93457932293525,
+   "henryac/397bf05a05d141c2a3460640ebe2f226": 58.1919238615306,
+   "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 58.1919238615306
+  },
+  "s=0.5": {
+   "henryac/fc7a68f0c333419bad1899a077b74179": 67.61513105203596,
+   "henryac/d3b3835d3dc148b9a89afae76e9b559a": 67.57421891094037,
+   "henryac/d0f25bd646a345d3823c4b1b238c7103": 60.77979046112591,
+   "henryac/378bfb1c096146f58c5224584dffc505": 55.709272040193135,
+   "henryac/fe289b95ac2a4133860f62031ced63dd": 67.36882689689861,
+   "henryac/397bf05a05d141c2a3460640ebe2f226": 63.71754878728884,
+   "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 63.71754878728884
+  },
+  "s=0.75": {
+   "henryac/fc7a68f0c333419bad1899a077b74179": 69.71398765485654,
+   "henryac/d3b3835d3dc148b9a89afae76e9b559a": 69.66820080024218,
+   "henryac/d0f25bd646a345d3823c4b1b238c7103": 63.68546091987473,
+   "henryac/378bfb1c096146f58c5224584dffc505": 55.733966123411975,
+   "henryac/fe289b95ac2a4133860f62031ced63dd": 72.30274272189006,
+   "henryac/397bf05a05d141c2a3460640ebe2f226": 66.57687477727475,
+   "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 66.57687477727475
+  },
+  "s=1.0": {
+   "henryac/fc7a68f0c333419bad1899a077b74179": 67.34037164221218,
+   "henryac/d3b3835d3dc148b9a89afae76e9b559a": 67.30009764543175,
+   "henryac/d0f25bd646a345d3823c4b1b238c7103": 64.93498153074745,
+   "henryac/378bfb1c096146f58c5224584dffc505": 53.8720322487123,
+   "henryac/fe289b95ac2a4133860f62031ced63dd": 74.7363267979096,
+   "henryac/397bf05a05d141c2a3460640ebe2f226": 66.76990183148831,
+   "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": 66.76990183148831
+  }
+ },
+ "summary": {
+  "empty": {
+   "n_units": 6,
+   "mean": 50.0,
+   "min": 50.0,
+   "max": 50.0,
+   "mean_gain": 0.0,
+   "se_gain": 0.0,
+   "units_above_empty": 0,
+   "clear": false
+  },
+  "s=0.25": {
+   "n_units": 6,
+   "mean": 58.36739619154991,
+   "min": 53.797949999055824,
+   "max": 61.04380183375046,
+   "mean_gain": 8.367396191549906,
+   "se_gain": 1.18569779313328,
+   "units_above_empty": 6,
+   "clear": true
+  },
+  "s=0.5": {
+   "n_units": 6,
+   "mean": 63.79413135808047,
+   "min": 55.709272040193135,
+   "max": 67.61513105203596,
+   "mean_gain": 13.794131358080472,
+   "se_gain": 1.9674400870756918,
+   "units_above_empty": 6,
+   "clear": true
+  },
+  "s=0.75": {
+   "n_units": 6,
+   "mean": 66.2802054995917,
+   "min": 55.733966123411975,
+   "max": 72.30274272189006,
+   "mean_gain": 16.280205499591705,
+   "se_gain": 2.4329968058273965,
+   "units_above_empty": 6,
+   "clear": true
+  },
+  "s=1.0": {
+   "n_units": 6,
+   "mean": 65.8256186160836,
+   "min": 53.8720322487123,
+   "max": 74.7363267979096,
+   "mean_gain": 15.825618616083597,
+   "se_gain": 2.759483150221493,
+   "units_above_empty": 6,
+   "clear": true
+  }
+ },
+ "clear_winner": "s=0.75",
+ "rates_all_units": {
+  "reasoning": {
+   "large": 0.3333333333333333,
+   "beam": 0.3333333333333333,
+   "inkling": 0.0,
+   "muse": 0.16666666666666666,
+   "ergo": 0.0,
+   "maverick": 0.0,
+   "large3": 0.0,
+   "nemotron": 0.0
+  },
+  "math": {
+   "large": 0.6666666666666666,
+   "beam": 0.3333333333333333,
+   "inkling": 0.0,
+   "muse": 0.0,
+   "ergo": 0.0,
+   "maverick": 0.0,
+   "large3": 0.0,
+   "nemotron": 0.0
+  },
+  "IF": {
+   "large": 0.5,
+   "beam": 0.0,
+   "inkling": 0.3333333333333333,
+   "muse": 0.0,
+   "ergo": 0.16666666666666666,
+   "maverick": 0.3333333333333333,
+   "large3": 0.0,
+   "nemotron": 0.0
+  },
+  "agentic": {
+   "large": 0.6666666666666666,
+   "beam": 0.0,
+   "inkling": 0.16666666666666666,
+   "muse": 0.0,
+   "ergo": 0.0,
+   "maverick": 0.0,
+   "large3": 0.0,
+   "nemotron": 0.0
+  }
+ },
+ "rule": "clear = mean gain over empty > 2 standard errors across units (twins averaged, counted once)"
+}

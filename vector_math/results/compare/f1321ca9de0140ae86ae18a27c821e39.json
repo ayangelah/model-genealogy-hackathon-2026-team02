@@ -1,0 +1,197 @@
+[
+ {
+  "cand": "google/gemma-4-31B-it",
+  "cand_rev": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+  "shape": [
+   8192,
+   5376
+  ],
+  "rel": 0.0,
+  "cos": 1.0000000000003548
+ },
+ {
+  "cand": "google/gemma-4-31B-it",
+  "cand_rev": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tensor": "model.language_model.layers.29.self_attn.q_proj.weight",
+  "shape": [
+   16384,
+   5376
+  ],
+  "rel": 0.0,
+  "cos": 1.0000000000008042
+ },
+ {
+  "cand": "google/gemma-4-31B-it",
+  "cand_rev": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tensor": "model.language_model.layers.29.mlp.down_proj.weight",
+  "shape": [
+   5376,
+   21504
+  ],
+  "rel": 0.0,
+  "cos": 1.0000000000014413
+ },
+ {
+  "cand": "google/gemma-4-31B-it",
+  "cand_rev": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tensor": "model.language_model.layers.59.self_attn.o_proj.weight",
+  "shape": [
+   5376,
+   16384
+  ],
+  "rel": 0.0,
+  "cos": 1.0000000000011995
+ },
+ {
+  "cand": "google/gemma-4-31B-it",
+  "cand_rev": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tensor": "model.language_model.layers.59.input_layernorm.weight",
+  "shape": [
+   5376
+  ],
+  "rel": 0.0,
+  "cos": 1.0
+ },
+ {
+  "cand": "google/gemma-4-31B-it",
+  "cand_rev": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "tensor": "model.language_model.embed_tokens.weight",
+  "shape": [
+   4096,
+   5376
+  ],
+  "rel": 0.0,
+  "cos": 1.0000000000000908
+ },
+ {
+  "cand": "google/gemma-4-31B",
+  "cand_rev": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+  "shape": [
+   8192,
+   5376
+  ],
+  "rel": 0.5234701278890075,
+  "cos": 0.8927419975817668
+ },
+ {
+  "cand": "google/gemma-4-31B",
+  "cand_rev": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "tensor": "model.language_model.layers.29.self_attn.q_proj.weight",
+  "shape": [
+   16384,
+   5376
+  ],
+  "rel": 0.6698850085732748,
+  "cos": 0.8331779256343392
+ },
+ {
+  "cand": "google/gemma-4-31B",
+  "cand_rev": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "tensor": "model.language_model.layers.29.mlp.down_proj.weight",
+  "shape": [
+   5376,
+   21504
+  ],
+  "rel": 1.1815817509415385,
+  "cos": 0.775982667222811
+ },
+ {
+  "cand": "google/gemma-4-31B",
+  "cand_rev": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "tensor": "model.language_model.layers.59.self_attn.o_proj.weight",
+  "shape": [
+   5376,
+   16384
+  ],
+  "rel": 0.9470131011099742,
+  "cos": 0.7726643163636364
+ },
+ {
+  "cand": "google/gemma-4-31B",
+  "cand_rev": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "tensor": "model.language_model.layers.59.input_layernorm.weight",
+  "shape": [
+   5376
+  ],
+  "rel": 0.00024157319360415986,
+  "cos": 0.9999999708214092
+ },
+ {
+  "cand": "google/gemma-4-31B",
+  "cand_rev": "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89",
+  "tensor": "model.language_model.embed_tokens.weight",
+  "shape": [
+   4096,
+   5376
+  ],
+  "rel": 0.6795296998572696,
+  "cos": 0.8237666701005961
+ },
+ {
+  "cand": "google/gemma-4-31B-it-qat-q4_0-unquantized",
+  "cand_rev": "1e4d8beecacb8b7590c1d8bedd7335f687bf311f",
+  "tensor": "model.language_model.layers.0.self_attn.q_proj.weight",
+  "shape": [
+   8192,
+   5376
+  ],
+  "rel": 0.20993362035816496,
+  "cos": 0.99468686654692
+ },
+ {
+  "cand": "google/gemma-4-31B-it-qat-q4_0-unquantized",
+  "cand_rev": "1e4d8beecacb8b7590c1d8bedd7335f687bf311f",
+  "tensor": "model.language_model.layers.29.self_attn.q_proj.weight",
+  "shape": [
+   16384,
+   5376
+  ],
+  "rel": 0.2604537524994504,
+  "cos": 0.9943826598390959
+ },
+ {
+  "cand": "google/gemma-4-31B-it-qat-q4_0-unquantized",
+  "cand_rev": "1e4d8beecacb8b7590c1d8bedd7335f687bf311f",
+  "tensor": "model.language_model.layers.29.mlp.down_proj.weight",
+  "shape": [
+   5376,
+   21504
+  ],
+  "rel": 0.8205944605102153,
+  "cos": 0.9941166535548679
+ },
+ {
+  "cand": "google/gemma-4-31B-it-qat-q4_0-unquantized",
+  "cand_rev": "1e4d8beecacb8b7590c1d8bedd7335f687bf311f",
+  "tensor": "model.language_model.layers.59.self_attn.o_proj.weight",
+  "shape": [
+   5376,
+   16384
+  ],
+  "rel": 0.5198251697975456,
+  "cos": 0.9934103525831217
+ },
+ {
+  "cand": "google/gemma-4-31B-it-qat-q4_0-unquantized",
+  "cand_rev": "1e4d8beecacb8b7590c1d8bedd7335f687bf311f",
+  "tensor": "model.language_model.layers.59.input_layernorm.weight",
+  "shape": [
+   5376
+  ],
+  "rel": 0.00170913687209324,
+  "cos": 0.9999985549583977
+ },
+ {
+  "cand": "google/gemma-4-31B-it-qat-q4_0-unquantized",
+  "cand_rev": "1e4d8beecacb8b7590c1d8bedd7335f687bf311f",
+  "tensor": "model.language_model.embed_tokens.weight",
+  "shape": [
+   4096,
+   5376
+  ],
+  "rel": 0.33382565054436936,
+  "cos": 0.9739841466083023
+ }
+]

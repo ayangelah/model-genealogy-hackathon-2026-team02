@@ -1,4 +1,4 @@
-"""CPU-only pilot -> training -> matched-probe scoring through the shared queue."""
+"""CPU-only training -> matched-probe scoring through the shared queue."""
 
 import argparse
 import fcntl
@@ -100,7 +100,7 @@ def cycle(q, root, commit, enqueue):
             job = dict(
                 job,
                 supersedes_task_id=held[-1]["id"],
-                repair_reason="Released deferred category after prior result delivery",
+                repair_reason="User requested releasing all categories",
             )
         priority_file = root / "category_priorities.json"
         if priority_file.exists():
@@ -108,9 +108,19 @@ def cycle(q, root, commit, enqueue):
             if job["variant"] in priorities:
                 job = dict(
                     job,
-                    experiment_root=str(root / job["variant"]),
+                    experiment_root=str(
+                        root / job["variant"] / "scoring"
+                        if job["stage"] == "score"
+                        else root / job["variant"]
+                    ),
                     parent_experiment_root=str(root),
                 )
+        if enqueue and job["stage"] == "score" and priority_file.exists():
+            q.set_experiment_priority(
+                job["experiment_root"],
+                max(priorities.values()) + priorities[job["variant"]],
+                "Prioritize available category scoring over remaining training",
+            )
         planned.append(job["name"])
         if not enqueue:
             return

@@ -1,0 +1,135 @@
+{
+  "tasks": [
+    {
+      "id": "4b50b59a9a6b49649192048b44c4e656",
+      "name": "mathalg-ap8-beam",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "beam"
+    },
+    {
+      "id": "ee9374aed59f48d8b8486e5a4807f569",
+      "name": "mathalg-ap8-ergo",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "ergo"
+    },
+    {
+      "id": "06b0d8bd64c84d89b201246a5ddf0a47",
+      "name": "mathalg-ap8-inkling",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "inkling"
+    },
+    {
+      "id": "b1d5f30ed2b448cd8dae993e8d4907c9",
+      "name": "mathalg-ap8-large",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "large"
+    },
+    {
+      "id": "e616e64a2837412daf3d544abbf6b238",
+      "name": "mathalg-ap8-large3",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "large3"
+    },
+    {
+      "id": "9df7aab1b94646fe93d1658d961e4ad7",
+      "name": "mathalg-ap8-maverick",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "maverick"
+    },
+    {
+      "id": "516367d5e9784d7ea0a0f846a8576df0",
+      "name": "mathalg-ap8-muse",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "muse"
+    },
+    {
+      "id": "c37bc12c55804f7a801bb680e3182c08",
+      "name": "mathalg-ap8-nemotron",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "swiss-ai/Apertus-v1.5-8B",
+      "teacher": "nemotron"
+    },
+    {
+      "id": "3dceee13495842dfa6fc728ea332c510",
+      "name": "mathalg-oss20-beam",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "beam"
+    },
+    {
+      "id": "391e26314b3e4e2eb595eb3d8eb33840",
+      "name": "mathalg-oss20-ergo",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "ergo"
+    },
+    {
+      "id": "f13b06a24b57424aa4ea373d599b48d7",
+      "name": "mathalg-oss20-inkling",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "inkling"
+    },
+    {
+      "id": "2deb177908cc4b1dad2e3e8753a63546",
+      "name": "mathalg-oss20-large",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "large"
+    },
+    {
+      "id": "8841ee612cf14a008b27f977867175b1",
+      "name": "mathalg-oss20-large3",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "large3"
+    },
+    {
+      "id": "8ec5c94916ed4394b53cd979f2af494d",
+      "name": "mathalg-oss20-maverick",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "maverick"
+    },
+    {
+      "id": "e00ab23e722e40aeb3547813cf4cef30",
+      "name": "mathalg-oss20-muse",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "muse"
+    },
+    {
+      "id": "36957f4fb0484ccdb5d4e99c271bdf36",
+      "name": "mathalg-oss20-nemotron",
+      "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8",
+      "status": "enqueued",
+      "base": "openai/gpt-oss-20b",
+      "teacher": "nemotron"
+    }
+  ],
+  "priority": 1,
+  "root": "/home/team02/clay-math-base-shadows/2026-12-05-algebra-small-bases-v1",
+  "commit": "1d9a895185ce3aad1883eaea6b1fc8789f136cf8"
+}
