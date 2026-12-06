@@ -152,9 +152,9 @@ show `unknown`. An already-running controller can continue using the added colum
 Every new task config must include a positive `estimated_runtime_seconds` for total
 reservation time, including startup, loading, execution, and artifact writes.
 The production controller reserves GPUs **0–1** for estimates **<240 seconds**
-(maximum two GPUs per task), and GPUs **2–7** for estimates **≥240 seconds**
-(maximum six). Lanes never borrow GPUs. Priority/FIFO ordering applies within each
-lane. Existing queued tasks without estimates use the long-task lane; running tasks
+(maximum two GPUs per task). Short tasks may also use GPUs **2–7**, including
+mixed GPU groups. Tasks estimated at **≥240 seconds** may use only GPUs **2–7**
+(maximum six). Priority/FIFO ordering applies among eligible tasks. Existing queued tasks without estimates use the long-task lane; running tasks
 finish undisturbed. Estimates do not impose a kill timeout. Generic controllers
 can enable this split with `--fast-gpus 0,1` alongside their full `--gpus` list.
 

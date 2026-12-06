@@ -221,18 +221,17 @@ class Queue:
                 "'$.experiment_root')), 0) DESC, created, id"
             ).fetchall()
             candidates = list(dict.fromkeys([gpu, *(available_gpus or [])]))
-            if fast_gpus is not None:
-                candidates = [
-                    device
-                    for device in candidates
-                    if (device in fast_gpus) == (gpu in fast_gpus)
-                ]
-            free = [device for device in candidates if device not in reserved]
             task = None
             for candidate in pending:
                 config = json.loads(candidate["config"])
-                if fast_gpus is not None and is_fast(config) != (gpu in fast_gpus):
+                slow = fast_gpus is not None and not is_fast(config)
+                if slow and gpu in fast_gpus:
                     continue
+                free = [
+                    device for device in candidates
+                    if device not in reserved
+                    and (not slow or device not in fast_gpus)
+                ]
                 count = config.get("gpu_count", 1)
                 if len(free) < count:
                     return None

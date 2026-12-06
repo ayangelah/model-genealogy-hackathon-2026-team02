@@ -141,7 +141,7 @@ class TaskQueueTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.enqueue({"estimated_runtime_seconds": seconds, "gpu_count": count})
 
-    def test_lanes_boundary_no_borrowing_and_legacy(self):
+    def test_lanes_boundary_one_way_borrowing_and_legacy(self):
         slow = self.enqueue({"estimated_runtime_seconds": 240})
         fast = self.enqueue({"estimated_runtime_seconds": 239, "gpu_count": 2})
 
@@ -155,7 +155,6 @@ class TaskQueueTests(unittest.TestCase):
                 fast_gpus=["0", "1"],
             )
 
-        self.assertIsNone(claim("0", ["2", "3"]))
         task = claim("0", ["1", "2", "3"])
         self.assertEqual(task["id"], fast)
         self.assertEqual(task["gpu"], "0,1")
@@ -166,6 +165,33 @@ class TaskQueueTests(unittest.TestCase):
             db.execute("UPDATE tasks SET config='{}' WHERE id=?", (legacy,))
         self.assertIsNone(claim("0", ["1", "3"]))
         self.assertEqual(claim("3", ["0", "1"])["id"], legacy)
+
+    def test_fast_tasks_can_use_slow_and_mixed_gpus(self):
+        for first, available, expected in [
+            ("2", ["3"], "2,3"),
+            ("0", ["2"], "0,2"),
+        ]:
+            fast = self.enqueue({"estimated_runtime_seconds": 200, "gpu_count": 2})
+            task = self.queue.claim(
+                "host", first, "worker", self.outputs,
+                available_gpus=available, fast_gpus=["0", "1"],
+            )
+            self.assertEqual(task["id"], fast)
+            self.assertEqual(task["gpu"], expected)
+            self.queue.finish(fast, "worker", 0, None)
+
+    def test_slow_tasks_cannot_reserve_fast_gpus(self):
+        slow = self.enqueue({"estimated_runtime_seconds": 240, "gpu_count": 2})
+        self.assertIsNone(self.queue.claim(
+            "host", "2", "worker", self.outputs,
+            available_gpus=["0", "1"], fast_gpus=["0", "1"],
+        ))
+        task = self.queue.claim(
+            "host", "2", "worker", self.outputs,
+            available_gpus=["0", "1", "3"], fast_gpus=["0", "1"],
+        )
+        self.assertEqual(task["id"], slow)
+        self.assertEqual(task["gpu"], "2,3")
 
     def test_username_persisted_and_legacy_schema_migrates(self):
         legacy = self.root / "legacy.db"
