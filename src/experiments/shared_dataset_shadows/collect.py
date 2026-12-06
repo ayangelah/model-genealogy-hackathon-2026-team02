@@ -39,7 +39,7 @@ with sqlite3.connect('file:/home/team02/model-genealogy/task_queue.sqlite3?mode=
  training=[]
  for task in db.execute('select id,status,config from tasks'):
   cfg=json.loads(task['config'])
-  if cfg.get('experiment_root')==str(root) and cfg.get('stage')=='train':
+  if (cfg.get('experiment_root')==str(root) or cfg.get('parent_experiment_root')==str(root)) and cfg.get('stage')=='train':
    training.append(dict(id=task['id'],status=task['status'],dataset=cfg['dataset'],teacher=cfg['teacher'],training_examples=cfg.get('training_examples',80),supersedes_task_id=cfg.get('supersedes_task_id'),prompt_ids=cfg['splits']['train']))
  data['training']=training
 print(json.dumps(dict(data=base64.b64encode(gzip.compress(json.dumps(data).encode())).decode())))"""

@@ -33,7 +33,12 @@ def cycle(q, root, commit, enqueue):
         all_tasks = [dict(r) for r in db.execute("select * from tasks")]
     for t in all_tasks:
         t["job"] = json.loads(t["config"])
-    own = [t for t in all_tasks if t["job"].get("experiment_root") == str(root)]
+    own = [
+        t
+        for t in all_tasks
+        if t["job"].get("experiment_root") == str(root)
+        or t["job"].get("parent_experiment_root") == str(root)
+    ]
     superseded = {t["job"].get("supersedes_task_id") for t in own}
     own = [t for t in own if t["id"] not in superseded]
     old = [
@@ -72,6 +77,15 @@ def cycle(q, root, commit, enqueue):
         return found[0] if found else None
 
     def submit(job, script):
+        priority_file = root / "category_priorities.json"
+        if priority_file.exists():
+            priorities = json.loads(priority_file.read_text())
+            if job["variant"] in priorities:
+                job = dict(
+                    job,
+                    experiment_root=str(root / job["variant"]),
+                    parent_experiment_root=str(root),
+                )
         planned.append(job["name"])
         if not enqueue:
             return
