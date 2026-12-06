@@ -10,7 +10,8 @@ Per (model, teacher, pid) it writes the means over aligned positions of
   ce:     -sum_s pT(s) log qM(s), teacher top-20 renormalised, qM matched by exact
           decoded string (floor 1e-5 when the string is not in the model's top-50);
   ce_unc: ce at positions where the teacher's top-1 probability is below 0.9;
-  uld:    L1 distance between sorted top-20 probability vectors (ULD, no vocab map);
+  uld:    L1 distance between sorted, renormalised top-20 probability vectors (ULD,
+          no vocab map);
 and nll (mean -log p of the actual answer tokens, all positions; every teacher,
 including those without teacher logprobs).
 """
@@ -97,7 +98,8 @@ with open(a.out, "w") as fo:
                     ce.append(x)
                     if pt.max() < 0.9:
                         ce_unc.append(x)
-                    qs = np.exp(lp[row][: len(pt)])
+                    qs = np.exp(lp[row][: len(pt)].astype(float))
+                    qs /= qs.sum()
                     uld.append(float(np.abs(np.sort(pt)[::-1] - qs).sum()))
                 rec |= dict(
                     n_aligned=len(ce),

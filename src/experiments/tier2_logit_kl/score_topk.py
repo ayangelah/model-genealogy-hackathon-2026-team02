@@ -2,9 +2,9 @@
 
 Config JSON: {"models": [{"label", "repo", "revision"}], "tokenizer_repo",
 "tokenizer_revision", "teacher_dir", "max_answer_tokens" (default 512), "topk"
-(default 50), "limit" (smoke: first N texts), "capabilities" (only these probes),
-"hub_cache" (read-only hub cache for the models; the tokenizer then loads from
-"tokenizer_path", a local snapshot of the base in the team cache)}.
+(default 50), "limit" (smoke: first N texts), "capabilities" (only these probes)}.
+Models and tokenizer load read-only by absolute snapshot path
+(genealogy.model_cache.find_cached_snapshot: organizer cache, then the team cache).
 Texts: every non-empty teacher answer in teacher_dir/teacher_<t>.jsonl (logprob run),
 plus the frozen tier01 corpus answers for teachers that have no file there. Each is
 rendered as (user prompt -> assistant answer) with the shared tokenizer, as in
@@ -23,13 +23,13 @@ import time
 from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["HF_HOME"] = "/home/team02/hf-cache"
 for key in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE"):
     os.environ.pop(key, None)
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", required=True)
 c = json.loads(Path(ap.parse_args().config).read_text())
-if c.get("hub_cache"):
-    os.environ["HF_HUB_CACHE"] = c["hub_cache"]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tier01"))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
@@ -37,11 +37,21 @@ import transformers  # noqa: E402
 from corpus import TEACHERS, prompts, teacher_texts  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
+from genealogy.model_cache import find_cached_snapshot  # noqa: E402
+
+
+def snapshot(repo, revision):
+    path = find_cached_snapshot(repo, revision)
+    if path is None:
+        raise SystemExit(f"{repo}@{revision}: no complete cached snapshot")
+    return path
+
+
 max_ans = c.get("max_answer_tokens", 512)
 k = c.get("topk", 50)
 out = Path(os.environ["TASK_OUTPUT_DIR"])
 tok = AutoTokenizer.from_pretrained(
-    c.get("tokenizer_path") or c["tokenizer_repo"], revision=c["tokenizer_revision"]
+    snapshot(c["tokenizer_repo"], c["tokenizer_revision"])
 )
 probes = prompts()
 
@@ -95,7 +105,8 @@ for m in c["models"]:
     if (out / f"{m['label']}.npz").exists():
         continue
     t0 = time.time()
-    cfg = AutoConfig.from_pretrained(m["repo"], revision=m["revision"])
+    path = snapshot(m["repo"], m["revision"])
+    cfg = AutoConfig.from_pretrained(path)
     arch = (cfg.architectures or [""])[0]
     cls = getattr(transformers, arch, None) or AutoModelForCausalLM
     extra = {}
@@ -108,8 +119,7 @@ for m in c["models"]:
     if qm and "mxfp4" in str(qm).lower():
         extra["quantization_config"] = transformers.Mxfp4Config(dequantize=True)
     model = cls.from_pretrained(
-        m["repo"],
-        revision=m["revision"],
+        path,
         dtype=torch.bfloat16,
         device_map={"": 0},
         use_kernels=False,

@@ -89,13 +89,21 @@ def zrow(x):
     return z
 
 
+N = {}  # D over its (cap, t) column RMS: nll and ce columns share one scale
+for cap in CAPS:
+    for t in TEACHERS:
+        keys = [(s, cap, t) for s in students if (s, cap, t) in D]
+        rms = np.sqrt(np.mean([D[k] ** 2 for k in keys])) + 1e-9
+        for k in keys:
+            N[k] = D[k] / rms
+
 X = {}
 if a.contrast == "family":
     # z within (student, cap) first, so families that move by very different
     # amounts share a scale; then remove each teacher's mean over the OTHER
     # bases, one vote per base, so a large family can't set the column.
     Z = {
-        (s, cap): zrow(np.array([D.get((s, cap, t), np.nan) for t in TEACHERS]))
+        (s, cap): zrow(np.array([N.get((s, cap, t), np.nan) for t in TEACHERS]))
         for s in students
         for cap in CAPS
     }
@@ -108,15 +116,15 @@ if a.contrast == "family":
             for b in bases
             if any(students[s][1] == b for s in has)
         }
-        for s, (_, b) in students.items():
+        # unscored (s, cap) rows get no X, so they stay at PRIOR
+        for s in has:
+            b = students[s][1]
             ref = np.mean([fam[o] for o in fam if o != b], 0)
             for t, v in zip(TEACHERS, Z[(s, cap)] - ref):
                 X[(s, cap, t)] = v
 for cap in CAPS if a.contrast != "family" else ():
     for t in TEACHERS:
-        col = {s: D[(s, cap, t)] for s in students if (s, cap, t) in D}
-        rms = np.sqrt(np.mean(np.square(list(col.values())))) + 1e-9
-        col = {s: v / rms for s, v in col.items()}
+        col = {s: N[(s, cap, t)] for s in students if (s, cap, t) in N}
         for s, v in col.items():
             if a.contrast == "cross":
                 others = [col[o] for o in col if o != s]
