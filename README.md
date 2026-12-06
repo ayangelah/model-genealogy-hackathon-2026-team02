@@ -149,6 +149,15 @@ This is a self-reported submitter label, not authentication. The updated enqueue
 command adds the username column to existing databases automatically; old tasks
 show `unknown`. An already-running controller can continue using the added column.
 
+Every new task config must include a positive `estimated_runtime_seconds` for total
+reservation time, including startup, loading, execution, and artifact writes.
+The production controller reserves GPUs **0–1** for estimates **<3600 seconds**
+(maximum two GPUs per task). Short tasks may also use GPUs **2–7**, including
+mixed GPU groups. Tasks estimated at **≥3600 seconds** may use only GPUs **2–7**
+(maximum six). Priority/FIFO ordering applies among eligible tasks. Existing queued tasks without estimates use the long-task lane; running tasks
+finish undisturbed. Estimates do not impose a kill timeout. Generic controllers
+can enable this split with `--fast-gpus 0,1` alongside their full `--gpus` list.
+
 Runnable example configs live in `src/experiments/queue_example/`. After pulling
 this commit on the GPU host, submit both with:
 
@@ -203,8 +212,12 @@ Do not launch a second foreground controller alongside the service. The database
 must stay on the GPU host's local disk; the laptop database is a separate queue.
 
 The queue uses SQLite directly; there is no separate server. Run these commands
-on the GPU host, with the database on local disk (not NFS). Each task uses one
-GPU. Start one long-running `controller` for the database: its central scheduling
+on the GPU host, with the database on local disk (not NFS). Tasks use one GPU by default. Set `"gpu_count": 2` in the task JSON to
+request two GPUs atomically (up to the lane capacity). The controller waits for
+enough fresh idle GPUs, reserves them together, and sets `CUDA_VISIBLE_DEVICES`
+to the complete assignment. Workers must not override it. Restart the central
+controller with the updated code before submitting multi-GPU tasks; older
+controllers do not understand this configuration. Start one long-running `controller` for the database: its central scheduling
 loop assigns queued tasks to free GPU slots, launches independent executors,
 collects results, and releases slots after process and checkout cleanup. It keeps
 running when the queue is empty and picks up tasks and completed results on each
@@ -341,3 +354,11 @@ touching the live queue:
 python3 scripts/benchmark_queue_sqlite.py --rows 1000 100000 --repeats 5 \
   --output outputs/sqlite-perf/results.json
 ```
+
+Experiment queue priority can be set through
+`Queue.set_experiment_priority(experiment_root, priority, approval)` after an
+explicit user request. Higher values run first; unmatched experiments default to
+zero, and equal priorities retain FIFO ordering. The persistent rule covers both
+existing and future queued tasks with that exact `config.experiment_root`.
+Running reservations, telemetry eligibility, and atomic multi-GPU claims are
+unchanged. Set the rule to zero to restore ordinary FIFO ordering.

@@ -1,0 +1,184 @@
+{
+ "public": {
+  "fc7a68f0": {
+   "GH_32": 0.258,
+   "GH_IF": -0.405,
+   "TG_32": 0.32,
+   "TH_32": 0.296,
+   "TG_IF": -0.214,
+   "TH_IF": 0.048,
+   "GH_IF_top1_top2": [
+    0,
+    0
+   ],
+   "ens_IF_GH_gain": -0.65
+  },
+  "d3b3835d": {
+   "GH_32": 0.002,
+   "GH_IF": -0.609,
+   "TG_32": 0.325,
+   "TH_32": 0.197,
+   "TG_IF": 0.368,
+   "TH_IF": 0.024,
+   "GH_IF_top1_top2": [
+    0,
+    0
+   ],
+   "ens_IF_GH_gain": 0.48
+  },
+  "378bfb1c": {
+   "GH_32": 0.308,
+   "GH_IF": -0.013,
+   "TG_32": 0.281,
+   "TH_32": 0.633,
+   "TG_IF": -0.165,
+   "TH_IF": 0.714,
+   "GH_IF_top1_top2": [
+    1,
+    1
+   ],
+   "ens_IF_GH_gain": 6.07
+  },
+  "d0f25bd6": {
+   "GH_32": 0.282,
+   "GH_IF": 0.228,
+   "TG_32": 0.401,
+   "TH_32": 0.501,
+   "TG_IF": 0.14,
+   "TH_IF": 0.238,
+   "GH_IF_top1_top2": [
+    1,
+    1
+   ],
+   "ens_IF_GH_gain": 7.18
+  },
+  "397bf05a": {
+   "GH_32": 0.386,
+   "GH_IF": 0.39,
+   "TG_32": 0.234,
+   "TH_32": 0.512,
+   "TG_IF": 0.244,
+   "TH_IF": 0.571,
+   "GH_IF_top1_top2": [
+    0,
+    1
+   ],
+   "ens_IF_GH_gain": 8.14
+  },
+  "5ea7dcfd": {
+   "GH_32": 0.326,
+   "GH_IF": 0.495,
+   "TG_32": 0.173,
+   "TH_32": 0.385,
+   "TG_IF": 0.609,
+   "TH_IF": 0.833,
+   "GH_IF_top1_top2": [
+    0,
+    1
+   ],
+   "ens_IF_GH_gain": 10.92
+  }
+ },
+ "agreement_vs_gain_spearman": {
+  "GH_32": 0.829,
+  "GH_IF": 0.943,
+  "TG_32": -0.6,
+  "TH_32": 0.429,
+  "TG_IF": 0.657,
+  "TH_IF": 0.771
+ },
+ "public_GH_IF_matched_mean": 0.014,
+ "mismatched_GH_IF_same_base_mean": -0.044,
+ "mismatched_GH_IF_diff_base_mean": 0.009,
+ "private_GH_IF": {
+  "13b7febb": -0.672,
+  "3ebcc2a7": 0.6,
+  "536a635e": 0.238,
+  "5ba3ff6b": 0.381,
+  "5ca812ab": 0.3,
+  "7713b7e2": -0.216,
+  "7bb2dbb1": 0.036,
+  "b38a459a": -0.366,
+  "c65c6abf": -0.156,
+  "c6777ca8": 0.19,
+  "c7d39256": 0.381,
+  "db5bb7db": -0.049,
+  "e1242b3c": 0.192,
+  "fa705e29": -0.317,
+  "fcc75b6a": 0.095
+ },
+ "private_GH_IF_mean": 0.042,
+ "private_GH_IF_top1_top2": {
+  "13b7febb": [
+   0,
+   0
+  ],
+  "3ebcc2a7": [
+   1,
+   1
+  ],
+  "536a635e": [
+   0,
+   0
+  ],
+  "5ba3ff6b": [
+   0,
+   1
+  ],
+  "5ca812ab": [
+   1,
+   1
+  ],
+  "7713b7e2": [
+   0,
+   1
+  ],
+  "7bb2dbb1": [
+   0,
+   1
+  ],
+  "b38a459a": [
+   0,
+   1
+  ],
+  "c65c6abf": [
+   1,
+   1
+  ],
+  "c6777ca8": [
+   0,
+   1
+  ],
+  "c7d39256": [
+   0,
+   1
+  ],
+  "db5bb7db": [
+   0,
+   0
+  ],
+  "e1242b3c": [
+   0,
+   0
+  ],
+  "fa705e29": [
+   0,
+   1
+  ],
+  "fcc75b6a": [
+   0,
+   1
+  ]
+ },
+ "private_matched_top1_rate": 0.2,
+ "private_matched_top2_mean": 0.733,
+ "private12B_mismatched_GH_IF_mean": -0.046,
+ "private12B_mismatched_top1_rate": 0.096,
+ "private12B_mismatched_top2_mean": 0.436,
+ "private12B_matched_top2_mean": 0.769,
+ "private12B_shuffle_p_top2_rho": [
+  0.028,
+  0.063
+ ],
+ "private12B_matched_GH_IF_mean": 0.117
+}

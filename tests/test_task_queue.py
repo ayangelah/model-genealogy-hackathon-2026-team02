@@ -81,6 +81,26 @@ class TaskQueueTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
+    def test_experiment_priority_existing_future_and_reservations(self):
+        running = self.enqueue()
+        self.queue.claim("host", "0", "running", self.outputs)
+        ordinary = self.enqueue()
+        preferred = self.enqueue({"experiment_root": "/experiment"})
+        self.queue.set_experiment_priority("/experiment", 1, "User requested first")
+        self.assertIsNone(self.queue.claim("host", "0", "new", self.outputs))
+        task = self.queue.claim("host", "1", "new", self.outputs)
+        self.assertEqual(task["id"], preferred)
+        self.queue.finish(preferred, "new", 0, None)
+        future = self.enqueue({"experiment_root": "/experiment"})
+        self.assertEqual(
+            self.queue.claim("host", "1", "next", self.outputs)["id"], future
+        )
+        self.queue.finish(future, "next", 0, None)
+        self.assertEqual(
+            self.queue.claim("host", "1", "ordinary", self.outputs)["id"], ordinary
+        )
+        self.queue.finish(running, "running", 0, None)
+
     def test_controller_skips_busy_gpu_and_leaves_excess_work_queued(self):
         self.enqueue()
         self.enqueue()
@@ -106,8 +126,72 @@ class TaskQueueTests(unittest.TestCase):
 
     def enqueue(self, config=None):
         return self.queue.enqueue(
-            self.repo, self.sha, "task.py", config or {}, [sys.executable]
+            self.repo,
+            self.sha,
+            "task.py",
+            {"estimated_runtime_seconds": 120, **(config or {})},
+            [sys.executable],
         )
+
+    def test_estimates_required_and_lane_capacity(self):
+        for seconds in (None, True, 0, -1, "60", float("inf"), float("nan")):
+            with self.subTest(seconds=seconds), self.assertRaises(ValueError):
+                self.enqueue({"estimated_runtime_seconds": seconds})
+        for seconds, count in ((3599, 3), (3600, 7)):
+            with self.assertRaises(ValueError):
+                self.enqueue({"estimated_runtime_seconds": seconds, "gpu_count": count})
+
+    def test_lanes_boundary_one_way_borrowing_and_legacy(self):
+        slow = self.enqueue({"estimated_runtime_seconds": 3600})
+        fast = self.enqueue({"estimated_runtime_seconds": 3599, "gpu_count": 2})
+
+        def claim(gpu, available):
+            return self.queue.claim(
+                "host",
+                gpu,
+                "worker",
+                self.outputs,
+                available_gpus=available,
+                fast_gpus=["0", "1"],
+            )
+
+        task = claim("0", ["1", "2", "3"])
+        self.assertEqual(task["id"], fast)
+        self.assertEqual(task["gpu"], "0,1")
+        self.assertEqual(claim("2", ["3"])["id"], slow)
+        self.queue.finish(fast, "worker", 0, None)
+        legacy = self.enqueue()
+        with self.queue.connect() as db:
+            db.execute("UPDATE tasks SET config='{}' WHERE id=?", (legacy,))
+        self.assertIsNone(claim("0", ["1", "3"]))
+        self.assertEqual(claim("3", ["0", "1"])["id"], legacy)
+
+    def test_fast_tasks_can_use_slow_and_mixed_gpus(self):
+        for first, available, expected in [
+            ("2", ["3"], "2,3"),
+            ("0", ["2"], "0,2"),
+        ]:
+            fast = self.enqueue({"estimated_runtime_seconds": 200, "gpu_count": 2})
+            task = self.queue.claim(
+                "host", first, "worker", self.outputs,
+                available_gpus=available, fast_gpus=["0", "1"],
+            )
+            self.assertEqual(task["id"], fast)
+            self.assertEqual(task["gpu"], expected)
+            self.queue.finish(fast, "worker", 0, None)
+
+    def test_slow_tasks_cannot_reserve_fast_gpus(self):
+        slow = self.enqueue({"estimated_runtime_seconds": 3600, "gpu_count": 2})
+        self.assertIsNone(self.queue.claim(
+            "host", "2", "worker", self.outputs,
+            available_gpus=["0", "1"], fast_gpus=["0", "1"],
+        ))
+        task = self.queue.claim(
+            "host", "2", "worker", self.outputs,
+            available_gpus=["0", "1", "3"], fast_gpus=["0", "1"],
+        )
+        self.assertEqual(task["id"], slow)
+        self.assertEqual(task["gpu"], "2,3")
 
     def test_username_persisted_and_legacy_schema_migrates(self):
         legacy = self.root / "legacy.db"
@@ -116,12 +200,24 @@ class TaskQueueTests(unittest.TestCase):
         with sqlite3.connect(legacy) as db:
             db.executescript(SCHEMA)
         queue = Queue(legacy)
-        queue.enqueue(self.repo, self.sha, "task.py", {}, [sys.executable], "test-user")
+        queue.enqueue(
+            self.repo,
+            self.sha,
+            "task.py",
+            {"estimated_runtime_seconds": 120},
+            [sys.executable],
+            "test-user",
+        )
         self.assertEqual(queue.tasks()[0]["github_user"], "test-user")
         self.assertEqual(Queue(legacy).tasks()[0]["github_user"], "test-user")
         with self.assertRaises(ValueError):
             queue.enqueue(
-                self.repo, self.sha, "task.py", {}, [sys.executable], "bad\nuser"
+                self.repo,
+                self.sha,
+                "task.py",
+                {"estimated_runtime_seconds": 120},
+                [sys.executable],
+                "bad\nuser",
             )
 
     def test_atomic_claims_and_gpu_reservations(self):
@@ -145,6 +241,66 @@ class TaskQueueTests(unittest.TestCase):
         self.queue.finish(task["id"], task["worker"], 0, None)
         self.assertIsNotNone(self.queue.claim("host", task["gpu"], "new", self.outputs))
 
+    def test_multi_gpu_claim_is_atomic_and_delivered_to_executor(self):
+        first = self.enqueue({"gpu_count": 2})
+        self.enqueue()
+        self.assertIsNone(self.queue.claim("host", "0", "w", self.outputs))
+        task = self.queue.claim(
+            "host", "0", "w", self.outputs, available_gpus=["0", "1"]
+        )
+        assert task is not None
+        self.assertEqual(task["id"], first)
+        self.assertEqual(task["gpu"], "0,1")
+        self.assertIsNone(self.queue.claim("host", "1", "other", self.outputs))
+        code, error = execute(task, self.repo, self.workspaces, threading.Event())
+        self.assertEqual((code, error), (0, None))
+        artifact = json.loads((self.outputs / first / "artifact.json").read_text())
+        self.assertEqual(artifact["gpu"], "0,1")
+        self.queue.finish(first, "w", 0, None)
+        self.assertIsNotNone(self.queue.claim("host", "1", "new", self.outputs))
+
+    def test_multi_gpu_controller_skips_busy_partner(self):
+        self.enqueue({"gpu_count": 2})
+        with patch(
+            "genealogy.task_queue.TelemetryPublisher.gpu_unavailable_reason",
+            side_effect=lambda gpu: "GPU in use" if gpu == "1" else None,
+        ):
+            worker(
+                self.queue,
+                self.repo,
+                ["0", "1", "2"],
+                self.outputs,
+                self.workspaces,
+                0.01,
+                once=True,
+            )
+        task = self.queue.tasks()[0]
+        self.assertEqual(task["status"], "succeeded")
+        self.assertEqual(task["gpu"], "0,2")
+
+    def test_multi_gpu_overlapping_claims(self):
+        for _ in range(4):
+            self.enqueue({"gpu_count": 2})
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            tasks = list(
+                pool.map(
+                    lambda i: self.queue.claim(
+                        "host",
+                        str(i),
+                        str(i),
+                        self.outputs,
+                        available_gpus=["0", "1", "2", "3"],
+                    ),
+                    range(4),
+                )
+            )
+        assigned = [d for t in tasks if t for d in t["gpu"].split(",")]
+        self.assertEqual(len(assigned), 4)
+        self.assertEqual(len(set(assigned)), 4)
+        for value in (0, -1, 9, True, "2"):
+            with self.assertRaises(ValueError):
+                self.enqueue({"gpu_count": value})
+
     def test_pinned_checkout_config_logs_artifacts_and_cleanup(self):
         task_id = self.enqueue({"value": 42})
         (self.repo / "task.py").write_text('raise RuntimeError("wrong commit")')
@@ -160,7 +316,9 @@ class TaskQueueTests(unittest.TestCase):
         self.assertEqual(artifact["version"], "pinned")
         self.assertEqual(artifact["gpu"], "GPU-test")
         self.assertEqual(artifact["commit"], self.sha)
-        self.assertEqual(artifact["config"], {"value": 42})
+        self.assertEqual(
+            artifact["config"], {"value": 42, "estimated_runtime_seconds": 120}
+        )
         self.assertIn(task_id, artifact["cwd"])
         self.assertFalse(Path(artifact["cwd"]).exists())
         self.assertIn("hello from pinned commit", (output / "stdout.log").read_text())
@@ -298,7 +456,7 @@ class TaskQueueTests(unittest.TestCase):
         config_paths = []
         for i, config in enumerate(({"exit": 7}, {"oom": True}, {"exit": 0})):
             path = self.root / f"config-{i}.json"
-            path.write_text(json.dumps(config))
+            path.write_text(json.dumps({"estimated_runtime_seconds": 120, **config}))
             config_paths.append(str(path))
         ids = subprocess.check_output(
             [
@@ -463,7 +621,11 @@ class TaskQueueTests(unittest.TestCase):
                 self.queue.enqueue(self.repo, self.sha, script, {}, [sys.executable])
         with self.assertRaises(subprocess.CalledProcessError):
             self.queue.enqueue(
-                self.repo, "missing-commit", "task.py", {}, [sys.executable]
+                self.repo,
+                "missing-commit",
+                "task.py",
+                {"estimated_runtime_seconds": 120},
+                [sys.executable],
             )
 
 

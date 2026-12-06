@@ -3,8 +3,9 @@
 Stages (run on team02 with the venv in WORK/venv):
   tag    UPOS-tag every teacher, student and base response -> WORK/tags.json
   cv     grouped-by-prompt CV on teacher text, PoS templates vs word n-grams
-  apply  fit on all teacher text, score students relative to their base,
-         write predictions + raw vectors + confusion matrices
+  apply  grouped-by-prompt CV on teacher text; each student/base response is
+         scored by the fold model that did not see its prompt, relative to the
+         base; write predictions + raw vectors + diagnostics
 
 usage: python run.py tag|cv|apply
 """
@@ -167,20 +168,28 @@ def apply(kind="pos"):
     for cap in corpus.CAPS:
         classes, rows = teacher_data(tags, cap)
         X = [tags[f"teacher_{t}"][p][kind] for t, p in rows]
-        y = [classes.index(t) for t, _ in rows]
-        model = make_model(kind).fit(X, y)
+        y = np.array([classes.index(t) for t, _ in rows])
         cap_pids = [p for p in prompts if prompts[p]["capability"] == cap]
+        # out-of-fold: a prompt is scored only by a model that never trained on
+        # it; prompts no teacher answered are unseen by every fold, use fold 0
+        folds = list(GroupKFold(5).split(X, y, [p for _, p in rows]))
+        fold_of = {rows[i][1]: f for f, (_, te) in enumerate(folds) for i in te}
         probs = {}
-        for label in corpus.LABELS:
-            got = tags.get(label, {})
-            pids = [p for p in cap_pids if p in got]
-            if pids:
-                P = model.predict_proba([got[p][kind] for p in pids])
-                probs[label] = dict(zip(pids, P))
-                raw.setdefault(label, {})[cap] = {
-                    "n": len(pids),
-                    "mean": dict(zip(classes, P.mean(0).round(4).tolist())),
-                }
+        for f, (tr, _) in enumerate(folds):
+            m = make_model(kind).fit([X[i] for i in tr], y[tr])
+            for label in corpus.LABELS:
+                got = tags.get(label, {})
+                pids = [p for p in cap_pids if p in got and fold_of.get(p, 0) == f]
+                if pids:
+                    P = np.zeros((len(pids), len(classes)))
+                    P[:, m.classes_] = m.predict_proba([got[p][kind] for p in pids])
+                    probs.setdefault(label, {}).update(zip(pids, P))
+        for label, pr in probs.items():
+            P = np.array(list(pr.values()))
+            raw.setdefault(label, {})[cap] = {
+                "n": len(pr),
+                "mean": dict(zip(classes, P.mean(0).round(4).tolist())),
+            }
         for label, (sid, base) in corpus.LABELS.items():
             if base is None:
                 continue
@@ -200,6 +209,10 @@ def apply(kind="pos"):
                 ]
             )
             gate = float(np.clip((1 - sim) / GATE_SCALE, 0, 1))
+            # teachers too rare to be a class keep the prior, gated like the rest
+            cell = {
+                t: round(FLOOR + gate * (PRIOR - FLOOR), 4) for t in corpus.TEACHERS
+            }
             # one-sided: shifts are zero-sum across teachers, so a fall says
             # little about absence; only significant rises lift a teacher
             for i, t in enumerate(classes):

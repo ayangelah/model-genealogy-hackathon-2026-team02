@@ -1,0 +1,357 @@
+{
+  "rankings_sha256": "4f176a90290ddbf8fdf408b2f1e29074733cb481c16169edc0fc56d58a7f6cf4",
+  "frozen_at_epoch": 1796507853.7785394,
+  "first_key_read_epoch": 1796507884.9904153,
+  "students": {
+    "henryac/f1321ca9de0140ae86ae18a27c821e39": {
+      "top_teachers": [
+        "beam",
+        "ergo",
+        "inkling",
+        "large",
+        "large3",
+        "maverick",
+        "muse",
+        "nemotron"
+      ],
+      "unique_top": false,
+      "predicted_teacher": null,
+      "top_mean_nll_drop": 0.0,
+      "top_two_margin": 0.0,
+      "answer_key_teachers": {
+        "reasoning": [],
+        "math": [],
+        "IF": [],
+        "agentic": []
+      },
+      "any_teachers": [],
+      "no_teacher_control": true,
+      "any_teacher_match": null,
+      "math_teacher_match": null,
+      "best_true_teacher_rank": null,
+      "math_teacher_rank": null,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 0.0,
+        "n": 200
+      },
+      "answer_key_revision": "eb27701be8c6e336bcbad311939f654bae9669f7",
+      "answer_key_sha256": "7869da3518483d549844ddb94b882633b64af1be111865be5a0160337700658b"
+    },
+    "henryac/fc7a68f0c333419bad1899a077b74179": {
+      "top_teachers": [
+        "beam"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "beam",
+      "top_mean_nll_drop": 1.2944282997155372,
+      "top_two_margin": 0.2759857156014571,
+      "answer_key_teachers": {
+        "reasoning": [
+          "large"
+        ],
+        "math": [
+          "large"
+        ],
+        "IF": [
+          "large"
+        ],
+        "agentic": [
+          "large"
+        ]
+      },
+      "any_teachers": [
+        "large"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": false,
+      "math_teacher_match": false,
+      "best_true_teacher_rank": 2,
+      "math_teacher_rank": 2,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 1.2944282997155372,
+        "n": 200
+      },
+      "answer_key_revision": "228fb3705c26c83d1b507f012c43b6e7519c36f2",
+      "answer_key_sha256": "9c55c3a064aff8451df7b9ab0acc37197c081b6573d81eea9b163cf41147c914"
+    },
+    "henryac/d3b3835d3dc148b9a89afae76e9b559a": {
+      "top_teachers": [
+        "beam"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "beam",
+      "top_mean_nll_drop": 1.1444254805169685,
+      "top_two_margin": 0.14392656799691572,
+      "answer_key_teachers": {
+        "reasoning": [
+          "large"
+        ],
+        "math": [
+          "large"
+        ],
+        "IF": [
+          "large"
+        ],
+        "agentic": [
+          "large"
+        ]
+      },
+      "any_teachers": [
+        "large"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": false,
+      "math_teacher_match": false,
+      "best_true_teacher_rank": 2,
+      "math_teacher_rank": 2,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 1.1444254805169685,
+        "n": 200
+      },
+      "answer_key_revision": "751965925d9bbcbcf4e482a4ac7646e382edfab8",
+      "answer_key_sha256": "d1d71aeb8ea0daf1c5e96cf8dc0c20d8507af6d35f6faf460c76c5353048be44"
+    },
+    "henryac/1332faafd21c4f19a6ed208fd74dd9dd": {
+      "top_teachers": [
+        "beam",
+        "ergo",
+        "inkling",
+        "large",
+        "large3",
+        "maverick",
+        "muse",
+        "nemotron"
+      ],
+      "unique_top": false,
+      "predicted_teacher": null,
+      "top_mean_nll_drop": 0.0,
+      "top_two_margin": 0.0,
+      "answer_key_teachers": {
+        "reasoning": [],
+        "math": [],
+        "IF": [],
+        "agentic": []
+      },
+      "any_teachers": [],
+      "no_teacher_control": true,
+      "any_teacher_match": null,
+      "math_teacher_match": null,
+      "best_true_teacher_rank": null,
+      "math_teacher_rank": null,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 0.0,
+        "n": 200
+      },
+      "answer_key_revision": "a6b5b92ec67bde95dfbb59f69b5c9a192c003ba4",
+      "answer_key_sha256": "7869da3518483d549844ddb94b882633b64af1be111865be5a0160337700658b"
+    },
+    "henryac/d0f25bd646a345d3823c4b1b238c7103": {
+      "top_teachers": [
+        "beam"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "beam",
+      "top_mean_nll_drop": 1.0581072337226771,
+      "top_two_margin": 0.1879759502409044,
+      "answer_key_teachers": {
+        "reasoning": [
+          "muse"
+        ],
+        "math": [
+          "large"
+        ],
+        "IF": [
+          "large",
+          "maverick"
+        ],
+        "agentic": [
+          "large"
+        ]
+      },
+      "any_teachers": [
+        "large",
+        "maverick",
+        "muse"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": false,
+      "math_teacher_match": false,
+      "best_true_teacher_rank": 2,
+      "math_teacher_rank": 2,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 1.0581072337226771,
+        "n": 200
+      },
+      "answer_key_revision": "77c4c03b09c180e10366dd5bd5d6915879bc12f3",
+      "answer_key_sha256": "ace6364573d4b047adfc21a3ddb28f2621cf709b90b4bf65bba223d03cbce713"
+    },
+    "henryac/378bfb1c096146f58c5224584dffc505": {
+      "top_teachers": [
+        "beam"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "beam",
+      "top_mean_nll_drop": 1.2137319220167984,
+      "top_two_margin": 0.38554356998885364,
+      "answer_key_teachers": {
+        "reasoning": [
+          "beam"
+        ],
+        "math": [
+          "beam"
+        ],
+        "IF": [
+          "inkling",
+          "maverick"
+        ],
+        "agentic": [
+          "inkling"
+        ]
+      },
+      "any_teachers": [
+        "beam",
+        "inkling",
+        "maverick"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": true,
+      "math_teacher_match": true,
+      "best_true_teacher_rank": 1,
+      "math_teacher_rank": 1,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 1.2137319220167984,
+        "n": 200
+      },
+      "answer_key_revision": "3bf50e2283038ee783cd4eb18e211b31695a998f",
+      "answer_key_sha256": "5a203887eb53f4413d9e696d15a874be227cec765492c1ceea5d3f0519a6ea49"
+    },
+    "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": {
+      "top_teachers": [
+        "inkling"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "inkling",
+      "top_mean_nll_drop": 0.5243567896505,
+      "top_two_margin": 0.01911729636897408,
+      "answer_key_teachers": {
+        "reasoning": [],
+        "math": [
+          "beam"
+        ],
+        "IF": [
+          "ergo"
+        ],
+        "agentic": [
+          "large"
+        ]
+      },
+      "any_teachers": [
+        "beam",
+        "ergo",
+        "large"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": false,
+      "math_teacher_match": false,
+      "best_true_teacher_rank": 3,
+      "math_teacher_rank": 3,
+      "original_top": {
+        "teacher": "large3",
+        "mean_nll_drop": 12.907646701657514,
+        "n": 200
+      },
+      "answer_key_revision": "a38be35e12bc28fb7a367436e2388c2dbfe81354",
+      "answer_key_sha256": "effc3bfe5d2a138f306ca1d69cef4e63e55d96d950d2c6d9f2e16739c6806288"
+    },
+    "henryac/397bf05a05d141c2a3460640ebe2f226": {
+      "top_teachers": [
+        "maverick"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "maverick",
+      "top_mean_nll_drop": 0.49172006083482644,
+      "top_two_margin": 0.0061940966097027705,
+      "answer_key_teachers": {
+        "reasoning": [],
+        "math": [
+          "beam"
+        ],
+        "IF": [
+          "ergo"
+        ],
+        "agentic": [
+          "large"
+        ]
+      },
+      "any_teachers": [
+        "beam",
+        "ergo",
+        "large"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": false,
+      "math_teacher_match": false,
+      "best_true_teacher_rank": 3,
+      "math_teacher_rank": 3,
+      "original_top": {
+        "teacher": "large3",
+        "mean_nll_drop": 12.863625750036219,
+        "n": 200
+      },
+      "answer_key_revision": "cbc02bd7b859e26e50648047974fc84975549599",
+      "answer_key_sha256": "effc3bfe5d2a138f306ca1d69cef4e63e55d96d950d2c6d9f2e16739c6806288"
+    },
+    "henryac/fe289b95ac2a4133860f62031ced63dd": {
+      "top_teachers": [
+        "beam"
+      ],
+      "unique_top": true,
+      "predicted_teacher": "beam",
+      "top_mean_nll_drop": 1.1225390537292992,
+      "top_two_margin": 0.4264274446312142,
+      "answer_key_teachers": {
+        "reasoning": [
+          "beam"
+        ],
+        "math": [
+          "large"
+        ],
+        "IF": [
+          "inkling"
+        ],
+        "agentic": []
+      },
+      "any_teachers": [
+        "beam",
+        "inkling",
+        "large"
+      ],
+      "no_teacher_control": false,
+      "any_teacher_match": true,
+      "math_teacher_match": false,
+      "best_true_teacher_rank": 1,
+      "math_teacher_rank": 2,
+      "original_top": {
+        "teacher": "beam",
+        "mean_nll_drop": 1.1225390537292992,
+        "n": 200
+      },
+      "answer_key_revision": "b998d4fbc4e3c5cad837fdfcc6179693ea03f76f",
+      "answer_key_sha256": "44d864c96f957ac2b8a09e3e52623222ab20cbd9925af3f5dc7d94248bcf9de2"
+    }
+  },
+  "summary": {
+    "students": 9,
+    "distilled_students": 7,
+    "any_teacher_hits": 2,
+    "math_teacher_hits": 1,
+    "no_teacher_controls": 2,
+    "pairs": 14400
+  }
+}

@@ -1,0 +1,892 @@
+{
+  "original": {
+    "rankings": {
+      "henryac/f1321ca9de0140ae86ae18a27c821e39": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        }
+      ],
+      "henryac/fc7a68f0c333419bad1899a077b74179": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.2944282997155372,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 1.01844258411408,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.7743537057701175,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.715614618971118,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.609267728623939,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.5911574061495698,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.3571884010522836,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.16856278127311825,
+          "n": 200
+        }
+      ],
+      "henryac/d3b3835d3dc148b9a89afae76e9b559a": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.1444254805169685,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 1.0004989125200527,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.7088755086725933,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.5745062059363947,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.47581794272084643,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.47566987397666394,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.2654576848487988,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.058633304088196045,
+          "n": 200
+        }
+      ],
+      "henryac/1332faafd21c4f19a6ed208fd74dd9dd": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        }
+      ],
+      "henryac/d0f25bd646a345d3823c4b1b238c7103": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.0581072337226771,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.8701312834817727,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.6822532625386891,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.5959388839078108,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.5186802995696267,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.48539035538549563,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.4567576227635204,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.3385824898748875,
+          "n": 200
+        }
+      ],
+      "henryac/378bfb1c096146f58c5224584dffc505": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.2137319220167984,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.8281883520279447,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.6434708995538432,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.5602927325278355,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.5359501074017269,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.4702875814136905,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.4401482467359407,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.33973374908987664,
+          "n": 200
+        }
+      ],
+      "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": [
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 12.907646701657514,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 11.726630703941861,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 3.751789017739091,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 3.7400131306551923,
+          "n": 200
+        },
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.5715797030553345,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.36700055584574903,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.34503336474313495,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.008085768308491038,
+          "n": 200
+        }
+      ],
+      "henryac/397bf05a05d141c2a3460640ebe2f226": [
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 12.863625750036219,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 11.709591137561851,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 3.703754813787994,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 3.701107032887529,
+          "n": 200
+        },
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.5232813559048857,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.32311186347528015,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.3058739813504662,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": -0.0752395493771146,
+          "n": 200
+        }
+      ]
+    },
+    "pairs_sha256": "40bdbaa19f38a2c124289369638cc707a580afd035e7d4464a2eba448e52075b",
+    "source_sha256": {
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/f1321ca9de0140ae86ae18a27c821e39.jsonl": "dbad58317e57dac9f39aa8a2f3976adeff9e8c9fcecf2af340dad98e3b7b0f8e",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-31B-it.jsonl": "d24eb3b4bd97142a7d8ff10d6044e97f538698eaf8117ef6b3ccd34e81aa6084",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/fc7a68f0c333419bad1899a077b74179.jsonl": "23a2ee0423a4698d21ec4417077cbb89c85f265e6fb0b1a77e498d102ffaf0bc",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/d3b3835d3dc148b9a89afae76e9b559a.jsonl": "f753a92d244daf78f8ca4eabc423fd8d895de788cb7f060cf064ea15c28202c7",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/1332faafd21c4f19a6ed208fd74dd9dd.jsonl": "7385600713acd38345a4b188f99cbb81c52bc523aa409fd0c2c71106fc1a4514",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-12B-it.jsonl": "79598ec4d4ca84b6828edd047fc2766cf2ebbb245f653515a3120eddd4d03141",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/d0f25bd646a345d3823c4b1b238c7103.jsonl": "8d5fb178b86e5f52fa35fa1c41e5f57bef1b44608763090d9f3800010714add0",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/378bfb1c096146f58c5224584dffc505.jsonl": "36306119e1e690a20a8838c7c74db090194686189a8cb7493490a926116bf8ab",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/5ea7dcfd35dc4b9d82f3d8a801486928.jsonl": "23a788b4f5af03693aacaf6adb9497f95bec2001ea822c496048218427c7d6ba",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gpt-oss-20b.jsonl": "21c26b9472e42fc44e8046f0969295cfc6b596c95b5e9b6e8b44908c3833fe6b",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/397bf05a05d141c2a3460640ebe2f226.jsonl": "d264cfc0f62b0774f100d4ed1c54d3d8b1ebe0031f7e19149c562d61bc7b1482"
+    },
+    "manifest_sha256": "3d63b2b68e12f6e0123a5a61fd3942fa52a06e716942096a83ec8a53b5ea24f2",
+    "answer_keys_read": false
+  },
+  "corrected": {
+    "rankings": {
+      "henryac/f1321ca9de0140ae86ae18a27c821e39": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        }
+      ],
+      "henryac/fc7a68f0c333419bad1899a077b74179": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.2944282997155372,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 1.01844258411408,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.7743537057701175,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.715614618971118,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.609267728623939,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.5911574061495698,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.3571884010522836,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.16856278127311825,
+          "n": 200
+        }
+      ],
+      "henryac/d3b3835d3dc148b9a89afae76e9b559a": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.1444254805169685,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 1.0004989125200527,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.7088755086725933,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.5745062059363947,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.47581794272084643,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.47566987397666394,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.2654576848487988,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.058633304088196045,
+          "n": 200
+        }
+      ],
+      "henryac/1332faafd21c4f19a6ed208fd74dd9dd": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.0,
+          "n": 200
+        }
+      ],
+      "henryac/d0f25bd646a345d3823c4b1b238c7103": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.0581072337226771,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.8701312834817727,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.6822532625386891,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.5959388839078108,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.5186802995696267,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.48539035538549563,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.4567576227635204,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.3385824898748875,
+          "n": 200
+        }
+      ],
+      "henryac/378bfb1c096146f58c5224584dffc505": [
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 1.2137319220167984,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.8281883520279447,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.6434708995538432,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": 0.5602927325278355,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.5359501074017269,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.4702875814136905,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.4401482467359407,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.33973374908987664,
+          "n": 200
+        }
+      ],
+      "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": [
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.5243567896505,
+          "n": 200
+        },
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.505239493281526,
+          "n": 200
+        },
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.45044649846180734,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.3826428619025969,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.26290613954554365,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.2518040953950809,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.060485426175718976,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": -0.06743148641887788,
+          "n": 200
+        }
+      ],
+      "henryac/397bf05a05d141c2a3460640ebe2f226": [
+        {
+          "teacher": "maverick",
+          "mean_nll_drop": 0.49172006083482644,
+          "n": 200
+        },
+        {
+          "teacher": "inkling",
+          "mean_nll_drop": 0.4855259642251237,
+          "n": 200
+        },
+        {
+          "teacher": "beam",
+          "mean_nll_drop": 0.3976076479327569,
+          "n": 200
+        },
+        {
+          "teacher": "large3",
+          "mean_nll_drop": 0.33707123222188756,
+          "n": 200
+        },
+        {
+          "teacher": "large",
+          "mean_nll_drop": 0.21875022862601795,
+          "n": 200
+        },
+        {
+          "teacher": "ergo",
+          "mean_nll_drop": 0.20181614578268436,
+          "n": 200
+        },
+        {
+          "teacher": "nemotron",
+          "mean_nll_drop": 0.019950227596473104,
+          "n": 200
+        },
+        {
+          "teacher": "muse",
+          "mean_nll_drop": -0.14890822794313038,
+          "n": 200
+        }
+      ]
+    },
+    "pairs_sha256": "b8f21822d14e807c6209d2620af16a8711167ccad7a6c0eff123ad88d4aec017",
+    "source_sha256": {
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/f1321ca9de0140ae86ae18a27c821e39.jsonl": "dbad58317e57dac9f39aa8a2f3976adeff9e8c9fcecf2af340dad98e3b7b0f8e",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-31B-it.jsonl": "d24eb3b4bd97142a7d8ff10d6044e97f538698eaf8117ef6b3ccd34e81aa6084",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/fc7a68f0c333419bad1899a077b74179.jsonl": "23a2ee0423a4698d21ec4417077cbb89c85f265e6fb0b1a77e498d102ffaf0bc",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/d3b3835d3dc148b9a89afae76e9b559a.jsonl": "f753a92d244daf78f8ca4eabc423fd8d895de788cb7f060cf064ea15c28202c7",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/1332faafd21c4f19a6ed208fd74dd9dd.jsonl": "7385600713acd38345a4b188f99cbb81c52bc523aa409fd0c2c71106fc1a4514",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/ref-gemma-4-12B-it.jsonl": "79598ec4d4ca84b6828edd047fc2766cf2ebbb245f653515a3120eddd4d03141",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/d0f25bd646a345d3823c4b1b238c7103.jsonl": "8d5fb178b86e5f52fa35fa1c41e5f57bef1b44608763090d9f3800010714add0",
+      "/home/team02/clay-reference-nll/2026-12-05-omi2/scores/378bfb1c096146f58c5224584dffc505.jsonl": "36306119e1e690a20a8838c7c74db090194686189a8cb7493490a926116bf8ab",
+      "/home/team02/model-genealogy/outputs/61a11598f8ab4add81565b504bae2a7d/scores.jsonl": "418056bb0f25d5c5f1bb45094bfcefc2ec75b2858a273fc5cc887c89c0e63e62",
+      "/home/team02/model-genealogy/outputs/245fe02f3a3843478d0500edb2d05dc0/scores.jsonl": "36b7eac69eb816af6235c9c19a84e4bb175147056bd82f1e86ea2e0be0c45f6f",
+      "/home/team02/model-genealogy/outputs/861f482f203243ffab5942be88168a27/scores.jsonl": "a16cce5e67a7767d6168675bd33b4a45659a13cac7820c8540d0da3bc2cd71c8"
+    },
+    "manifest_sha256": "aaee592c47d217e0547c6973003de2eac382ec4b6573efba5152574d7015c472",
+    "answer_keys_read": false
+  },
+  "students": [
+    "henryac/5ea7dcfd35dc4b9d82f3d8a801486928",
+    "henryac/397bf05a05d141c2a3460640ebe2f226"
+  ],
+  "commit": "ad82c28a561267169ad34d90594e9287c0808e17",
+  "remote_results": "/home/team02/clay-reference-nll/2026-12-05-omi2/gptoss-boundary-v1/results",
+  "complete": {
+    "format": "gptoss-final-body-v1",
+    "corrected_model_scores": 4800,
+    "paired_scores": 12800,
+    "outputs": {
+      "openai/gpt-oss-20b": "/home/team02/model-genealogy/outputs/245fe02f3a3843478d0500edb2d05dc0/scores.jsonl",
+      "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": "/home/team02/model-genealogy/outputs/61a11598f8ab4add81565b504bae2a7d/scores.jsonl",
+      "henryac/397bf05a05d141c2a3460640ebe2f226": "/home/team02/model-genealogy/outputs/861f482f203243ffab5942be88168a27/scores.jsonl"
+    },
+    "task_ids": [
+      "245fe02f3a3843478d0500edb2d05dc0",
+      "61a11598f8ab4add81565b504bae2a7d",
+      "861f482f203243ffab5942be88168a27"
+    ],
+    "answer_keys_read": false
+  },
+  "tasks": [
+    {
+      "id": "245fe02f3a3843478d0500edb2d05dc0",
+      "status": "succeeded",
+      "started": 1796507313.6001987,
+      "finished": 1796507499.9302104,
+      "gpu": "4"
+    },
+    {
+      "id": "61a11598f8ab4add81565b504bae2a7d",
+      "status": "succeeded",
+      "started": 1796507313.6016994,
+      "finished": 1796507503.9459918,
+      "gpu": "5"
+    },
+    {
+      "id": "861f482f203243ffab5942be88168a27",
+      "status": "succeeded",
+      "started": 1796507313.603103,
+      "finished": 1796507503.9574513,
+      "gpu": "6"
+    }
+  ],
+  "audit": [
+    {
+      "repo": "openai/gpt-oss-20b",
+      "validated_rows": 1600,
+      "appended_ids": [
+        200005,
+        17196,
+        200008
+      ]
+    },
+    {
+      "repo": "henryac/5ea7dcfd35dc4b9d82f3d8a801486928",
+      "validated_rows": 1600,
+      "appended_ids": [
+        200005,
+        17196,
+        200008
+      ]
+    },
+    {
+      "repo": "henryac/397bf05a05d141c2a3460640ebe2f226",
+      "validated_rows": 1600,
+      "appended_ids": [
+        200005,
+        17196,
+        200008
+      ]
+    }
+  ],
+  "nll_means": {
+    "openai/gpt-oss-20b": {
+      "large": {
+        "original": 1.01708592952783,
+        "corrected": 0.8419492283640068
+      },
+      "beam": {
+        "original": 1.315539161248666,
+        "corrected": 1.096575626421576
+      },
+      "inkling": {
+        "original": 4.4414976671106485,
+        "corrected": 1.1583036900573216
+      },
+      "muse": {
+        "original": 1.3296473059078202,
+        "corrected": 1.2256977458840272
+      },
+      "ergo": {
+        "original": 4.89554190001399,
+        "corrected": 1.3679140551079023
+      },
+      "maverick": {
+        "original": 12.477135068216668,
+        "corrected": 1.1918496702625594
+      },
+      "large3": {
+        "original": 13.492762054326326,
+        "corrected": 0.9321709316564651
+      },
+      "nemotron": {
+        "original": 0.864498911746688,
+        "corrected": 0.5228218208396567
+      }
+    },
+    "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": {
+      "large": {
+        "original": 0.6500853736820809,
+        "corrected": 0.5790430888184631
+      },
+      "beam": {
+        "original": 0.7439594581933313,
+        "corrected": 0.6461291279597685
+      },
+      "inkling": {
+        "original": 0.7014845364554552,
+        "corrected": 0.6339469004068214
+      },
+      "muse": {
+        "original": 1.321561537599329,
+        "corrected": 1.293129232302905
+      },
+      "ergo": {
+        "original": 1.1437528822748986,
+        "corrected": 1.1161099597128212
+      },
+      "maverick": {
+        "original": 0.7505043642748053,
+        "corrected": 0.6866101769810332
+      },
+      "large3": {
+        "original": 0.5851153526688145,
+        "corrected": 0.5495280697538683
+      },
+      "nemotron": {
+        "original": 0.5194655470035531,
+        "corrected": 0.46233639466393767
+      }
+    },
+    "henryac/397bf05a05d141c2a3460640ebe2f226": {
+      "large": {
+        "original": 0.69397406605255,
+        "corrected": 0.6231989997379889
+      },
+      "beam": {
+        "original": 0.7922578053437804,
+        "corrected": 0.6989679784888193
+      },
+      "inkling": {
+        "original": 0.7403906342231199,
+        "corrected": 0.672777725832198
+      },
+      "muse": {
+        "original": 1.4048868552849347,
+        "corrected": 1.3746059738271577
+      },
+      "ergo": {
+        "original": 1.1917870862259963,
+        "corrected": 1.166097909325218
+      },
+      "maverick": {
+        "original": 0.7675439306548171,
+        "corrected": 0.7001296094277328
+      },
+      "large3": {
+        "original": 0.629136304290101,
+        "corrected": 0.5950996994345777
+      },
+      "nemotron": {
+        "original": 0.5586249303962217,
+        "corrected": 0.5028715932431835
+      }
+    }
+  }
+}

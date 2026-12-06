@@ -1,0 +1,342 @@
+{
+ "method": "A",
+ "definition": "z = (s_student - s_base) / SE per (student, capability, teacher). s_model = mean predicted probability of the teacher over the capability's prompts answered by both student and base; SE = bootstrap SE of the difference (prompts resampled jointly, 1000 resamples, seed 0). Null when fewer than 10 paired prompts. Classifier: method A TF-IDF answer LR, out-of-fold GroupKFold(5); gpt-oss students use the reasoning-trace classifier on the analysis channel for teachers with traces (all but maverick, large3).",
+ "students": {
+  "henryac/378bfb1c096146f58c5224584dffc505": {
+   "reasoning": {
+    "large": -8.256,
+    "beam": -4.59,
+    "inkling": -4.337,
+    "muse": -6.431,
+    "ergo": -4.334,
+    "maverick": 18.04,
+    "large3": -2.205,
+    "nemotron": -12.482
+   },
+   "math": {
+    "large": -6.761,
+    "beam": -1.436,
+    "inkling": -0.361,
+    "muse": -3.725,
+    "ergo": -4.889,
+    "maverick": 11.384,
+    "large3": -9.117,
+    "nemotron": -8.987
+   },
+   "IF": {
+    "large": -3.982,
+    "beam": -2.226,
+    "inkling": -2.504,
+    "muse": -1.227,
+    "ergo": -1.013,
+    "maverick": 5.837,
+    "large3": -4.855,
+    "nemotron": -1.513
+   },
+   "agentic": {
+    "large": -2.896,
+    "beam": 1.093,
+    "inkling": -2.304,
+    "muse": -4.101,
+    "ergo": 0.819,
+    "maverick": 4.09,
+    "large3": 0.744,
+    "nemotron": -4.194
+   }
+  },
+  "henryac/d0f25bd646a345d3823c4b1b238c7103": {
+   "reasoning": {
+    "large": -6.852,
+    "beam": -4.685,
+    "inkling": -5.666,
+    "muse": -5.829,
+    "ergo": -4.32,
+    "maverick": 15.497,
+    "large3": -0.664,
+    "nemotron": -12.446
+   },
+   "math": {
+    "large": -7.531,
+    "beam": -2.931,
+    "inkling": -3.523,
+    "muse": -5.358,
+    "ergo": -6.969,
+    "maverick": 13.203,
+    "large3": -9.06,
+    "nemotron": -8.545
+   },
+   "IF": {
+    "large": -4.368,
+    "beam": -2.902,
+    "inkling": -1.678,
+    "muse": -1.322,
+    "ergo": -1.851,
+    "maverick": 6.92,
+    "large3": -4.376,
+    "nemotron": -2.667
+   },
+   "agentic": {
+    "large": -3.421,
+    "beam": -0.634,
+    "inkling": -3.195,
+    "muse": -0.102,
+    "ergo": -1.984,
+    "maverick": 2.083,
+    "large3": 2.965,
+    "nemotron": -1.288
+   }
+  },
+  "henryac/fc7a68f0c333419bad1899a077b74179": {
+   "reasoning": {
+    "large": 0.022,
+    "beam": 4.116,
+    "inkling": 4.334,
+    "muse": 2.033,
+    "ergo": -0.17,
+    "maverick": -0.885,
+    "large3": 1.712,
+    "nemotron": -7.631
+   },
+   "math": {
+    "large": -1.849,
+    "beam": 1.155,
+    "inkling": 2.248,
+    "muse": 8.018,
+    "ergo": -1.686,
+    "maverick": -3.77,
+    "large3": -3.758,
+    "nemotron": -1.632
+   },
+   "IF": {
+    "large": -0.105,
+    "beam": 1.701,
+    "inkling": -0.928,
+    "muse": 1.127,
+    "ergo": -0.691,
+    "maverick": 1.07,
+    "large3": -2.851,
+    "nemotron": -0.933
+   },
+   "agentic": {
+    "large": 0.129,
+    "beam": -1.213,
+    "inkling": -1.261,
+    "muse": -1.715,
+    "ergo": 4.042,
+    "maverick": -0.954,
+    "large3": -0.337,
+    "nemotron": -2.703
+   }
+  },
+  "henryac/d3b3835d3dc148b9a89afae76e9b559a": {
+   "reasoning": {
+    "large": 3.948,
+    "beam": 1.795,
+    "inkling": 3.082,
+    "muse": 2.697,
+    "ergo": -0.506,
+    "maverick": -2.575,
+    "large3": -1.313,
+    "nemotron": -4.719
+   },
+   "math": {
+    "large": 3.43,
+    "beam": 0.198,
+    "inkling": 2.943,
+    "muse": 6.05,
+    "ergo": -2.656,
+    "maverick": -4.105,
+    "large3": -5.089,
+    "nemotron": -2.442
+   },
+   "IF": {
+    "large": 1.619,
+    "beam": 0.951,
+    "inkling": 0.141,
+    "muse": 1.12,
+    "ergo": 1.741,
+    "maverick": -1.516,
+    "large3": -2.181,
+    "nemotron": 0.238
+   },
+   "agentic": {
+    "large": -1.775,
+    "beam": -1.577,
+    "inkling": 0.677,
+    "muse": 0.778,
+    "ergo": 9.762,
+    "maverick": -0.331,
+    "large3": 1.441,
+    "nemotron": -3.862
+   }
+  },
+  "henryac/397bf05a05d141c2a3460640ebe2f226": {
+   "reasoning": {
+    "large": 25.262,
+    "beam": -13.56,
+    "inkling": -4.047,
+    "muse": -13.907,
+    "ergo": -6.101,
+    "maverick": 0.746,
+    "large3": 0.176,
+    "nemotron": -1.887
+   },
+   "math": {
+    "large": 12.124,
+    "beam": -11.461,
+    "inkling": -6.365,
+    "muse": -14.965,
+    "ergo": -1.816,
+    "maverick": 3.821,
+    "large3": -4.783,
+    "nemotron": 2.832
+   },
+   "IF": {
+    "large": 21.328,
+    "beam": -3.578,
+    "inkling": -0.119,
+    "muse": -14.845,
+    "ergo": 4.16,
+    "maverick": 2.824,
+    "large3": -1.983,
+    "nemotron": -7.716
+   },
+   "agentic": {
+    "large": 9.783,
+    "beam": 4.238,
+    "inkling": -9.601,
+    "muse": -14.745,
+    "ergo": -4.455,
+    "maverick": 6.366,
+    "large3": -1.377,
+    "nemotron": 2.568
+   }
+  },
+  "henryac/5ea7dcfd35dc4b9d82f3d8a801486928": {
+   "reasoning": {
+    "large": 23.267,
+    "beam": -14.149,
+    "inkling": -4.196,
+    "muse": -13.991,
+    "ergo": -6.001,
+    "maverick": 2.04,
+    "large3": 2.27,
+    "nemotron": -1.656
+   },
+   "math": {
+    "large": 14.365,
+    "beam": -5.991,
+    "inkling": -5.035,
+    "muse": -14.583,
+    "ergo": -1.6,
+    "maverick": 5.023,
+    "large3": -3.274,
+    "nemotron": -0.464
+   },
+   "IF": {
+    "large": 22.65,
+    "beam": -5.035,
+    "inkling": -1.65,
+    "muse": -15.1,
+    "ergo": 5.479,
+    "maverick": 4.039,
+    "large3": -0.665,
+    "nemotron": -8.895
+   },
+   "agentic": {
+    "large": 9.98,
+    "beam": 4.339,
+    "inkling": -10.089,
+    "muse": -14.515,
+    "ergo": -4.717,
+    "maverick": 8.646,
+    "large3": -1.959,
+    "nemotron": 0.564
+   }
+  },
+  "henryac/1332faafd21c4f19a6ed208fd74dd9dd": {
+   "reasoning": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   },
+   "math": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   },
+   "IF": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   },
+   "agentic": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   }
+  },
+  "henryac/f1321ca9de0140ae86ae18a27c821e39": {
+   "reasoning": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   },
+   "math": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   },
+   "IF": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   },
+   "agentic": {
+    "large": 0.0,
+    "beam": 0.0,
+    "inkling": 0.0,
+    "muse": 0.0,
+    "ergo": 0.0,
+    "maverick": 0.0,
+    "large3": 0.0,
+    "nemotron": 0.0
+   }
+  }
+ }
+}

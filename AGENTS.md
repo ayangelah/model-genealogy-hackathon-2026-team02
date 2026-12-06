@@ -9,6 +9,18 @@
   configuration, and documentation together there; put reusable shared code in
   `src/genealogy/`. Use `src/experiments/example/` as the initial example.
 
+## GPU runtime estimates and lanes
+
+- Every new task config must include a positive `estimated_runtime_seconds`, estimated
+  by the submitting agent for total GPU reservation time including startup, model
+  loading, execution, and artifact writes. Use measured similar runs when available.
+- Estimates strictly below 3600 seconds may use any GPU (maximum 2 GPUs).
+  GPUs 0–1 are reserved exclusively for these short tasks. Estimates of 3600 seconds
+  or more may use only GPUs 2–7 (maximum 6 GPUs). Short tasks may borrow long-task
+  GPUs; long tasks may never borrow reserved short-task GPUs.
+- Existing queued tasks without estimates use the long-task lane. Running tasks
+  finish undisturbed. Estimates are scheduling hints, not automatic kill deadlines.
+
 ## GPU execution: task queue only
 
 - Route every GPU job through the shared SQLite task queue, including training,
@@ -44,7 +56,15 @@
 
 ## Model weights cache (shared team02 account)
 
-- Use one shared Hugging Face cache for all model weights. Before any download or
+- Student weights are pre-provisioned at `/var/cache/genealogy-hackathon/hub`.
+  Check the exact pinned snapshot there **before assuming a student is missing**.
+  `/home/team02/student-model-cache` is a discoverability symlink to that directory.
+  Load existing snapshots directly by absolute path, read-only; do not copy weights
+  into the other cache. `genealogy.model_cache.find_cached_snapshot` checks this
+  system cache first, then the shared HF cache, and verifies indexed shard presence.
+  Weights-only snapshots also need inspection for `weights-*.safetensors`; their
+  loader validates tensor coverage. Never infer a missing model solely from HF_HOME.
+- Use the shared Hugging Face cache for new downloads and reference models. Before any download or
   model load, set:
     export HF_HOME=/home/team02/hf-cache
 - Do not set HF_HOME, HF_HUB_CACHE or TRANSFORMERS_CACHE to any other path, and do

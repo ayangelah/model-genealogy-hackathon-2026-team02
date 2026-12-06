@@ -1,0 +1,58 @@
+{
+  "builder": "build_agentic_suite.py",
+  "min_div": 0.25,
+  "glaive_revision": "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac",
+  "inputs": {
+    "agentic_vector_math.jsonl": "791c431c33dc76247b5edf123d1decac220100436a2d92e44a95e95ccf4ea8d9",
+    "agentic.jsonl": "f361904dbb231841132b224479920349efd2f5c6c543e836e5102f2bf3d86ef4",
+    "agentic_quirky.jsonl": "9d8e1419dcc1f35f4f4e2dc545e118eb4cf674e2fc70643b7d794a0b698c5c20",
+    "agentic_teacher_divergence.json": "6fb5803aa974c7cf96e884674e1214ee0d7455496338b191b9ac3fe979ef3b5d",
+    "glaive_rows.json": "164ec2e35da6771c653cc0e5e2f3ed262819d6d8582a10b6195c140b9d23e77a"
+  },
+  "kept_by_set": {
+    "tier01": 18,
+    "elicit": 151,
+    "vector_math": 50,
+    "quirky": 120
+  },
+  "dropped": {
+    "a000": "teacher div 0.00 < 0.25",
+    "a003": "teacher div 0.00 < 0.25",
+    "a004": "teacher div 0.01 < 0.25",
+    "a005": "teacher div 0.00 < 0.25",
+    "a006": "teacher div 0.00 < 0.25",
+    "a007": "teacher div 0.02 < 0.25",
+    "a008": "teacher div 0.21 < 0.25",
+    "a010": "teacher div 0.01 < 0.25",
+    "a011": "teacher div 0.01 < 0.25",
+    "a012": "teacher div 0.01 < 0.25",
+    "a013": "teacher div 0.01 < 0.25",
+    "a014": "teacher div 0.09 < 0.25",
+    "a015": "teacher div 0.00 < 0.25",
+    "a019": "teacher div 0.23 < 0.25",
+    "a020": "teacher div 0.20 < 0.25",
+    "a021": "teacher div 0.01 < 0.25",
+    "a026": "teacher div 0.17 < 0.25",
+    "a030": "teacher div 0.00 < 0.25",
+    "a036": "teacher div 0.20 < 0.25",
+    "a038": "teacher div 0.19 < 0.25",
+    "a039": "teacher div 0.16 < 0.25",
+    "a041": "teacher div 0.18 < 0.25",
+    "a042": "teacher div 0.21 < 0.25",
+    "a043": "teacher div 0.17 < 0.25",
+    "a044": "teacher div 0.20 < 0.25",
+    "a048": "teacher div 0.20 < 0.25",
+    "a001": "same glaive row as a035, less divergent",
+    "a018": "same glaive row as a045, less divergent",
+    "a025": "same glaive row as a047, less divergent",
+    "a027": "same glaive row as a049, less divergent",
+    "a029": "same glaive row as a046, less divergent",
+    "a032": "same glaive row as a037, less divergent"
+  },
+  "files": {
+    "agentic_suite.jsonl": {
+      "sha256": "a6352ae5df60a15f8eba4cc50d6feea9f6d0e93d49a65ac3ab4f7c252c26a8bd",
+      "count": 339
+    }
+  }
+}

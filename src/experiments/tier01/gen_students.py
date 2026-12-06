@@ -1,10 +1,11 @@
 """Greedy generations for one local model on a prompt file; a task-queue script.
 
 Config JSON: {"repo", "revision", "label", "prompts": [abs paths], "max_new_tokens",
-"batch"}; writes <label>.jsonl and <label>.meta.json to $TASK_OUTPUT_DIR. Same
-decoding as the vector_math pilot (user message only, default chat template, greedy)
-so outputs pool with its corpus. Reads the shared cache
-offline and never writes to it.
+"batch", optional "hub_cache" (extra hub root searched first)}; writes
+<label>.jsonl and <label>.meta.json to $TASK_OUTPUT_DIR. Same decoding as the
+vector_math pilot (user message only, default chat template, greedy) so outputs
+pool with its corpus. Loads the pinned snapshot by absolute path, offline, and
+never writes to a cache.
 """
 
 import argparse
@@ -18,9 +19,18 @@ import torch  # noqa: E402
 import transformers  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
+from genealogy.model_cache import MODEL_CACHE_ROOTS, find_cached_snapshot  # noqa: E402
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", required=True)
 c = json.loads(Path(ap.parse_args().config).read_text())
+# optional extra read-only hub root, searched before the standard caches
+roots = [Path(c["hub_cache"])] if "hub_cache" in c else []
+snapshot = find_cached_snapshot(
+    c["repo"], c["revision"], roots=[*roots, *MODEL_CACHE_ROOTS]
+)
+if snapshot is None:
+    raise SystemExit(f"{c['repo']}@{c['revision']} not in any cache")
 max_new = c.get("max_new_tokens", 400)
 batch = c.get("batch", 16)
 
@@ -31,10 +41,10 @@ out = Path(os.environ["TASK_OUTPUT_DIR"])
 outp = out / f"{c['label']}.jsonl"
 print(f"{c['label']}: {len(prompts)} prompts to do", flush=True)
 if prompts:
-    cfg = AutoConfig.from_pretrained(c["repo"], revision=c["revision"])
+    cfg = AutoConfig.from_pretrained(snapshot)
     arch = (cfg.architectures or [""])[0]
     cls = getattr(transformers, arch, None) or AutoModelForCausalLM
-    tok = AutoTokenizer.from_pretrained(c["repo"], revision=c["revision"])
+    tok = AutoTokenizer.from_pretrained(snapshot)
     tok.padding_side = "left"
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
@@ -49,8 +59,7 @@ if prompts:
         extra["quantization_config"] = transformers.Mxfp4Config(dequantize=True)
     t0 = time.time()
     model = cls.from_pretrained(
-        c["repo"],
-        revision=c["revision"],
+        snapshot,
         dtype=torch.bfloat16,
         device_map={"": 0},
         use_kernels=False,
@@ -68,6 +77,7 @@ if prompts:
         json.dumps(
             dict(
                 c,
+                snapshot=str(snapshot),
                 architecture=arch,
                 decoding="greedy",
                 transformers=transformers.__version__,

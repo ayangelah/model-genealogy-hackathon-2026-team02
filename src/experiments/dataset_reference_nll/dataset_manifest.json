@@ -1,0 +1,91 @@
+[
+  {
+    "dataset": "bbh",
+    "category": "reasoning",
+    "source_dataset": "github:suzgunmirac/BIG-Bench-Hard",
+    "revision": "9ee07bd481feebf959a6b59d61ea57bdcf30964d",
+    "prompts": 200,
+    "sha256": "e3f9480da77a6debe88d7ae29974df0e53ca27d6e0bfe41a370ad5722d8c6a44",
+    "seed": 20261205,
+    "max_prompt_bytes": 1963,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Viewer API serves current snapshot; source main unchanged before/after; frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "strategyqa",
+    "category": "reasoning",
+    "source_dataset": "ChilleD/StrategyQA",
+    "revision": "705562638fe1d8ca6bb98c66fc8f94d45fda8c83",
+    "prompts": 200,
+    "sha256": "1ed2ae518147030903210342ee7e9741325f24c19a9b7e54b932d0585c1fb757",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "gsm8k",
+    "category": "math",
+    "source_dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "prompts": 200,
+    "sha256": "ed2517def6cc5ce141082ba1834aeb8cc8111e7fb9cf45462b4c0f7d26e93856",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "omi2",
+    "category": "math",
+    "source_dataset": "nvidia/OpenMathInstruct-2",
+    "revision": "469216e3f46f4dacf476b382e192485ea51a143e",
+    "prompts": 200,
+    "sha256": "8384f48bc38c33e9823fcaa4d1a572bd0e8cb9c69d5238125e24b104dffe87b4",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "ifeval",
+    "category": "IF",
+    "source_dataset": "google/IFEval",
+    "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84",
+    "prompts": 200,
+    "sha256": "c1cbd7b2588efa202a9b337c549cf2152b679e07f26c439f66880a758009796a",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "tuluif",
+    "category": "IF",
+    "source_dataset": "allenai/tulu-3-sft-personas-instruction-following",
+    "revision": "fe0c7d350c9b4542b8d829a6f1daa1c259f0ba0e",
+    "prompts": 200,
+    "sha256": "38c41b30af838500abca622f0fbf1cd75f04fc996350b17048de36b6c67ed7e3",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "glaive",
+    "category": "agentic",
+    "source_dataset": "glaiveai/glaive-function-calling-v2",
+    "revision": "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac",
+    "prompts": 200,
+    "sha256": "2d744a970985f919da8ebce31e1b82676cfac8ed4ededda7dcc97c2a58abbeb0",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  },
+  {
+    "dataset": "toolbench",
+    "category": "agentic",
+    "source_dataset": "tuandunghcmut/toolbench-v1",
+    "revision": "36de9b189753ad5de276181974f97df15e8c3202",
+    "prompts": 200,
+    "sha256": "841645351b90ed4df078731a7d3bf4edf7fdbea745e79983a13cdbaaeb11af9d",
+    "seed": 20261205,
+    "selection": "BBH balanced across configs; others shuffled ten spread windows; deduplicated prompts; max 24000 UTF-8 bytes",
+    "viewer_revision_caveat": "Frozen prompt bytes authoritative"
+  }
+]

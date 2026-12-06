@@ -101,7 +101,11 @@ class RestartTests(unittest.TestCase):
 
     def enqueue(self, wait=False):
         return self.queue.enqueue(
-            self.repo, "HEAD", "task.py", {"wait": wait}, [sys.executable]
+            self.repo,
+            "HEAD",
+            "task.py",
+            {"wait": wait, "estimated_runtime_seconds": 120},
+            [sys.executable],
         )
 
     def command(self, backend="process"):

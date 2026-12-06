@@ -1,0 +1,887 @@
+{
+  "observed_at": "2026-12-05 16:34 PST",
+  "datasets": [
+    [
+      "bbh",
+      "Reasoning",
+      "Passed",
+      "8 succeeded"
+    ],
+    [
+      "strategyqa",
+      "Reasoning",
+      "Passed",
+      "8 cancelled"
+    ],
+    [
+      "omi2",
+      "Math",
+      "Passed",
+      "7 succeeded"
+    ],
+    [
+      "gsm8k",
+      "Math",
+      "Passed",
+      "7 cancelled"
+    ],
+    [
+      "ifeval",
+      "Instruction following",
+      "Passed",
+      "5 succeeded, 2 running"
+    ],
+    [
+      "tuluif",
+      "Instruction following",
+      "Passed",
+      "7 cancelled"
+    ],
+    [
+      "glaive",
+      "Tool use",
+      "Passed",
+      "4 running, 3 queued"
+    ],
+    [
+      "toolbench",
+      "Tool use",
+      "OOM on 6,677-token example",
+      "Not submitted"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "10b2a891ea09475db292714b6a075441",
+      "stage": "pilot",
+      "dataset": "bbh",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 16.451931196999794,
+        "peak_memory_gib": 59.05834627151489,
+        "unclipped_grad_norm": 17.966699600219727,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "d04c63f40a664f88bfcdd45efb7434f3",
+      "stage": "pilot",
+      "dataset": "strategyqa",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 12.898593527999765,
+        "peak_memory_gib": 54.333805561065674,
+        "unclipped_grad_norm": 1.7394444942474365,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "b73fd65359f54eb4bc242e250020306f",
+      "stage": "pilot",
+      "dataset": "gsm8k",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 15.48916341199947,
+        "peak_memory_gib": 55.57948923110962,
+        "unclipped_grad_norm": 1.2028989791870117,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "e668ad59372a4cadbe7f823648b13d9f",
+      "stage": "pilot",
+      "dataset": "omi2",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 16.562003511000512,
+        "peak_memory_gib": 58.961771965026855,
+        "unclipped_grad_norm": 1.2439056634902954,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "89f990f7e9db413f989c53d3665d683e",
+      "stage": "pilot",
+      "dataset": "ifeval",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 17.291849924000417,
+        "peak_memory_gib": 55.36997365951538,
+        "unclipped_grad_norm": 1.2860949039459229,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "d9fc2eec3d414b5e9a245d54ecdb7b2a",
+      "stage": "pilot",
+      "dataset": "tuluif",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 15.39977820400236,
+        "peak_memory_gib": 56.23342704772949,
+        "unclipped_grad_norm": 1.540517807006836,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "44b8893f5b544bfb9ba256c9f3263a29",
+      "stage": "pilot",
+      "dataset": "glaive",
+      "teacher": null,
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "pilot",
+        "passed": true,
+        "effective_batch": 16,
+        "longest_batch_seconds": 10.22472738900251,
+        "peak_memory_gib": 47.01803684234619,
+        "unclipped_grad_norm": 2.388597011566162,
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    },
+    {
+      "id": "d3b3750f35454189acb667aea2b0772c",
+      "stage": "pilot",
+      "dataset": "toolbench",
+      "teacher": null,
+      "status": "failed",
+      "error": "script exited with status 1",
+      "result": null
+    },
+    {
+      "id": "97789963c4124ae497041419eed8ec85",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "large",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "large",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "0ad334005fc4a65ef91e78152d98fb1fa74138ee591fd2d4ca4622b19cbb39dc",
+        "elapsed_seconds": 125.99917991099937
+      }
+    },
+    {
+      "id": "3d19f2ed42eb4d7c8ee5cdd0e9e69dfb",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "beam",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "beam",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "7b73e24b044d846bb330bc909c74dfefd5967fb0fe1b72806091fa6d3b054b37",
+        "elapsed_seconds": 98.94276503500078
+      }
+    },
+    {
+      "id": "7e2585cae1d640319c4818113cba02de",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "inkling",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "inkling",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "c0d0d51abe58b9e5bf226475bad51ac8a5d1201a4897fa23fac0982b1eee63d7",
+        "elapsed_seconds": 98.6293762230016
+      }
+    },
+    {
+      "id": "9711990b6d6c438f8b374263dbc3e7ed",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "muse",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "muse",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "fac87b857d602a305d3123d37050a30af2ee87646c5b8c9b0da090271141e9a5",
+        "elapsed_seconds": 117.61630385600074
+      }
+    },
+    {
+      "id": "a143f31351844a019195690d67b62e9c",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "ergo",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "ergo",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "471fb9dfbf9f426aceffef11dbb8d56fc01d2ca14ce885abfa9b1342e516ac4e",
+        "elapsed_seconds": 94.16816932000074
+      }
+    },
+    {
+      "id": "b3a206972fc84fcbb1e876e779e6518e",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "maverick",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "maverick",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "43d2438b741a6d0569788d5c3d9a024a416b05544ae1fbec58b956b7e2665cd5",
+        "elapsed_seconds": 87.99560631799977
+      }
+    },
+    {
+      "id": "1a08da6ee356482e98c18fbbcc1d7c52",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "large3",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "large3",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "a21def58df0cc1b1f088c17ad6f783fd07bb927ca2f2d0dd9a7b19bc20c8eff6",
+        "elapsed_seconds": 99.30035088099976
+      }
+    },
+    {
+      "id": "cffeeaa4fb7d43d39e2d3a74b16fbdfc",
+      "stage": "train",
+      "dataset": "bbh",
+      "teacher": "nemotron",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "nemotron",
+        "dataset": "bbh",
+        "steps": 15,
+        "checkpoint_sha256": "9a82b6a9b74773294cd750b5ac576de4a8116f8f10e054439031bef2d1875a47",
+        "elapsed_seconds": 103.73023324500173
+      }
+    },
+    {
+      "id": "efcaa7c2ed334cd1862e6ad351e9bd1f",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "large",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "49c96f1bfcdb4908af4de15886d21793",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "beam",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "df070c6359b249e98cb9c0eebc7d8511",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "inkling",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "97c15dff89634361900b5b5f498c9748",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "muse",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "bd5f1f643877404e9da27e0e3fe75cc9",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "ergo",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "fe7d808b2bc0478dbded6728c61cbb5c",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "maverick",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "b2bf8d4023ce4cfeb74040d7aa956100",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "large3",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "a607fac822bc48afa8dc78db6e72f618",
+      "stage": "train",
+      "dataset": "strategyqa",
+      "teacher": "nemotron",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "1afa58f5227e48e8bb52f71dd454c914",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "large",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "0dd9f843fc5a4e1da6348e41e3c7f3b3",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "beam",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "091fb65949a044a8be3e8a801e965f40",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "inkling",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "cc1918725fb9406dbdcb3ba70b38c916",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "muse",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "c507025903f6458696c1d86f5e0aaad2",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "ergo",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "43bdd3ab6bbd4cc3a00ddf887e2bfeeb",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "maverick",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "c5d16bd87dd348328e87b9d1a3b6d03f",
+      "stage": "train",
+      "dataset": "gsm8k",
+      "teacher": "nemotron",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "37ea70cd85aa428180b11ce609dfe972",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "large",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "large",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "7de1f29f0f901d24073b0ba400a8dec5451c398ae5c37dd925afbfb6607fe760",
+        "elapsed_seconds": 121.0138847240014
+      }
+    },
+    {
+      "id": "6cd1b9fe1f264f7ea4e8a293037158dd",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "beam",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "beam",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "82f6b7b38b87c680fd1533026a518d70ff62d2a7844834852f07ba0d19269a19",
+        "elapsed_seconds": 111.9102745559976
+      }
+    },
+    {
+      "id": "2ad5f5f4f59d4ffcb7e3a7d381d72a10",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "inkling",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "inkling",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "7c9795c51d7d9ad46ae3adfce936d38b54eef4038b0e72885b2b158cf160a3f5",
+        "elapsed_seconds": 120.32481801600079
+      }
+    },
+    {
+      "id": "21742a6917ca425f8d13719e486f9840",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "muse",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "muse",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "bbbae1d83f591f1fdebc5951b1eddb8083340a5148f7e15aeb2519695feeb2c6",
+        "elapsed_seconds": 140.03754268400007
+      }
+    },
+    {
+      "id": "2b27e133945d4208b84c3f2a9bf9c894",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "ergo",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "ergo",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "d70009026ee17a2266b45256cb6cabf15ce353f98b321004f550867925ca9216",
+        "elapsed_seconds": 117.5115738070017
+      }
+    },
+    {
+      "id": "6d72547ce99c46bb927f282915d5a263",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "maverick",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "maverick",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "3d114be6def7c493b633dc635d9532c974ca453af7fd7121be0243b53ab48550",
+        "elapsed_seconds": 98.24053753399858
+      }
+    },
+    {
+      "id": "05535711b3564d899236498518d00c72",
+      "stage": "train",
+      "dataset": "omi2",
+      "teacher": "nemotron",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "nemotron",
+        "dataset": "omi2",
+        "steps": 15,
+        "checkpoint_sha256": "ed1bf03dc486ab779a1e7abb49f9bbb5513a24de9ee18f258f9e3721088fd76e",
+        "elapsed_seconds": 122.54748613500124
+      }
+    },
+    {
+      "id": "46e567e93eec4d51a0e1b00120d1eb87",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "large",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "large",
+        "dataset": "ifeval",
+        "steps": 15,
+        "checkpoint_sha256": "0c36222f12eb788cf534c656ae99f1995ec20302743d926e83bd030c928e407f",
+        "elapsed_seconds": 158.77166359900002
+      }
+    },
+    {
+      "id": "1e10e9f6fce049c1816a2fa4f6c0dad9",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "beam",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "beam",
+        "dataset": "ifeval",
+        "steps": 15,
+        "checkpoint_sha256": "c0eac3847b96f9a6a866c30f93d40a758fb03c3fe23de07e5677efcc790e023b",
+        "elapsed_seconds": 112.12198294900008
+      }
+    },
+    {
+      "id": "0b2ccd33f92040b1a76d1dc9ea54b72c",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "inkling",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "inkling",
+        "dataset": "ifeval",
+        "steps": 15,
+        "checkpoint_sha256": "3288bd5606ec0f898fa4dd6701d4ba6043ea3c1957b71f7d19e4342ff3bcad84",
+        "elapsed_seconds": 119.91187670200088
+      }
+    },
+    {
+      "id": "ca0baf6d6557441a81e2a69a1b0599be",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "muse",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "muse",
+        "dataset": "ifeval",
+        "steps": 15,
+        "checkpoint_sha256": "c7d436f20777e19461a82f9191f003a4cfb23a47970949c0842f1f9151586082",
+        "elapsed_seconds": 134.23177819199918
+      }
+    },
+    {
+      "id": "f2aaae0e62fb45f394f714473563cdc4",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "ergo",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "trained",
+        "teacher": "ergo",
+        "dataset": "ifeval",
+        "steps": 15,
+        "checkpoint_sha256": "b1822bb90a49fd98b5fa56cce7dcee827d33439013cc5bf242868f90f3a6f607",
+        "elapsed_seconds": 136.72207092100143
+      }
+    },
+    {
+      "id": "411f2571fa5b43f49161854f66e2e86f",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "maverick",
+      "status": "running",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "b114e98689f0438b8b57982d26b6fe10",
+      "stage": "train",
+      "dataset": "ifeval",
+      "teacher": "nemotron",
+      "status": "running",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "2517c9bee0b740409ece6448db7b6883",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "large",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "e1824f7bf05a4cb0be176b29095913e7",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "beam",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "9e3b105754804c14940b1429ba70df59",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "inkling",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "db69773e64614c78b803a85117d16f4a",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "muse",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "0c37c6f166ab4326bc143dfe9176642f",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "ergo",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "2d45fd9350504a238c46967c8aa045ab",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "maverick",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "7831ca46e15c43e98f8bc8ed3c412e0c",
+      "stage": "train",
+      "dataset": "tuluif",
+      "teacher": "nemotron",
+      "status": "failed",
+      "error": "Cancelled by user: keep one dataset per category",
+      "result": null
+    },
+    {
+      "id": "25eb59b49d254aeea7c95b076bfae48d",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "large",
+      "status": "running",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "7d4f244ecfdf489d9be6398463710baf",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "beam",
+      "status": "running",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "593bab1de890411bb931953e3c4afdc2",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "inkling",
+      "status": "running",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "286be1a591314891bbe70d9a40e61eb1",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "muse",
+      "status": "running",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "1c02d21af3aa4709abf50f8ee6247a4f",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "ergo",
+      "status": "queued",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "d5c6c98215fd4ec2825fa7f15a7b8aee",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "maverick",
+      "status": "queued",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "e53e11df0c2b416d8df8f876eaef60b9",
+      "stage": "train",
+      "dataset": "glaive",
+      "teacher": "nemotron",
+      "status": "queued",
+      "error": null,
+      "result": null
+    },
+    {
+      "id": "d446aa121b914d09a8f075b3894ac6e1",
+      "stage": "sweep",
+      "dataset": "bbh",
+      "teacher": "large",
+      "status": "succeeded",
+      "error": null,
+      "result": {
+        "stage": "sweep",
+        "complete": true,
+        "results": [
+          {
+            "workload": "representative",
+            "microbatch": 1,
+            "effective_batch": 16,
+            "seconds": 8.378193864999048,
+            "examples_per_second": 1.9097194762754297,
+            "supervised_tokens_per_second": 814.1372842296691,
+            "peak_memory_gib": 30.842678546905518,
+            "loss": 1.4609647020697594,
+            "gradient_relative_l2": 0.0,
+            "agreement_passed": true,
+            "status": "ok"
+          },
+          {
+            "workload": "representative",
+            "microbatch": 2,
+            "effective_batch": 16,
+            "seconds": 2.7571804269973654,
+            "examples_per_second": 5.8030297340476835,
+            "supervised_tokens_per_second": 2473.904113496203,
+            "peak_memory_gib": 38.68856906890869,
+            "loss": 1.4609647244215012,
+            "gradient_relative_l2": 0.005180499516427517,
+            "agreement_passed": true,
+            "status": "ok"
+          },
+          {
+            "workload": "representative",
+            "microbatch": 4,
+            "effective_batch": 16,
+            "seconds": 2.285235005998402,
+            "examples_per_second": 7.001468101968673,
+            "supervised_tokens_per_second": 2984.81337022052,
+            "peak_memory_gib": 55.01769685745239,
+            "loss": 1.4609647393226624,
+            "gradient_relative_l2": 0.006345849018543959,
+            "agreement_passed": true,
+            "status": "ok"
+          },
+          {
+            "workload": "representative",
+            "microbatch": 8,
+            "status": "oom",
+            "seconds": 0.37212418200215325,
+            "peak_memory_gib": 77.8106689453125
+          },
+          {
+            "workload": "longest",
+            "microbatch": 1,
+            "effective_batch": 16,
+            "seconds": 14.278063343997928,
+            "examples_per_second": 1.120600155253263,
+            "supervised_tokens_per_second": 2291.5572799832194,
+            "peak_memory_gib": 58.151447772979736,
+            "loss": 1.3590906597673893,
+            "gradient_relative_l2": 0.0,
+            "agreement_passed": true,
+            "status": "ok"
+          },
+          {
+            "workload": "longest",
+            "microbatch": 2,
+            "status": "oom",
+            "seconds": 0.4309137140007806,
+            "peak_memory_gib": 77.5602707862854
+          }
+        ],
+        "activation_checkpointing": {
+          "backbone": false,
+          "head": false
+        }
+      }
+    }
+  ]
+}

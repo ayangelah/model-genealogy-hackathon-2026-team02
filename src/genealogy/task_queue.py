@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import math
 import os
 import re
 import signal
@@ -38,6 +39,12 @@ DEFAULT_DATABASE = Path(
 )
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS experiment_priorities (
+    experiment_root TEXT PRIMARY KEY,
+    priority INTEGER NOT NULL,
+    approval TEXT NOT NULL,
+    updated REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS host_telemetry (
     host TEXT PRIMARY KEY,
     payload TEXT NOT NULL
@@ -70,6 +77,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS gpu_reservation
 """
 
 
+def validate_estimate(config: dict) -> None:
+    seconds = config.get("estimated_runtime_seconds")
+    if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError("estimated_runtime_seconds must be a positive finite number")
+    capacity = 2 if seconds < 3600 else 6
+    count = config.get("gpu_count", 1)
+    if type(count) is not int or not 1 <= count <= capacity:
+        raise ValueError(f"gpu_count must be between 1 and {capacity} for this lane")
+
+
+def is_fast(config: dict) -> bool:
+    seconds = config.get("estimated_runtime_seconds")
+    return type(seconds) in (int, float) and 0 < seconds < 3600
+
+
 class Queue:
     def __init__(self, database: Path):
         self.database = database.resolve()
@@ -100,6 +122,21 @@ class Queue:
         finally:
             db.close()
 
+    def set_experiment_priority(
+        self, experiment_root: str, priority: int, approval: str
+    ):
+        """Explicit operator ordering rule; covers present and future queued tasks."""
+        if not experiment_root or type(priority) is not int or not approval.strip():
+            raise ValueError("Experiment, integer priority, and approval are required")
+        with self.connect() as db:
+            db.execute(
+                "INSERT INTO experiment_priorities VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(experiment_root) DO UPDATE SET "
+                "priority=excluded.priority, approval=excluded.approval, "
+                "updated=excluded.updated",
+                (experiment_root, priority, approval, time.time()),
+            )
+
     def enqueue(
         self,
         repo: Path,
@@ -109,6 +146,10 @@ class Queue:
         runner: list[str],
         github_user: str | None = None,
     ) -> str:
+        validate_estimate(config)
+        gpu_count = config.get("gpu_count", 1)
+        if type(gpu_count) is not int or not 1 <= gpu_count <= 8:
+            raise ValueError("gpu_count must be an integer between 1 and 8")
         if github_user is not None and not re.fullmatch(
             r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", github_user
         ):
@@ -149,6 +190,8 @@ class Queue:
         worker: str,
         outputs: Path,
         executor: dict | None = None,
+        available_gpus: list[str] | None = None,
+        fast_gpus: list[str] | None = None,
     ) -> dict | None:
         with self.connect() as db:
             # Avoid taking the writer lock for every idle GPU every poll. This is
@@ -161,25 +204,49 @@ class Queue:
             ):
                 return None
             db.execute("BEGIN IMMEDIATE")
-            busy = db.execute(
-                "SELECT 1 FROM tasks WHERE host = ? AND gpu = ? AND status = 'running'",
-                (host, gpu),
-            ).fetchone()
-            if busy:
+            reserved = {
+                device
+                for row in db.execute(
+                    "SELECT gpu FROM tasks WHERE host = ? AND status = 'running'",
+                    (host,),
+                )
+                for device in row["gpu"].split(",")
+            }
+            if gpu in reserved:
                 return None
-            task = db.execute(
+            pending = db.execute(
                 "SELECT * FROM tasks WHERE status = 'queued' "
-                "ORDER BY created, id LIMIT 1"
-            ).fetchone()
+                "ORDER BY COALESCE((SELECT priority FROM experiment_priorities "
+                "WHERE experiment_root=json_extract(tasks.config, "
+                "'$.experiment_root')), 0) DESC, created, id"
+            ).fetchall()
+            candidates = list(dict.fromkeys([gpu, *(available_gpus or [])]))
+            task = None
+            for candidate in pending:
+                config = json.loads(candidate["config"])
+                slow = fast_gpus is not None and not is_fast(config)
+                if slow and gpu in fast_gpus:
+                    continue
+                free = [
+                    device for device in candidates
+                    if device not in reserved
+                    and (not slow or device not in fast_gpus)
+                ]
+                count = config.get("gpu_count", 1)
+                if len(free) < count:
+                    return None
+                task = candidate
+                break
             if task is None:
                 return None
+            assigned = ",".join(free[:count])
             db.execute(
                 "UPDATE tasks SET status = 'running', started = ?, host = ?, gpu = ?, "
                 "worker = ?, output_dir = ?, executor = ? WHERE id = ?",
                 (
                     time.time(),
                     host,
-                    gpu,
+                    assigned,
                     worker,
                     str(outputs.resolve() / task["id"]),
                     json.dumps(executor) if executor else None,
@@ -269,12 +336,19 @@ def controller(
     poll: float,
     once: bool = False,
     executor: str = "process",
+    fast_gpus: list[str] | None = None,
 ):
     """Schedule and reconcile durable executors; shutdown leaves tasks running."""
     if not gpus or len(set(gpus)) != len(gpus) or poll <= 0:
         raise ValueError("provide distinct GPUs and a positive poll interval")
     if executor not in ("process", "systemd"):
         raise ValueError("unknown executor backend")
+    if fast_gpus is not None and (
+        len(fast_gpus) != 2
+        or len(set(fast_gpus)) != 2
+        or not set(fast_gpus) < set(gpus)
+    ):
+        raise ValueError("fast_gpus must contain two distinct GPUs from --gpus")
     stop = threading.Event()
     controller_id = uuid.uuid4().hex
     attempted: set[str] = set()
@@ -318,7 +392,11 @@ def controller(
                             )
                     except Exception as exc:
                         executors.notice(task, f"reconciliation blocked: {exc}")
-                reserved = {task["gpu"] for task in queue.running(host)}
+                reserved = {
+                    device
+                    for task in queue.running(host)
+                    for device in task["gpu"].split(",")
+                }
                 for gpu in gpus:
                     if stop.is_set():
                         break
@@ -332,9 +410,26 @@ def controller(
                         continue
                     skipped.pop(gpu, None)
                     attempted.add(gpu)
-                    task = queue.claim(host, gpu, controller_id, outputs, spec)
+                    available = [
+                        device
+                        for device in gpus
+                        if device not in reserved
+                        and not (once and device in attempted and device != gpu)
+                        and telemetry.gpu_unavailable_reason(device) is None
+                    ]
+                    task = queue.claim(
+                        host,
+                        gpu,
+                        controller_id,
+                        outputs,
+                        spec,
+                        available_gpus=available,
+                        fast_gpus=fast_gpus,
+                    )
                     if task is not None:
-                        print(f"{task['id']} -> GPU {gpu}", flush=True)
+                        reserved.update(task["gpu"].split(","))
+                        attempted.update(task["gpu"].split(","))
+                        print(f"{task['id']} -> GPU {task['gpu']}", flush=True)
                         # The next pass launches from the durable claim. If the
                         # controller exits now, its replacement resumes that step.
                 if once and not queue.running(host):
@@ -384,6 +479,9 @@ def main():
     run.add_argument(
         "--gpus", required=True, help="Comma-separated GPU UUIDs or indices"
     )
+    run.add_argument(
+        "--fast-gpus", help="Two reserved GPUs for estimates under 3600 seconds"
+    )
     run.add_argument("--outputs", type=Path, default=Path("outputs"))
     run.add_argument(
         "--workspaces",
@@ -420,6 +518,8 @@ def main():
         configs = [json.loads(path.read_text()) for path in args.config]
         if not all(isinstance(config, dict) for config in configs):
             parser.error("configs must be JSON objects")
+        for config in configs:
+            validate_estimate(config)
         # Resolve once so a moving branch cannot split a submitted batch.
         sha = git(
             args.repo,
@@ -447,6 +547,7 @@ def main():
             args.poll,
             args.once,
             args.executor,
+            args.fast_gpus.split(",") if args.fast_gpus else None,
         )
     elif args.command == "list":
         print(json.dumps(queue.tasks(), indent=2))

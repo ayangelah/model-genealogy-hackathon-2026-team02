@@ -1,0 +1,25 @@
+{
+  "cancelled_pilot_ids": [
+    "ab39c32bd23d4450899103735d301975",
+    "842c66fac3ca44df997e1ed48823b4d1",
+    "e41472f8e2954521ad2449c3d1f0c1d5",
+    "36151c3f505b41749137052526dd1328",
+    "c9bad39dd49248d894b1bbaa93686cb2",
+    "7d509a34e768486eb624aa618744bb07",
+    "ec8257129939410dbf3ea3062dfdf0d1",
+    "ef68e76be259453eb16eede756d0bacc"
+  ],
+  "pilots": [
+    {
+      "id": "76744215ce104ab39dac910644ef921d",
+      "name": "catshadow-g31-correctness"
+    },
+    {
+      "id": "cae0d381a18d433c96aadfc0e11d0fa4",
+      "name": "catshadow-oss20-correctness"
+    }
+  ],
+  "planned_training": 64,
+  "commit": "5bdbb3107e0dde688b1f949e9216dcb059aaa587",
+  "continuation": "active"
+}

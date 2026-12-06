@@ -17,6 +17,7 @@ def load_weights_only(target, config, max_memory):
         / "snapshots"
         / target["revision"]
     )
+    snapshot = Path(target.get("snapshot_path", str(snapshot)))
     if not snapshot.is_dir():
         raise FileNotFoundError("Pinned student snapshot is absent from shared cache")
     with init_empty_weights():

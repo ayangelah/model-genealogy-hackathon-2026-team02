@@ -120,6 +120,116 @@ OpenRouter spend for tier01: $0.22 for the agentic teacher answers. The pilot co
 - Scores rank methods on nine public students and say little about the private split.
 - No probe method was run on private students. In the proposed payload (`predictions/proposed_submission.json`), a private student whose weights equal its base (de732cc1, from a teammate's weight-delta table; numeric deltas only, no answer-key fields) gets 0.02, and the other 33 get 0.283 (the gate-only rule, which scored 62.30 on public).
 
+
+## Tier 2 teacher attribution (tier2, 2026-12-05)
+
+Same nine public students, same dry-run script, dry runs only (no official submission).
+"Gated 0.22" means 0.22 in every cell, with 0.02 on the two base-identical students; it scores 62.39.
+
+| Method | Best public score | Per capability (method on one capability, gated 0.22 elsewhere): R / M / IF / A | GPU-hours | API cost |
+|---|---:|---|---:|---:|
+| G: logit KL to teacher top-20 (`logit_kl_family`) | 65.56 | 64.43 / 63.44 / 65.80 / 61.49 | 0.6 | $1.66 |
+| H: functional fingerprint, LLM DNA style (`llm_dna`) | 64.21 | 64.54 / 62.58 / 66.24 / 62.38 | 1.9 (private-student generations; embedding on server CPU) | $0 |
+| I: WARP weight-space mixture | not run: no signal at the gate | true-teacher rank among 8: 3.0 / 2.3 / 2.25 / 4.3 (chance 4.5), learnability-confounded | 1.4 (gate run plus 4 full runs never used) | $0 |
+| Tier 1 ensemble, mean of A–F (rebuilt) | 64.08 | 64.53 / 63.26 / 65.40 / 63.53 | | |
+| **IF = mean(G, H); gated 0.22 elsewhere (`ens_IF_GH`)** | **66.30** | | | |
+| IF = mean(Tier 1, G, H); gated 0.22 elsewhere (`ens_IF_TGH`) | 66.07 | | | |
+
+Per-method notes are in `notes/logit_kl.md`, `notes/llm_dna.md` and `notes/warp.md`, the
+combiner is `src/experiments/tier2_ensemble/combine.py`, and every dry run is logged in
+`notes/results.md`.
+
+**Gains across capabilities don't add up.** Each capability alone beats gated 0.22, yet
+all four together barely beat the best single capability. For the Tier 1 ensemble, the
+per-capability gains sum to +7.1 while all four together give +1.7. Per student, for
+378bfb1c, each capability alone adds 5 to 10 points and all four together add 9.2. So
+the hidden score is not a sum of independent cell losses. Two simple fixes don't
+recover it: one probability per teacher across capabilities (63.99–64.05), and shrinking
+the full ensemble toward 0.22 (64.15, 63.59).
+
+**Combinations tried** (all averaged across every capability): Tier 1 + G 64.95,
+Tier 1 + G + H 64.78, G + H 64.84, G with IF = mean(G, H) 65.76. Each scores below
+the best single method. Restricting to IF is the only change that helps:
+`ens_IF_GH` reaches 66.30 and beats gated 0.22 on 5 of 6 trained public students
+(+6.1, +7.2, +8.1, +10.9, +0.5; fc7a68f0 −0.6). That gain is mostly teacher-level, not
+IF-specific (see "IF placement detects teachers" below).
+
+**Where the +3.9 over gated 0.22 comes from.** Against the Tier 1 ensemble (64.08) the gain is
++2.22. Of that, +1.32 comes from restricting to IF alone (Tier 1 on IF only scores 65.40) and
++0.90 from replacing Tier 1 with G and H there. Like for like across all four capabilities,
+T + G + H adds +0.70 over Tier 1 and G alone adds +1.48.
+
+**Token forecasts.** WARP produced no amount estimate. As a heuristic, we put
+`{"mean": 150, "variance": 22500}` (millions of tokens) on G's 17 public cells with
+p ≥ 0.4. It scored 64.36, against 65.56 for the same predictions as probabilities.
+Probabilities only, then.
+
+**Logprob coverage (G).** 6 of 8 teachers return top-20 logprobs through OpenRouter.
+large3 has no endpoint that serves them, and Mistral refuses them for large. So G
+separates large from large3 by teacher-text likelihood only, which overlaps with C.
+maverick and muse both have logprobs.
+
+**Selection risk.** `ens_IF_GH` was picked from about 40 dry runs on 9 students, 6 of
+them informative. Expect the gain on private students to be smaller than +3.9.
+
+**Private coverage.** Private weights were read, read-only, from the organizer cache
+(`/var/cache/genealogy-hackathon/hub`), with the user's approval. H scored 29 of 34 private
+students and G 15. Gaps:
+- **Both methods:** the 3 gpt-oss students. Their generations were stopped three times by
+  something outside this run, and the work was then dropped.
+- **Both methods:** the 2 weights-only students.
+- **G only:** 9 more Gemma students, because their scoring tasks were interrupted.
+Where only one method covers a student, the other's half of the IF mean is 0.22. The Apertus rows
+use the base-identical de732cc1 as a proxy base, since the Apertus base isn't cached. No public
+student is Apertus, and the public Gemma-31B students show no gain, so those rows are untested. The
+Gemma-12B rows match the public 12B pair, where the method helped.
+
+GPU-hours for Tier 2 total about 3.9 (H100), and API cost is $1.66.
+
+Proposed payloads (not sent; both have 43 students and 1,376 cells):
+- `predictions/proposed_tier2.json`: public rows from `ens_IF_GH`. Every private student gets 0.22, except de732cc1, which gets 0.02.
+- `predictions/proposed_tier2_private_rows.json`: the same, plus G/H IF rows for the 28 private students at least one method covers (the other 5 stay at 0.22).
+
+## Score structure and blind predictiveness (autoresearch, 2026-12-06)
+
+Dry runs only, all 9 public students in every payload, and the public answer key was not
+read: no single-cell probes and nothing fitted to receipts. Details are in
+`notes/brier_structure.md` and `notes/predictiveness.md`.
+
+- **The shape matters.** The score's per-teacher max term rewards one high cell per
+  teacher. A constant with 0.30 in IF and 0.08 elsewhere scores 64.55 with no method at
+  all, against 62.39 for flat 0.22.
+- **The methods add signal beyond that shape.** G and H's IF scores in that shape,
+  spread 1.5× around 0.30 (`struct_GH_IF_IF_k1.5`), score 69.67. A held-out estimate,
+  choosing the variant on the other students and scoring the one left out, gives +4 to
+  +6 per trained student over the constant. The constant's 0.30 / 0.08 was itself picked
+  on all public students. Choosing it inside each fold as well, with twin pairs held out
+  together, gives +4.4 to +5.0 over the fold's own constant and +2.6 to +3.3 over the
+  fixed 64.55 baseline.
+- **IF placement detects teachers, not IF distillation.** Moving the same evidence into
+  reasoning, math or agentic keeps 4.8 to 5.1 of its 5.1-point gain over the matched
+  constant. The gain comes from the per-teacher max term, so it says which teachers were
+  used, not in which capability. Only about 0.06 to 0.35 points (about 1.5 per student on
+  the Gemma-12B pair) are specific to IF.
+- **The methods know which teacher.** Shuffling teacher labels within each student drops
+  every IF method to about 62.4. The real rows beat all 20 shuffles: ens_IF_GH 66.30 against
+  62.40 ± 0.86, G 65.80, H 66.24. Replacing each row with the teacher average loses
+  about 2.4 points.
+- **The signal sits in two of three base families.** It is clear on gpt-oss and present on
+  Gemma-12B. On Gemma-31B it is weak for G and absent for H. Public data can't tell
+  "this student" from "this base family"; about 3 independent pairs support everything here.
+- Proposed payload `predictions/proposed_struct.json` (not sent):
+  - Public rows are the 69.67 rows.
+  - Private students get the same transform:
+    - 13 get G and H together.
+    - 20 get the constant: Apertus (proxy base untested), all 5 Gemma-31B students (H fails its
+      shuffle null there and their G and H rows disagree), the 6 Gemma-12B students with H only
+      (k = 1.5 was tuned on the G and H mean; H alone at k = 1.5 lost 3.0 and 1.6 on public
+      Gemma-31B but gained 4.7 and 8.6 on public Gemma-12B), gpt-oss, and
+      weights-only. A student whose G and H IF rows correlate at −0.3 or below would also
+      get the constant; no other private student does.
+    - de732cc1 gets 0.02.
+
 ## vector math: text style arrows
 
 **Negative result.** A pilot of "style arrows" (how a student's writing style moves
