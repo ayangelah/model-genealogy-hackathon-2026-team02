@@ -1,0 +1,61 @@
+# Shared-dataset Gemma shadows
+
+## Methods & Config
+
+| Category | New training data | Fixed evaluation probes / old shadow training data |
+| --- | --- | --- |
+| Reasoning | FOLIO | BBH |
+| Math | MATH algebra | OMI2 |
+| Instruction following | IFBench | IFEval |
+| Agentic | When2Call | Glaive |
+
+Source: `/home/team02/teacher-datasets`, a shared live symlink collection. Frozen
+training copies and selection/source manifests are saved in the owned run root
+`/home/team02/clay-shared-shadows/2026-12-05-gemma12-80-v1`.
+
+Gemma-4-12B-it, pinned revision 43c9d014b231474fa7212dbb48a762566c2b255d;
+BF16 backbone, FP32 rank-16/alpha-32 attention LoRA, dropout zero. AdamW 1e-4,
+weight decay zero, clip norm 1, microbatch 1, effective batch 16, 15 updates.
+Both activation-checkpointing settings OFF. Resumable adapter, optimizer, RNG,
+and sample schedule checkpoints are saved. No pilots, explicitly requested by user.
+
+For seven teachers, use the same 80 prompt IDs per new dataset, selected with seed
+20261205 from its first 100 source rows. Exclude normalized exact duplicates and
+any normalized prompt matching any old evaluation input. This checks textual
+identity, not semantic equivalence. Three shuffled passes yield 240 presentations.
+
+Muse exception: the user requested using only existing responses after the shared
+generator was stopped. Use all currently available first-100 Muse responses that
+pass the held-out exclusion; freeze them before launch. Three shuffled passes are
+extended with shuffled repeats to total 240 presentations / 15 optimizer updates.
+Muse therefore has fewer distinct prompts and a different training subset. No new
+teacher API requests are made. Interpret any change in Muse attribution with this
+confound in mind.
+
+Each new shadow scores the identical 320 old held-out responses for its category
+(eight teachers × 20 calibration + 20 test prompts). All base and public-student
+scores are reused from the completed category baseline; token/response hashes
+must match in analysis. This isolates changes in shadow training data. It does not
+test whether evaluating public students on the new datasets helps attribution.
+
+Use the same sparse penalty (0.01 × max positive A-transpose-b), NNLS, and nearest
+scaled single baseline. Fit only calibration means; freeze weights before test
+RMSE. Report top-teacher accuracy among the two non-null Gemma public students,
+null control separately, test reconstruction error, and pure-shadow recovery.
+Baseline: 3/8 category/student top predictions correct for all three methods.
+With only two non-null students, differences are descriptive, not a reliable
+population estimate. Public labels were previously exposed. No official submission.
+
+## Execution and recovery
+
+The initial 28 tasks failed before training due to an optional `hf_device_map`
+attribute being absent on the explicit single-GPU Gemma load. Original failures
+are retained. The loader now checks actual parameter devices, with CPU regression
+tests for CUDA, CPU, meta, wrong-device, and offload-map cases. Replacements record
+`supersedes_task_id` and changed pinned code; no unchanged-code automatic retries.
+
+`pipeline.py` is a CPU-only, locked, 24-hour continuation. All GPU jobs use the
+shared server SQLite queue. `collect.py --watch` is the laptop-only result
+collector and report generator. It writes partial reports only to in_progress;
+complete reports go to final_report. Scientific bundles and receipts stay under
+`outputs/shared_dataset_shadows` locally. Existing baseline reports are preserved.
